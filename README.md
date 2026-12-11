@@ -3,7 +3,7 @@ Created by Aabith · Version 1.0 (Rebuild)
 
 ## Install from GitHub
 
-1. Ee repo-il **Code > Download ZIP** click cheythu extract cheyyu, allenkil `git clone https://github.com/kaliboyqwert/zella-malayali-ai-friend.git`.
+1. Ee repo-il **Code > Download ZIP** click cheythu extract cheyyu, allenkil `git clone https://github.com/its-me-aabith/zella-malayali-ai-friend.git`.
 2. Folder open cheyyu.
 2. Terminal-il:
    ```
