@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="bright">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZELLA — Malayali AI Friend</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="wallpaper"></div>
+
+<!-- TOP BAR -->
+<header id="topbar" class="hidden">
+  <button class="icon-btn" id="drawerBtn" aria-label="Menu"><span class="ic" data-icon="menu"></span></button>
+  <div class="logo">ZELLA <span id="levelBadge" class="badge">Lv.1</span></div>
+  <nav class="tabs">
+    <button data-tab="chat" class="tab active">Chat</button>
+    <button data-tab="voice" class="tab">Voice</button>
+    <button data-tab="image" class="tab">Image</button>
+  </nav>
+  <button class="icon-btn" id="themeBtn" aria-label="Bright or dark"><span class="ic" data-icon="sun"></span></button>
+</header>
+<div id="xpStrip" class="hidden"><div id="xpFill"></div><span id="xpText">0 XP</span></div>
+
+<!-- DRAWER -->
+<aside id="drawer" class="hidden">
+  <div class="drawer-head"><b>Chats</b><button class="icon-btn" id="drawerClose" aria-label="Close"><span class="ic" data-icon="x"></span></button></div>
+  <button class="wide-btn" id="newChatBtn"><span class="ic" data-icon="plus"></span> New Chat</button>
+  <input id="chatSearch" type="search" placeholder="Search chats...">
+  <div class="drawer-label">Today</div>
+  <div id="chatList"></div>
+  <button class="wide-btn danger" id="deleteHistoryBtn">Delete Chat History</button>
+  <div class="drawer-label">Tools</div>
+  <button class="wide-btn tool-open" data-tool="email"><span class="ic" data-icon="mail"></span> Email</button>
+  <button class="wide-btn tool-open" data-tool="cv"><span class="ic" data-icon="file"></span> CV Maker</button>
+  <button class="wide-btn tool-open" data-tool="weather"><span class="ic" data-icon="cloud"></span> Weather</button>
+  <button class="wide-btn tool-open" data-tool="reminders"><span class="ic" data-icon="clock"></span> Reminders</button>
+  <button class="wide-btn" id="logoutBtn">Logout</button>
+</aside>
+<div id="scrim" class="hidden"></div>
+
+<main id="app">
+
+<!-- LOGIN -->
+<section id="screen-login" class="screen">
+  <div class="login-card card">
+    <img class="avatar-lg skin-avatar" src="/static/zella-avatar.jpg" alt="Zella">
+    <h1>Welcome Back!</h1>
+    <p class="muted">Ninte Zella ready aanu.</p>
+    <label>Name<input id="loginName" type="text" placeholder="Ninte peru" autocomplete="name"></label>
+    <label>Phone Number<input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></label>
+    <p id="loginError" class="error"></p>
+    <div class="row">
+      <button class="btn soft" id="faceBtn"><span class="ic" data-icon="smile"></span> Face Register</button>
+      <button class="btn soft" id="voiceBtn"><span class="ic" data-icon="mic"></span> Voice Register</button>
+    </div>
+    <p id="regStatus" class="muted small"></p>
+    <p class="muted small">Security settings login kazhinju Settings-il mathram maattam.</p>
+    <button class="btn primary big" id="continueBtn">Continue</button>
+    <button class="btn soft big" id="googleBtn">Continue with Google</button>
+    <p class="muted small">Created by Aabith</p>
+  </div>
+</section>
+
+<!-- HOME -->
+<section id="screen-home" class="screen hidden">
+  <h2 id="greeting">Hello</h2>
+  <div class="card zella-card">
+    <img class="avatar-md skin-avatar" src="/static/zella-avatar.jpg" alt="Zella">
+    <div>
+      <b>Zella</b> <span class="online-dot"></span> <span class="muted">Online</span><br>
+      <span id="homeLevel">Lv.1 New</span>
+      <div class="bar"><div id="homeXpFill" class="bar-fill"></div></div>
+      <span class="muted small" id="homeTasks">Tasks done: 0</span>
+    </div>
+  </div>
+  <div class="mode-grid">
+    <button class="card mode-card" id="goOffline">
+      <span class="mode-emoji"><span class="ic" data-icon="game"></span></span><b>Offline Mode</b>
+      <span class="muted">Level Up Your Zella</span><span id="offlineXp" class="small"></span>
+    </button>
+    <button class="card mode-card" id="goOnline">
+      <span class="mode-emoji"><span class="ic" data-icon="chat"></span></span><b>Online Mode</b>
+      <span class="muted">Live Chat</span><span class="small"><span class="online-dot"></span> Online</span>
+    </button>
+  </div>
+  <div class="stats">
+    <div class="card stat"><b id="statXp">0</b><span>XP</span></div>
+    <div class="card stat"><b id="statLevel">1</b><span>Level</span></div>
+    <div class="card stat"><b id="statTasks">0</b><span>Tasks Done</span></div>
+    <div class="card stat"><b id="statGames">0</b><span>Games Won</span></div>
+  </div>
+  <div class="card">
+    <b>Recent Chat</b>
+    <p id="recentChat" class="muted">Chat thudangiyittilla.</p>
+    <button class="btn soft" id="recentOpen">Chat thurakku</button>
+  </div>
+  <div class="row">
+    <button class="btn soft tool-open" data-tool="email"><span class="ic" data-icon="mail"></span> Email</button>
+    <button class="btn soft tool-open" data-tool="cv"><span class="ic" data-icon="file"></span> CV Maker</button>
+    <button class="btn soft" id="homeMusic"><span class="ic" data-icon="music"></span> Music</button>
+  </div>
+</section>
+
+<!-- OFFLINE -->
+<section id="screen-offline" class="screen hidden">
+  <h2>Level Up Your Zella</h2>
+  <div class="card profile-card">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 80 80" class="ring"><circle cx="40" cy="40" r="34" class="ring-bg"/>
+      <circle cx="40" cy="40" r="34" class="ring-fg" id="profileRing"/></svg>
+      <span id="profilePct">0%</span>
+    </div>
+    <div class="profile-fields">
+      <b>Friend Profile</b>
+      <label>Name<input id="pfName"></label>
+      <label>Place<input id="pfPlace" placeholder="paranjittilla..."></label>
+      <label>Age<input id="pfAge" type="number" min="1" max="120" placeholder="paranjittilla..."></label>
+      <label>Hobby<input id="pfHobby" placeholder="paranjittilla..."></label>
+      <button class="btn primary" id="profileSave">Save Profile</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="care-head">
+      <img class="avatar-md skin-avatar" src="/static/zella-avatar.jpg" alt="Zella">
+      <div><b id="careMood">Zella happy aanu</b><br><span class="muted small" id="careLevel"></span></div>
+    </div>
+    <div id="meters"></div>
+    <div class="care-grid">
+      <button class="btn soft care" data-care="food"><span class="ic" data-icon="food"></span> Food</button>
+      <button class="btn soft care" data-care="water"><span class="ic" data-icon="drop"></span> Water</button>
+      <button class="btn soft care" data-care="sleep"><span class="ic" data-icon="moon"></span> Sleep</button>
+      <button class="btn soft care" data-care="bath"><span class="ic" data-icon="bath"></span> Bath</button>
+      <button class="btn soft care" data-care="play"><span class="ic" data-icon="play"></span> Play</button>
+      <button class="btn soft care" data-care="talk"><span class="ic" data-icon="chat"></span> Talk</button>
+    </div>
+    <button class="btn soft" id="hintBtn">Hint</button>
+    <span id="hintText" class="muted small"></span>
+  </div>
+
+  <div class="card"><b>7 Care Missions</b><div id="missions"></div></div>
+  <div class="card"><b>Daily Missions</b><div id="dailyMissions"></div></div>
+
+  <div class="card"><b>Skins</b><div id="skins" class="skin-grid"></div></div>
+
+  <div class="card">
+    <b>Mini Games</b>
+    <div class="row">
+      <button class="btn soft game-open" data-game="memory"><span class="ic" data-icon="brain"></span> Memory</button>
+      <button class="btn soft game-open" data-game="guess"><span class="ic" data-icon="hash"></span> Guess Number</button>
+      <button class="btn soft game-open" data-game="reaction"><span class="ic" data-icon="zap"></span> Reaction</button>
+    </div>
+    <p class="muted small" id="gameChances"></p>
+    <div id="gameArea"></div>
+  </div>
+
+  <div class="card">
+    <b>Face / Voice</b>
+    <p class="muted small" id="verifyStatus"></p>
+    <div class="row">
+      <button class="btn soft" id="faceReBtn">Face Re-register</button>
+      <button class="btn soft" id="voiceReBtn">Voice Re-register</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section id="screen-chat" class="screen hidden chat-screen">
+  <div class="chat-head card">
+    <img class="avatar-sm skin-avatar" src="/static/zella-avatar.jpg" alt="Zella">
+    <div class="grow"><b>Zella</b><br><span class="muted small" id="chatStatus">● Online</span></div>
+    <button class="icon-btn" id="callBtn" aria-label="Call"><span class="ic" data-icon="phone"></span></button>
+    <button class="icon-btn" id="videoBtn" aria-label="Video"><span class="ic" data-icon="video"></span></button>
+    <button class="icon-btn" id="chatMenuBtn" aria-label="Settings"><span class="ic" data-icon="settings"></span></button>
+  </div>
+  <div class="chips">
+    <button class="chip">Hi</button><button class="chip">Joke parayu</button>
+    <button class="chip">Song parayu</button><button class="chip">Motivation</button>
+    <button class="chip">Katha parayu</button><button class="chip">Movie suggest cheyyu</button>
+  </div>
+  <div id="messages"></div>
+  <div id="attachBar" class="hidden">
+    <button class="btn soft" id="attachCamera"><span class="ic" data-icon="camera"></span> Camera</button>
+    <button class="btn soft" id="attachGallery"><span class="ic" data-icon="image"></span> Gallery</button>
+    <button class="btn soft" id="attachFile"><span class="ic" data-icon="folder"></span> File</button>
+  </div>
+  <div class="composer">
+    <button class="icon-btn" id="attachBtn" aria-label="Attach"><span class="ic" data-icon="plus"></span></button>
+    <input id="msgInput" type="text" placeholder="Message Zella..." autocomplete="off">
+    <button class="icon-btn" id="micBtn" aria-label="Voice"><span class="ic" data-icon="mic"></span></button>
+    <button class="icon-btn send" id="sendBtn" aria-label="Send"><span class="ic" data-icon="send"></span></button>
+  </div>
+  <input type="file" id="fileInput" class="hidden" accept="image/*,.txt,.pdf">
+  <input type="file" id="cameraInput" class="hidden" accept="image/*" capture="environment">
+</section>
+
+<!-- VOICE -->
+<section id="screen-voice" class="screen hidden">
+  <div class="card voice-card">
+    <img class="avatar-lg skin-avatar" id="voiceAvatar" src="/static/zella-avatar.jpg" alt="Zella">
+    <h2>Zella Voice</h2>
+    <p class="muted" id="voiceStatus">Mic amarthi samsaarikkuka</p>
+    <div class="wave" id="wave"><span></span><span></span><span></span><span></span><span></span></div>
+    <textarea id="voiceText" rows="3" placeholder="Nee paranjathu ivide varum. Edit cheythu send cheyyam."></textarea>
+    <div class="row">
+      <button class="btn primary" id="voiceMic"><span class="ic" data-icon="mic"></span> Kelu</button>
+      <button class="btn soft" id="voiceSend">Send</button>
+      <button class="btn soft" id="liveBtn"><span class="ic" data-icon="repeat"></span> Live Loop</button>
+      <button class="btn soft" id="stopVoiceBtn"><span class="ic" data-icon="stop"></span> Stop</button>
+    </div>
+    <label>Voice Change
+      <select id="voiceSelect">
+        <option value="auto">Auto Female</option>
+        <option value="soft">Soft Female</option>
+        <option value="bright">Bright Female</option>
+        <option value="calm">Calm Female</option>
+      </select></label>
+    <label>Speed
+      <select id="speedSelect">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.25">1.25x</option>
+      </select></label>
+    <p class="muted small" id="voiceName"></p>
+    <p class="error small hidden" id="voiceWarning"></p>
+  </div>
+</section>
+
+<!-- IMAGE -->
+<section id="screen-image" class="screen hidden">
+  <div class="card">
+    <h2>Image</h2>
+    <p class="muted">Photo upload cheyyu, preview kaanu, wallpaper aakkam.</p>
+    <div class="row">
+      <button class="btn soft" id="imgGallery"><span class="ic" data-icon="image"></span> Gallery</button>
+      <button class="btn soft" id="imgCamera"><span class="ic" data-icon="camera"></span> Camera</button>
+    </div>
+    <img id="imgPreview" class="img-preview hidden" alt="Preview">
+    <div class="row">
+      <button class="btn primary" id="imgWallpaper">Wallpaper aakku</button>
+      <button class="btn soft" id="imgSendChat">Chat-il ayakkuka</button>
+      <button class="btn soft" id="imgRemove">Remove</button>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE / MENU -->
+<section id="screen-profile" class="screen hidden">
+  <h2>Settings</h2>
+  <div class="card">
+    <b>Zella Avatar Photo</b>
+    <div class="care-head" style="margin:.6rem 0">
+      <img class="avatar-md skin-avatar" id="avatarPreview" src="/static/zella-avatar.jpg" alt="Zella avatar preview">
+      <span class="muted small">Gallery / camera photo Zella avatar aakkam. Ella screen-ilum maarum.</span>
+    </div>
+    <div class="row">
+      <button class="btn soft" id="avatarGalleryBtn"><span class="ic" data-icon="image"></span>Gallery</button>
+      <button class="btn soft" id="avatarCameraBtn"><span class="ic" data-icon="camera"></span>Camera</button>
+      <button class="btn soft" id="avatarResetBtn">Reset Default</button>
+    </div>
+    <input type="file" id="avatarInput" class="hidden" accept="image/*">
+    <input type="file" id="avatarCameraInput" class="hidden" accept="image/*" capture="user">
+  </div>
+  <div class="card">
+    <b>My Profile</b>
+    <label>Name<input id="mpName"></label>
+    <label>Phone<input id="mpPhone" maxlength="10"></label>
+    <label>Place<input id="mpPlace"></label>
+    <label>Age<input id="mpAge" type="number"></label>
+    <label>Hobby<input id="mpHobby"></label>
+    <p class="muted small" id="mpLevel"></p>
+    <button class="btn primary" id="mpSave">Save</button>
+  </div>
+  <div class="card">
+    <b>Sound &amp; Voice</b>
+    <label class="switch-row">Voice Replies <input type="checkbox" id="voiceOnToggle" checked></label>
+    <label>Voice Choice
+      <select id="setVoiceSelect">
+        <option value="auto">Auto Female</option><option value="soft">Soft Female</option>
+        <option value="bright">Bright Female</option><option value="calm">Calm Female</option>
+      </select></label>
+    <label>Voice Speed
+      <select id="setSpeedSelect"><option value="0.75">0.75x</option><option value="1">1x</option><option value="1.25">1.25x</option></select></label>
+    <p class="error small hidden" id="setVoiceWarning"></p>
+    <p class="muted small">Music volume-um click sounds-um thazhe Music / Appearance cards-il undu.</p>
+  </div>
+  <div class="card">
+    <b>Gemini Connection</b>
+    <p id="geminiStatus" class="muted">Status nokkunnu...</p>
+    <button class="btn soft" id="geminiTestBtn">Test Connection</button>
+    <p id="geminiTestOut" class="muted small"></p>
+  </div>
+  <div class="card">
+    <b>Appearance</b>
+    <label class="switch-row">Dark Mode <input type="checkbox" id="darkToggle"></label>
+    <label>Chat Colour
+      <select id="chatColour">
+        <option value="#E75480">Pink</option><option value="#3B82F6">Blue</option>
+        <option value="#22A06B">Green</option><option value="#8B5CF6">Purple</option>
+      </select></label>
+    <label class="switch-row">Floating Avatar <input type="checkbox" id="floatToggle" checked></label>
+    <label class="switch-row">Button Click Sounds <input type="checkbox" id="clickToggle" checked></label>
+    <label class="switch-row">Security <input type="checkbox" id="securityToggle2" checked></label>
+  </div>
+  <div class="card">
+    <b>Wallpaper</b>
+    <div class="row">
+      <button class="btn soft" id="wpGallery">Gallery</button>
+      <button class="btn soft" id="wpDefault">Default</button>
+      <button class="btn soft" id="wpRemove">Remove</button>
+    </div>
+    <label>Blur <span id="blurVal">0</span><input type="range" id="wpBlur" min="0" max="20" value="0"></label>
+    <label>Opacity <span id="opacityVal">100%</span><input type="range" id="wpOpacity" min="0" max="100" value="100"></label>
+    <input type="file" id="wpInput" class="hidden" accept="image/*">
+  </div>
+  <div class="card">
+    <b>Music</b>
+    <div class="row">
+      <button class="btn soft track" data-track="0"><span class="ic" data-icon="moon"></span> Dreamy</button>
+      <button class="btn soft track" data-track="1"><span class="ic" data-icon="music"></span> Cute Pop</button>
+      <button class="btn soft track" data-track="2"><span class="ic" data-icon="coffee"></span> Lo-fi</button>
+      <button class="btn soft" id="musicPause"><span class="ic" data-icon="pause"></span> Pause</button>
+    </div>
+    <label>Volume<input type="range" id="musicVol" min="0" max="100" value="40"></label>
+  </div>
+  <div class="card">
+    <b>Avatar Skin</b><div id="skinsMenu" class="skin-grid"></div>
+  </div>
+  <div class="card">
+    <b>Data</b>
+    <div class="row">
+      <button class="btn soft" id="clearChatBtn">Clear Chat</button>
+      <button class="btn soft danger" id="clearDataBtn">Clear All Data</button>
+    </div>
+    <p class="muted small">Face, voice, profile, chat, memory ellaam ee device-il mathram.</p>
+  </div>
+  <div class="card">
+    <b>Info / Credits / About</b>
+    <p class="muted">ZELLA — Malayali AI Friend<br>Created by Aabith · Version 1.0<br>
+    Offline + Online · Care missions, games, live voice, app controls,
+    email drafting, CV maker, weather, reminders, memory.</p>
+    <div class="row">
+      <a class="btn primary follow-btn" href="https://www.instagram.com/its.me_aabith_" target="_blank" rel="noopener">Follow Creator</a>
+    </div>
+    <p class="muted small">Creator @its.me_aabith_</p>
+  </div>
+</section>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav id="bottomNav" class="hidden">
+  <button data-nav="home" class="active"><span class="ic" data-icon="home"></span><span>Home</span></button>
+  <button data-nav="chat"><span class="ic" data-icon="chat"></span><span>Chat</span></button>
+  <button data-nav="voice"><span class="ic" data-icon="mic"></span><span>Voice</span></button>
+  <button data-nav="profile"><span class="ic" data-icon="settings"></span><span>Settings</span></button>
+</nav>
+
+<img id="floatAvatar" class="skin-avatar hidden" src="/static/zella-avatar.jpg" alt="Zella">
+<div id="toast" class="hidden"></div>
+
+<!-- MODAL -->
+<div id="modal" class="hidden">
+  <div class="modal-card card">
+    <div class="drawer-head"><b id="modalTitle"></b><button class="icon-btn" id="modalClose" aria-label="Close"><span class="ic" data-icon="x"></span></button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+<script src="/static/avatar.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
