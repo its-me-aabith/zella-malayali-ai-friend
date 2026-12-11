@@ -127,3 +127,19 @@ footer .hero-btns{margin-top:1.6rem}
   .burger{display:grid}
   .creator-card{flex-direction:column}
 }
+
+/* attractive dark hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(900px 500px at 50% -10%,rgba(231,84,128,.35),transparent 60%),linear-gradient(180deg,#0b0b12,#121212)}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:float 7s ease-in-out infinite}
+.orb1{width:260px;height:260px;background:#e75480;top:8%;left:-70px}
+.orb2{width:220px;height:220px;background:#7a3cff;bottom:6%;right:-60px;animation-delay:2s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
+.avatar-ring{position:relative;width:190px;height:190px;margin:0 auto;border-radius:50%;padding:5px;background:conic-gradient(from 0deg,#e75480,#ffb3c8,#7a3cff,#e75480);animation:spinRing 8s linear infinite;box-shadow:0 0 60px rgba(231,84,128,.55)}
+@keyframes spinRing{to{filter:hue-rotate(25deg)}}
+.avatar-ring .hero-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.online-dot{position:absolute;right:14px;bottom:14px;width:26px;height:26px;border-radius:50%;background:#2ecc71;border:4px solid #121212}
+.hero h1{font-size:clamp(44px,9vw,84px);letter-spacing:-1px}
+.grad{background:linear-gradient(90deg,#ff7a9e,#e75480,#b388ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.big{padding:16px 30px;font-size:17px;border-radius:999px}
+.btn.primary{box-shadow:0 10px 30px rgba(231,84,128,.45)}
+.stats div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:18px;padding:16px 22px}
