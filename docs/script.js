@@ -652,7 +652,8 @@ document.querySelectorAll(".apk-download").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const box = btn.closest(".apk-box");
     const status = box ? box.querySelector(".apk-status") : null;
-    const t = (k, d) => (I18N[lang] && I18N[lang][k]) || d;
+    const curLang = localStorage.getItem("zella-site-lang") || "en";
+    const t = (k, d) => (I18N[curLang] && I18N[curLang][k]) || d;
     const old = btn.textContent;
     btn.disabled = true;
     btn.textContent = t("apk_wait", "Preparing download...");
