@@ -147,7 +147,7 @@ en: {
     ["Memory","Flip cards and match the pairs. Easy to hard levels — more pairs as you climb. Remember where each card hides."],
     ["Guess the Number","Zella picks a number. Guess, and she tells you higher or lower. Higher levels, bigger ranges."],
     ["Reaction Test","Wait for green, then tap as fast as you can. Levels get faster — too early and you restart."],
-    ["More Games","New games join the list, each with easy-to-hard levels and XP. Bored? Zella will suggest a game herself."]
+    ["Word Chain, Movie Guess & Number Puzzle","Three new games join the list, each with easy-to-hard levels and XP. Bored? Zella will suggest a game herself."]
   ],
   game_xp:"<strong>XP:</strong> 15 / 10 / 5 for your first 3 wins each day. Every game has easy-to-hard levels.",
   demo_chips:["Hi Zella","Tell me a joke","Who created you?","How do I level up?","Brain of Zella entha?","Live friend aano?","How do I install?"],
@@ -312,7 +312,7 @@ mg: {
     ["Memory","Cards flip cheythu pairs match cheyyu. Easy to hard levels — level koodumbol pairs-um koodum. Oro card-um evide aanennu orkkuka."],
     ["Guess the Number","Zella oru number choose cheyyum. Guess cheyyu, aval higher allenkil lower ennu parayum. Level koodumbol range-um koodum."],
     ["Reaction Test","Green aakum vare wait cheyyu, pinne pattunna athra vegam tap cheyyu. Levels vegam koodum — nerathe tap cheythaal restart."],
-    ["Kooduthal Games","Puthiya games list-il cherum, oro game-inum easy-to-hard levels-um XP-um. Bore adikkunnundo? Zella thanne oru game suggest cheyyum."]
+    ["Word Chain, Movie Guess, Number Puzzle","Moonnu puthiya games list-il cherum, oro game-inum easy-to-hard levels-um XP-um. Bore adikkunnundo? Zella thanne oru game suggest cheyyum."]
   ],
   game_xp:"<strong>XP:</strong> daily aadhyathe 3 wins-inu 15 / 10 / 5. Oro game-inum easy-to-hard levels undu.",
   demo_chips:["Hai Zella","Joke parayu","Who created you?","Level up engane?","Brain of Zella entha?","Live friend aano?","Install engane?"],
@@ -477,7 +477,7 @@ ml: {
     ["മെമ്മറി","കാർഡുകൾ ഫ്ലിപ്പ് ചെയ്ത് ജോഡികൾ മാച്ച് ചെയ്യൂ. എളുപ്പം മുതൽ കടുപ്പം വരെ ലെവലുകൾ — ലെവൽ കൂടുമ്പോൾ ജോഡികളും കൂടും. ഓരോ കാർഡും എവിടെയാണെന്ന് ഓർക്കൂ."],
     ["നമ്പർ ഊഹിക്കൂ","സെല്ല ഒരു നമ്പർ തിരഞ്ഞെടുക്കും. ഊഹിക്കൂ, അവൾ കൂടുതലോ കുറവോ എന്ന് പറയും. ലെവൽ കൂടുമ്പോൾ റേഞ്ചും കൂടും."],
     ["റിയാക്ഷൻ ടെസ്റ്റ്","പച്ച ആകും വരെ കാത്തിരിക്കൂ, പിന്നെ കഴിയുന്നത്ര വേഗം ടാപ്പ് ചെയ്യൂ. ലെവലുകൾ വേഗം കൂടും — നേരത്തെ ടാപ്പ് ചെയ്താൽ റീസ്റ്റാർട്ട്."],
-    ["കൂടുതൽ ഗെയിമുകൾ","പുതിയ ഗെയിമുകൾ ലിസ്റ്റിൽ ചേരും, ഓരോ ഗെയിമിനും എളുപ്പം മുതൽ കടുപ്പം വരെ ലെവലുകളും XP-യും. ബോറടിക്കുന്നുണ്ടോ? സെല്ല തന്നെ ഒരു ഗെയിം നിർദ്ദേശിക്കും."]
+    ["വേഡ് ചെയിൻ, മൂവി ഗെസ്, നമ്പർ പസിൽ","മൂന്ന് പുതിയ ഗെയിമുകൾ ലിസ്റ്റിൽ ചേരും, ഓരോ ഗെയിമിനും എളുപ്പം മുതൽ കടുപ്പം വരെ ലെവലുകളും XP-യും. ബോറടിക്കുന്നുണ്ടോ? സെല്ല തന്നെ ഒരു ഗെയിം നിർദ്ദേശിക്കും."]
   ],
   game_xp:"<strong>XP:</strong> ദിവസവും ആദ്യത്തെ 3 വിജയങ്ങൾക്ക് 15 / 10 / 5. ഓരോ ഗെയിമിനും എളുപ്പം മുതൽ കടുപ്പം വരെ ലെവലുകളുണ്ട്.",
   demo_chips:["ഹായ് സെല്ല","തമാശ പറയൂ","നിന്നെ ആരാണ് ഉണ്ടാക്കിയത്?","ലെവൽ അപ്പ് എങ്ങനെ?","Brain of Zella എന്താ?","ലൈവ് ഫ്രണ്ട് ആണോ?","ഇൻസ്റ്റാൾ എങ്ങനെ?"],

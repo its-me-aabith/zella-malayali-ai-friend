@@ -143,10 +143,14 @@ tasks.register("decodeFaceLib") {
     inputs.dir(b64Dir)
     outputs.file(outFile)
     doLast {
-        def parts = b64Dir.listFiles({ f ->
+        // listFiles() returns a File[] (null if the dir is missing) and
+        // sort{} on an array returns an array, which has no isEmpty()
+        // in Groovy - use length (v1.2.0 CI failed on parts.isEmpty()).
+        def found = b64Dir.listFiles({ f ->
             f.name.startsWith("face-api.js.b64.part")
-        } as FileFilter).sort { it.name }
-        if (parts.isEmpty()) {
+        } as FileFilter)
+        def parts = found ? found.sort { it.name } : [] as File[]
+        if (parts.length == 0) {
             throw new GradleException(
                 "lib-b64/face-api.js.b64.part* missing - face library not bundled")
         }
