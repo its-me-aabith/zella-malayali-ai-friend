@@ -171,3 +171,4 @@ footer .safe-line{margin-top:.5rem}
 .suggest-card textarea.invalid{border-color:var(--pink);box-shadow:0 0 0 3px rgba(231,84,128,.3)}
 .sugg-error{color:var(--pink-soft);font-weight:700;margin-top:.8rem}
 .sugg-btns{margin-top:1.3rem}
+.link-btn{background:none;border:none;color:var(--pink);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:.2rem}

@@ -16,9 +16,12 @@ en: {
   hero_chat_btn:"Chat with Zella", hero_install_btn:"Install from GitHub",
   android_badge:"Android App — Now Available (Offline APK)",
   apk_btn:"Download Android App (APK)",
-  apk_note:"Offline APK v1.0 (614 KB): care game, XP, skins, 5 languages, offline chat & voice, floating avatar, feedback & 5-star rating — no internet or key needed. For online Gemini features, use Website Mode + the GitHub steps with your own free key.",
+  apk_note:"Offline APK v1.0.1 (614 KB): care game, XP, skins, 5 languages, offline chat & voice, floating avatar, feedback & 5-star rating — no internet or key needed. For online Gemini features, use Website Mode + the GitHub steps with your own free key.",
   apk_steps:"Install: download ZELLA.apk, open it, allow 'Install unknown apps' for your browser if Android asks, then Install. Updates are manual — download the new APK here.",
   apk_wait:"Preparing download...",
+  apk_alt:"Download not starting? Tap here",
+  apk_fail:"Download failed in this browser. Please open this page in Chrome and try again.",
+  apk_done:"Download started. Check your downloads, then open ZELLA.apk to install.",
   stay_connected:"Stay connected for more updates",
   follow_creator:"Follow Creator @its.me_aabith_",
   safe_line:"Safe & Family Friendly — 18+ content restricted",
@@ -159,9 +162,12 @@ mg: {
   hero_chat_btn:"Zella-yodu Chat Cheyyu", hero_install_btn:"GitHub-il Ninnu Install Cheyyu",
   android_badge:"Android App — Ippo Kittum (Offline APK)",
   apk_btn:"Android App Download Cheyyu (APK)",
-  apk_note:"Offline APK v1.0 (614 KB): care game, XP, skins, 5 language, offline chat & voice, floating avatar, feedback & 5-star rating — internet-um key-um venda. Online Gemini feature-inu Website Mode + GitHub steps, swantham free key vechu.",
+  apk_note:"Offline APK v1.0.1 (614 KB): care game, XP, skins, 5 language, offline chat & voice, floating avatar, feedback & 5-star rating — internet-um key-um venda. Online Gemini feature-inu Website Mode + GitHub steps, swantham free key vechu.",
   apk_steps:"Install: ZELLA.apk download cheyyu, open cheyyu, Android chodichaal browser-inu 'Install unknown apps' allow cheyyu, pinne Install. Update manual aanu — puthiya APK ivide ninnu download cheyyanam.",
   apk_wait:"Download ready aakkunnu...",
+  apk_alt:"Download thudangunnille? Ivide tap cheyyu",
+  apk_fail:"Ee browser-il download fail aayi. Page Chrome-il thurannu veendum try cheyyu.",
+  apk_done:"Download thudangi. Downloads nokki ZELLA.apk open cheythu install cheyyu.",
   stay_connected:"Kooduthal updates-inu connected aayi irikku",
   follow_creator:"Creator-ne Follow Cheyyu @its.me_aabith_",
   safe_line:"Safe & Family Friendly — 18+ content restricted aanu",
@@ -305,6 +311,9 @@ ml: {
   apk_note:"ഓഫ്‌ലൈൻ APK v1.0 (614 KB): കെയർ ഗെയിം, XP, സ്കിന്നുകൾ, 5 ഭാഷകൾ, ഓഫ്‌ലൈൻ ചാറ്റും വോയ്‌സും, ഫ്ലോട്ടിംഗ് അവതാർ, ഫീഡ്ബാക്കും 5-സ്റ്റാർ റേറ്റിംഗും — ഇന്റർനെറ്റും കീയും വേണ്ട. ഓൺലൈൻ Gemini ഫീച്ചറുകൾക്ക് വെബ്സൈറ്റ് മോഡും GitHub സ്റ്റെപ്പുകളും, സ്വന്തം ഫ്രീ കീ ഉപയോഗിച്ച്.",
   apk_steps:"ഇൻസ്റ്റാൾ: ZELLA.apk ഡൗൺലോഡ് ചെയ്യൂ, തുറക്കൂ, Android ചോദിച്ചാൽ ബ്രൗസറിന് 'Install unknown apps' അനുവദിക്കൂ, പിന്നെ Install. അപ്‌ഡേറ്റ് മാനുവൽ ആണ് — പുതിയ APK ഇവിടെ നിന്ന് ഡൗൺലോഡ് ചെയ്യണം.",
   apk_wait:"ഡൗൺലോഡ് തയ്യാറാക്കുന്നു...",
+  apk_alt:"ഡൗൺലോഡ് തുടങ്ങുന്നില്ലേ? ഇവിടെ ടാപ്പ് ചെയ്യൂ",
+  apk_fail:"ഈ ബ്രൗസറിൽ ഡൗൺലോഡ് പരാജയപ്പെട്ടു. പേജ് Chrome-ൽ തുറന്ന് വീണ്ടും ശ്രമിക്കൂ.",
+  apk_done:"ഡൗൺലോഡ് തുടങ്ങി. ഡൗൺലോഡുകൾ നോക്കി ZELLA.apk തുറന്ന് ഇൻസ്റ്റാൾ ചെയ്യൂ.",
   stay_connected:"കൂടുതൽ അപ്ഡേറ്റുകൾക്കായി ബന്ധപ്പെട്ടിരിക്കൂ",
   follow_creator:"ക്രിയേറ്ററെ ഫോളോ ചെയ്യൂ @its.me_aabith_",
   safe_line:"സുരക്ഷിതവും കുടുംബസൗഹൃദവും — 18+ ഉള്ളടക്കം നിയന്ത്രിച്ചിരിക്കുന്നു",
@@ -637,16 +646,22 @@ $("#langSelect").onchange = (e) => applyLang(e.target.value);
 applyLang(lang);
 }
 
-/* Android APK download: APK is hosted base64-encoded (ZELLA.apk.b64)
-   because GitHub Pages here is published from text files only.
-   The browser rebuilds the exact signed APK and downloads it. */
+/* Android APK download: primary button is a direct file link (works in
+   in-app browsers). This fallback rebuilds the APK from ZELLA.apk.b64. */
 document.querySelectorAll(".apk-download").forEach((btn) => {
   btn.addEventListener("click", async () => {
+    const box = btn.closest(".apk-box");
+    const status = box ? box.querySelector(".apk-status") : null;
+    const t = (k, d) => (I18N[lang] && I18N[lang][k]) || d;
     const old = btn.textContent;
     btn.disabled = true;
-    btn.textContent = (I18N[lang] && I18N[lang].apk_wait) || "Preparing download...";
+    btn.textContent = t("apk_wait", "Preparing download...");
+    if (status) status.textContent = t("apk_wait", "Preparing download...");
     try {
-      const res = await fetch("ZELLA.apk.b64");
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      const res = await fetch("ZELLA.apk.b64", { signal: ctrl.signal });
+      clearTimeout(timer);
       if (!res.ok) throw new Error("fetch " + res.status);
       const b64 = (await res.text()).replace(/\s+/g, "");
       const bin = atob(b64);
@@ -660,8 +675,9 @@ document.querySelectorAll(".apk-download").forEach((btn) => {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      if (status) status.textContent = t("apk_done", "Download started.");
     } catch (e) {
-      alert("Download failed. Please try again.");
+      if (status) status.textContent = t("apk_fail", "Download failed. Please open this page in Chrome and try again.");
     } finally {
       btn.disabled = false;
       btn.textContent = old;
