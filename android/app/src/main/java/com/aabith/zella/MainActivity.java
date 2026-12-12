@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF0B0B12);
+        web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);

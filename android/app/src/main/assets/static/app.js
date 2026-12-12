@@ -815,7 +815,7 @@ function readImage(file, cb) {
 
 /* ---------- skins ---------- */
 function applyAvatar() {
-  const src = S.customAvatar || "/static/zella-avatar.jpg";
+  const src = S.customAvatar || "static/zella-avatar.jpg";
   $$(".skin-avatar").forEach((img) => { if (img.getAttribute("src") !== src) img.src = src; });
 }
 function applySkin() {
@@ -829,7 +829,7 @@ function skinHTML() {
   return SKINS.map((s) => {
     const locked = S.xp < s.xp;
     return `<button class="skin ${locked ? "locked" : ""} ${S.skin === s.id ? "selected" : ""}" data-skin="${s.id}">
-      <img class="${s.id !== "classic" ? "skin-" + s.id : ""}" src="${S.customAvatar || "/static/zella-avatar.jpg"}">
+      <img class="${s.id !== "classic" ? "skin-" + s.id : ""}" src="${S.customAvatar || "static/zella-avatar.jpg"}">
       <div>${icon(s.icon)}${s.name}</div><div class="muted small">${locked ? icon("lock") + s.xp + " XP" : t("unlocked")}</div></button>`;
   }).join("");
 }
