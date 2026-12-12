@@ -8,10 +8,10 @@ android {
 
     defaultConfig {
         applicationId "com.aabith.zella"
-        minSdk 24
-        targetSdk 34
-        versionCode 5
-        versionName "1.0.4"
+        minSdk 26
+        targetSdk 33
+        versionCode 6
+        versionName "1.0.5"
     }
 
     buildTypes {
@@ -48,3 +48,30 @@ tasks.register("decodeAvatar") {
     }
 }
 tasks.named("preBuild").configure { dependsOn("decodeAvatar") }
+
+
+// Generate real PNG launcher icons (all densities) from the avatar photo
+// at build time, so the repo stays text-only.
+tasks.register("generateIcons") {
+    dependsOn("decodeAvatar")
+    def avatarFile = file("src/main/assets/static/zella-avatar.jpg")
+    def resDir = file("src/main/res")
+    inputs.file(avatarFile)
+    doLast {
+        def src = javax.imageio.ImageIO.read(avatarFile)
+        int side = Math.min(src.width, src.height)
+        def square = src.getSubimage((src.width - side).intdiv(2), (src.height - side).intdiv(2), side, side)
+        ["mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192].each { density, size ->
+            def img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            def g2 = img.createGraphics()
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            g2.drawImage(square, 0, 0, size, size, null)
+            g2.dispose()
+            def dir = new File(resDir, "mipmap-${density}")
+            dir.mkdirs()
+            javax.imageio.ImageIO.write(img, "png", new File(dir, "ic_launcher.png"))
+            javax.imageio.ImageIO.write(img, "png", new File(dir, "ic_launcher_round.png"))
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn("generateIcons") }
