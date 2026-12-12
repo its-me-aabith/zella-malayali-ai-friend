@@ -16,7 +16,7 @@ en: {
   hero_chat_btn:"Chat with Zella", hero_install_btn:"Install from GitHub",
   android_badge:"Android App — Now Available (Offline APK)",
   apk_btn:"Download Android App (APK)",
-  apk_note:"Offline APK v1.0.5 (440 KB): care game, XP, skins, 5 languages, offline chat & voice, floating avatar, feedback & 5-star rating — no internet or key needed. For online Gemini features, use Website Mode + the GitHub steps with your own free key.",
+  apk_note:"Offline APK v1.1.0 (6.1 MB): fingerprint unlock, commands button, CV maker with ATS & photo templates, language detection, floating Zella with screen-share help, backup/restore, wake-up alarm, care game, XP, skins, 5 languages, offline chat & voice, feedback & 5-star rating — no internet or key needed. For online Gemini features, use Website Mode + the GitHub steps with your own free key.",
   apk_steps:"Install: download ZELLA.apk, open it, allow 'Install unknown apps' for your browser if Android asks, then Install. Updates are manual — download the new APK here.",
   apk_wait:"Preparing download...",
   apk_alt:"Download not starting? Tap here",
@@ -25,6 +25,9 @@ en: {
   stay_connected:"Stay connected for more updates",
   follow_creator:"Follow Creator @its.me_aabith_",
   safe_line:"Safe & Family Friendly — 18+ content restricted",
+  whats_new_title:"What's new in v1.1.0",
+  whats_new_text:"Fingerprint unlock, a commands button, CV maker with ATS & photo templates, automatic language detection, floating Zella with screen-share help, backup/restore, and a wake-up alarm — plus stronger security and polish.",
+  license_line:"License: personal, non-commercial use only. No renaming, republishing, or selling. Created by Aabith — credit must remain.",
   stat_features:"Features", stat_levels:"Levels", stat_games:"Mini Games", stat_modes:"Modes",
   modes_eyebrow:"// 06 Destinations", modes_title:"Choose Your Mode",
   about_eyebrow:"// About Zella", about_title:"Not a chatbot.<br>A friend.",
@@ -72,7 +75,7 @@ en: {
   demo_sub:"demo · offline replies", demo_send:"Send", demo_placeholder:"Message Zella...",
   future_eyebrow:"// Coming Next", future_title:"The Future of Zella",
   fut1_t:"Android Floating Avatar",
-  fut1_d:"Zella floats over your home screen and other apps — tap to talk, long-press for controls, drag her to any corner. Now in the Android APK: turn it on in Settings and allow 'Display over other apps'.",
+  fut1_d:"Zella floats over your home screen and other apps — tap to talk, long-press for controls, drag her to any corner, and share your screen so she can help with what you see. Now in the Android APK: turn it on in Settings and allow 'Display over other apps'.",
   fut2_t:"Wake-Up Voice Alarm",
   fut2_d:'Tell Zella "ravile 10:30-nu ezhunelppikku" — in the Android app she wakes you at the exact time in her Malayalam voice, even when the phone is locked, with snooze and cancel. On the web, reminders work only while the tab is open.',
   fut3_t:"Home-Screen Assist",
@@ -88,6 +91,8 @@ en: {
   sugg_text_label:"Your suggestion", sugg_text_placeholder:"What should Zella get next? What did you like, or what went wrong?...",
   sugg_submit:"Post Suggestion on GitHub", sugg_see_all:"See All Suggestions",
   sugg_error:"Please write your suggestion first — the box can't be empty.",
+  sugg_warning:"Public warning: suggestions are posted publicly on GitHub where everyone can read them. Never share your phone number, password, API key, or other private details here. Maximum 1000 characters.",
+  sugg_too_long:"Your suggestion is too long — please keep it under 1000 characters.",
   marquee:["ONLINE MODE","OFFLINE MODE","MALAYALAM VOICE","FACE SECURITY","XP LEVELS","MINI GAMES","MEMORY","CV MAKER","APP CONTROLS"],
   modes:[
     ["Online Mode","Gemini chat, live voice, app controls and tools."],
@@ -100,11 +105,11 @@ en: {
   features:[
     ["Gemini Chat","Clean DeepAI-style chat with multiple conversations, search, attach and quick chips. No key? Her offline brain still replies."],
     ["Live Malayalam Voice","Speak Manglish or Malayalam, edit before sending, and hear a clean female Malayalam voice. Live loop until you say stop."],
-    ["App Controls — Voice + Text",'Say or type "YouTube thurakku" — Zella opens YouTube, Instagram, Gmail, WhatsApp, Spotify or Maps, searches Google/YouTube, closes the tabs she opened, and turns music on/off. Honest web limit: she cannot force-close other phone apps — that needs the Android app.'],
+    ["App Controls — Voice + Text + Commands Button",'Use the commands button, or say/type "YouTube thurakku" — Zella opens YouTube, Instagram, Gmail, WhatsApp, Spotify or Maps, searches Google/YouTube, closes the tabs she opened, and turns music on/off. Honest web limit: she cannot force-close other phone apps — that needs the Android app.'],
     ["Care & Level Up","Talking Tom-style care — food, water, sleep, bath, play, talk. Hard levels, cooldowns and daily caps. No farming."],
-    ["Face / Voice Security",'Face and voice register on your device only. A stranger gets blocked: "You are not Aabith!"'],
-    ["Email Drafting + CV Maker","Draft emails by voice or text — sent only after your Yes. Build a CV step by step and print it as PDF."],
-    ["Tools & Brain","Weather, reminders, calculator, Wikipedia, padikku memory, jokes, songs, stories, movie picks and motivation."]
+    ["Face / Voice / Fingerprint Security",'Face, voice and fingerprint unlock register on your device only. A stranger gets blocked: "You are not Aabith!"'],
+    ["Email Drafting + CV Maker","Draft emails by voice or text — sent only after your Yes. Build a CV step by step with ATS-friendly and photo templates, then print it as PDF."],
+    ["Tools & Brain","Weather, reminders, wake-up alarm, calculator, Wikipedia, padikku memory, jokes, songs, stories, movie picks, motivation, automatic language detection, and backup/restore."]
   ],
   steps:[
     ["Open the GitHub repo","github.com/its-me-aabith/zella-malayali-ai-friend"],
@@ -162,7 +167,7 @@ mg: {
   hero_chat_btn:"Zella-yodu Chat Cheyyu", hero_install_btn:"GitHub-il Ninnu Install Cheyyu",
   android_badge:"Android App — Ippo Kittum (Offline APK)",
   apk_btn:"Android App Download Cheyyu (APK)",
-  apk_note:"Offline APK v1.0.5 (440 KB): care game, XP, skins, 5 language, offline chat & voice, floating avatar, feedback & 5-star rating — internet-um key-um venda. Online Gemini feature-inu Website Mode + GitHub steps, swantham free key vechu.",
+  apk_note:"Offline APK v1.1.0 (6.1 MB): fingerprint unlock, commands button, ATS & photo templates ulla CV maker, language detection, screen-share help-odu koodiya floating Zella, backup/restore, wake-up alarm, care game, XP, skins, 5 language, offline chat & voice, feedback & 5-star rating — internet-um key-um venda. Online Gemini feature-inu Website Mode + GitHub steps, swantham free key vechu.",
   apk_steps:"Install: ZELLA.apk download cheyyu, open cheyyu, Android chodichaal browser-inu 'Install unknown apps' allow cheyyu, pinne Install. Update manual aanu — puthiya APK ivide ninnu download cheyyanam.",
   apk_wait:"Download ready aakkunnu...",
   apk_alt:"Download thudangunnille? Ivide tap cheyyu",
@@ -171,6 +176,9 @@ mg: {
   stay_connected:"Kooduthal updates-inu connected aayi irikku",
   follow_creator:"Creator-ne Follow Cheyyu @its.me_aabith_",
   safe_line:"Safe & Family Friendly — 18+ content restricted aanu",
+  whats_new_title:"v1.1.0-il puthiyathu enthellam",
+  whats_new_text:"Fingerprint unlock, commands button, ATS & photo templates ulla CV maker, automatic language detection, screen-share help-odu koodiya floating Zella, backup/restore, wake-up alarm — pinne kooduthal security-um polish-um.",
+  license_line:"License: personal, non-commercial use mathram. Rename, republish, sell cheyyan paadilla. Created by Aabith — credit nilanirthanam.",
   stat_features:"Features", stat_levels:"Levels", stat_games:"Mini Games", stat_modes:"Modes",
   modes_eyebrow:"// 06 Destinations", modes_title:"Ninte Mode Choose Cheyyu",
   about_eyebrow:"// Zella-ye Kurichu", about_title:"Chatbot alla.<br>Oru friend aanu.",
@@ -218,7 +226,7 @@ mg: {
   demo_sub:"demo · offline replies", demo_send:"Send", demo_placeholder:"Zella-kku message ayakkuka...",
   future_eyebrow:"// Udane Varunnathu", future_title:"Zella-yude Future",
   fut1_t:"Android Floating Avatar",
-  fut1_d:"Zella ninte home screen-inum mattu apps-inum mukalil float cheyyum — tap cheythaal samsaarikkam, long-press cheythaal controls, ethu corner-ilekkum drag cheyyam. Athinu overlay permission ulla native Android app venam.",
+  fut1_d:"Zella ninte home screen-inum mattu apps-inum mukalil float cheyyum — tap cheythaal samsaarikkam, long-press cheythaal controls, ethu corner-ilekkum drag cheyyam, screen share cheythaal nee kaanunnathil help cheyyum. Athinu overlay permission ulla native Android app venam.",
   fut2_t:"Wake-Up Voice Alarm",
   fut2_d:'Zella-yodu parayu "ravile 10:30-nu ezhunelppikku" — Android app-il aval exact samayathu avalude Malayalam voice-il ninne ezhunelppikkum, phone locked aanelum, snooze-um cancel-um undu. Web-il tab open aayirikkumbol mathrame reminders work cheyyu.',
   fut3_t:"Home-Screen Assist",
@@ -234,6 +242,8 @@ mg: {
   sugg_text_label:"Ninte suggestion", sugg_text_placeholder:"Zella-kku aduthathu enthu venam? Entha ishtappettu, entha kuzhappam pattiyathu?...",
   sugg_submit:"GitHub-il Suggestion Post Cheyyu", sugg_see_all:"Ella Suggestions-um Kaanaam",
   sugg_error:"Aadyam ninte suggestion ezhuthuka — box empty aakaruthu.",
+  sugg_warning:"Public warning: suggestions GitHub-il public aayi post cheyyum, ellaavarkkum vaayikkam. Phone number, password, API key, mattu private details onnum ivide share cheyyaruthu. Maximum 1000 characters.",
+  sugg_too_long:"Ninte suggestion romba neelam aanu — 1000 characters-il thaazhe nirthu.",
   marquee:["ONLINE MODE","OFFLINE MODE","MALAYALAM VOICE","FACE SECURITY","XP LEVELS","MINI GAMES","MEMORY","CV MAKER","APP CONTROLS"],
   modes:[
     ["Online Mode","Gemini chat, live voice, app controls, tools."],
@@ -246,11 +256,11 @@ mg: {
   features:[
     ["Gemini Chat","Multiple conversations, search, attach, quick chips ulla clean DeepAI-style chat. Key illenkilum avalude offline brain reply tharum."],
     ["Live Malayalam Voice","Manglish allenkil Malayalam samsaarikkuka, ayakkum munpu edit cheyyu, clean female Malayalam voice kelkkaam. Stop parayum vare live loop."],
-    ["App Controls — Voice + Text",'Parayu allenkil type cheyyu: "YouTube thurakku" — Zella YouTube, Instagram, Gmail, WhatsApp, Spotify, Maps thurakkum, Google/YouTube search cheyyum, aval thuranna tabs close cheyyum, music on/off cheyyum. Sathyam parayaam: web version-nu mattu phone apps force-close cheyyan pattilla — athinu Android app venam.'],
+    ["App Controls — Voice + Text + Commands Button",'Commands button use cheyyu, allenkil parayu/type cheyyu: "YouTube thurakku" — Zella YouTube, Instagram, Gmail, WhatsApp, Spotify, Maps thurakkum, Google/YouTube search cheyyum, aval thuranna tabs close cheyyum, music on/off cheyyum. Sathyam parayaam: web version-nu mattu phone apps force-close cheyyan pattilla — athinu Android app venam.'],
     ["Care & Level Up","Talking Tom-style care — food, water, sleep, bath, play, talk. Hard levels, cooldowns, daily caps. Farming illa."],
-    ["Face / Voice Security",'Face-um voice-um ninte device-il mathram register cheyyum. Stranger block aakum: "You are not Aabith!"'],
-    ["Email Drafting + CV Maker","Voice allenkil text vazhi email draft cheyyu — ninte Yes kazhinje ayakkum. Step by step CV undaakki PDF aayi print cheyyu."],
-    ["Tools & Brain","Weather, reminders, calculator, Wikipedia, padikku memory, jokes, songs, stories, movie picks, motivation."]
+    ["Face / Voice / Fingerprint Security",'Face-um voice-um fingerprint unlock-um ninte device-il mathram register cheyyum. Stranger block aakum: "You are not Aabith!"'],
+    ["Email Drafting + CV Maker","Voice allenkil text vazhi email draft cheyyu — ninte Yes kazhinje ayakkum. ATS-friendly-um photo-um templates vechu step by step CV undaakki PDF aayi print cheyyu."],
+    ["Tools & Brain","Weather, reminders, wake-up alarm, calculator, Wikipedia, padikku memory, jokes, songs, stories, movie picks, motivation, automatic language detection, backup/restore."]
   ],
   steps:[
     ["GitHub repo thurakku","github.com/its-me-aabith/zella-malayali-ai-friend"],
@@ -308,7 +318,7 @@ ml: {
   hero_chat_btn:"സെല്ലയോട് ചാറ്റ് ചെയ്യൂ", hero_install_btn:"ഗിറ്റ്ഹബ്ബിൽ നിന്ന് ഇൻസ്റ്റാൾ ചെയ്യൂ",
   android_badge:"ആൻഡ്രോയിഡ് ആപ്പ് — ഇപ്പോൾ ലഭ്യം (ഓഫ്‌ലൈൻ APK)",
   apk_btn:"ആൻഡ്രോയിഡ് ആപ്പ് ഡൗൺലോഡ് ചെയ്യൂ (APK)",
-  apk_note:"ഓഫ്‌ലൈൻ APK v1.0.5 (440 KB): കെയർ ഗെയിം, XP, സ്കിന്നുകൾ, 5 ഭാഷകൾ, ഓഫ്‌ലൈൻ ചാറ്റും വോയ്‌സും, ഫ്ലോട്ടിംഗ് അവതാർ, ഫീഡ്ബാക്കും 5-സ്റ്റാർ റേറ്റിംഗും — ഇന്റർനെറ്റും കീയും വേണ്ട. ഓൺലൈൻ Gemini ഫീച്ചറുകൾക്ക് വെബ്സൈറ്റ് മോഡും GitHub സ്റ്റെപ്പുകളും, സ്വന്തം ഫ്രീ കീ ഉപയോഗിച്ച്.",
+  apk_note:"ഓഫ്‌ലൈൻ APK v1.1.0 (6.1 MB): ഫിംഗർപ്രിന്റ് അൺലോക്ക്, കമാൻഡ്സ് ബട്ടൺ, ATS & ഫോട്ടോ ടെംപ്ലേറ്റുകളുള്ള CV മേക്കർ, ഭാഷാ കണ്ടെത്തൽ, സ്ക്രീൻ-ഷെയർ സഹായത്തോടെ ഫ്ലോട്ടിംഗ് സെല്ല, ബാക്കപ്പ്/റീസ്റ്റോർ, വേക്ക്-അപ്പ് അലാറം, കെയർ ഗെയിം, XP, സ്കിന്നുകൾ, 5 ഭാഷകൾ, ഓഫ്‌ലൈൻ ചാറ്റും വോയ്‌സും, ഫീഡ്ബാക്കും 5-സ്റ്റാർ റേറ്റിംഗും — ഇന്റർനെറ്റും കീയും വേണ്ട. ഓൺലൈൻ Gemini ഫീച്ചറുകൾക്ക് വെബ്സൈറ്റ് മോഡും GitHub സ്റ്റെപ്പുകളും, സ്വന്തം ഫ്രീ കീ ഉപയോഗിച്ച്.",
   apk_steps:"ഇൻസ്റ്റാൾ: ZELLA.apk ഡൗൺലോഡ് ചെയ്യൂ, തുറക്കൂ, Android ചോദിച്ചാൽ ബ്രൗസറിന് 'Install unknown apps' അനുവദിക്കൂ, പിന്നെ Install. അപ്‌ഡേറ്റ് മാനുവൽ ആണ് — പുതിയ APK ഇവിടെ നിന്ന് ഡൗൺലോഡ് ചെയ്യണം.",
   apk_wait:"ഡൗൺലോഡ് തയ്യാറാക്കുന്നു...",
   apk_alt:"ഡൗൺലോഡ് തുടങ്ങുന്നില്ലേ? ഇവിടെ ടാപ്പ് ചെയ്യൂ",
@@ -317,6 +327,9 @@ ml: {
   stay_connected:"കൂടുതൽ അപ്ഡേറ്റുകൾക്കായി ബന്ധപ്പെട്ടിരിക്കൂ",
   follow_creator:"ക്രിയേറ്ററെ ഫോളോ ചെയ്യൂ @its.me_aabith_",
   safe_line:"സുരക്ഷിതവും കുടുംബസൗഹൃദവും — 18+ ഉള്ളടക്കം നിയന്ത്രിച്ചിരിക്കുന്നു",
+  whats_new_title:"v1.1.0-ൽ പുതിയത് എന്തെല്ലാം",
+  whats_new_text:"ഫിംഗർപ്രിന്റ് അൺലോക്ക്, കമാൻഡ്സ് ബട്ടൺ, ATS & ഫോട്ടോ ടെംപ്ലേറ്റുകളുള്ള CV മേക്കർ, ഓട്ടോമാറ്റിക് ഭാഷാ കണ്ടെത്തൽ, സ്ക്രീൻ-ഷെയർ സഹായത്തോടെ ഫ്ലോട്ടിംഗ് സെല്ല, ബാക്കപ്പ്/റീസ്റ്റോർ, വേക്ക്-അപ്പ് അലാറം — കൂടാതെ ശക്തമായ സുരക്ഷയും മിനുക്കുപണികളും.",
+  license_line:"ലൈസൻസ്: വ്യക്തിഗത, വാണിജ്യേതര ഉപയോഗത്തിന് മാത്രം. പേര് മാറ്റാനോ വീണ്ടും പ്രസിദ്ധീകരിക്കാനോ വിൽക്കാനോ പാടില്ല. ഉണ്ടാക്കിയത് ആബിത് — ക്രെഡിറ്റ് നിലനിർത്തണം.",
   stat_features:"ഫീച്ചറുകൾ", stat_levels:"ലെവലുകൾ", stat_games:"മിനി ഗെയിമുകൾ", stat_modes:"മോഡുകൾ",
   modes_eyebrow:"// 06 ഡെസ്റ്റിനേഷനുകൾ", modes_title:"നിന്റെ മോഡ് തിരഞ്ഞെടുക്കൂ",
   about_eyebrow:"// സെല്ലയെ കുറിച്ച്", about_title:"ചാറ്റ്ബോട്ട് അല്ല.<br>ഒരു ഫ്രണ്ടാണ്.",
@@ -364,7 +377,7 @@ ml: {
   demo_sub:"ഡെമോ · ഓഫ്‌ലൈൻ മറുപടികൾ", demo_send:"അയക്കൂ", demo_placeholder:"സെല്ലക്ക് മെസേജ് അയക്കുക...",
   future_eyebrow:"// ഉടൻ വരുന്നത്", future_title:"സെല്ലയുടെ ഭാവി",
   fut1_t:"ആൻഡ്രോയിഡ് ഫ്ലോട്ടിംഗ് അവതാർ",
-  fut1_d:"സെല്ല നിന്റെ ഹോം സ്ക്രീനിനും മറ്റ് ആപ്പുകൾക്കും മുകളിൽ ഫ്ലോട്ട് ചെയ്യും — ടാപ്പ് ചെയ്താൽ സംസാരിക്കാം, ലോംഗ്-പ്രസ് ചെയ്താൽ കൺട്രോൾസ്, ഏത് കോർണറിലേക്കും ഡ്രാഗ് ചെയ്യാം. അതിന് ഓവർലേ അനുമതിയുള്ള നേറ്റീവ് ആൻഡ്രോയിഡ് ആപ്പ് വേണം.",
+  fut1_d:"സെല്ല നിന്റെ ഹോം സ്ക്രീനിനും മറ്റ് ആപ്പുകൾക്കും മുകളിൽ ഫ്ലോട്ട് ചെയ്യും — ടാപ്പ് ചെയ്താൽ സംസാരിക്കാം, ലോംഗ്-പ്രസ് ചെയ്താൽ കൺട്രോൾസ്, ഏത് കോർണറിലേക്കും ഡ്രാഗ് ചെയ്യാം. അതിന് ഓവർലേ അനുമതിയുള്ള നേറ്റീവ് ആൻഡ്രോയിഡ് ആപ്പ് വേണം. സ്ക്രീൻ ഷെയർ ചെയ്താൽ നീ കാണുന്നതിൽ സഹായിക്കും.",
   fut2_t:"വേക്ക്-അപ്പ് വോയ്സ് അലാറം",
   fut2_d:"സെല്ലയോട് പറയൂ \"രാവിലെ 10:30-ന് എഴുന്നേൽപ്പിക്കൂ\" — ആൻഡ്രോയിഡ് ആപ്പിൽ അവൾ കൃത്യ സമയത്ത് അവളുടെ മലയാളം ശബ്ദത്തിൽ നിന്നെ എഴുന്നേൽപ്പിക്കും, ഫോൺ ലോക്ക് ആണെങ്കിലും, സ്നൂസും ക്യാൻസലും ഉണ്ട്. വെബിൽ ടാബ് തുറന്നിരിക്കുമ്പോൾ മാത്രമേ റിമൈൻഡറുകൾ പ്രവർത്തിക്കൂ.",
   fut3_t:"ഹോം-സ്ക്രീൻ അസിസ്റ്റ്",
@@ -380,6 +393,8 @@ ml: {
   sugg_text_label:"നിന്റെ നിർദ്ദേശം", sugg_text_placeholder:"സെല്ലക്ക് അടുത്തത് എന്ത് വേണം? എന്താണ് ഇഷ്ടപ്പെട്ടത്, അല്ലെങ്കിൽ എന്താണ് കുഴപ്പം പറ്റിയത്?...",
   sugg_submit:"ഗിറ്റ്ഹബ്ബിൽ നിർദ്ദേശം പോസ്റ്റ് ചെയ്യൂ", sugg_see_all:"എല്ലാ നിർദ്ദേശങ്ങളും കാണൂ",
   sugg_error:"ആദ്യം നിന്റെ നിർദ്ദേശം എഴുതൂ — ബോക്സ് ഒഴിഞ്ഞിരിക്കരുത്.",
+  sugg_warning:"പൊതു മുന്നറിയിപ്പ്: നിർദ്ദേശങ്ങൾ GitHub-ൽ പൊതുവായി പോസ്റ്റ് ചെയ്യും, എല്ലാവർക്കും വായിക്കാം. ഫോൺ നമ്പർ, പാസ്‌വേഡ്, API കീ, മറ്റ് സ്വകാര്യ വിവരങ്ങൾ ഒന്നും ഇവിടെ പങ്കിടരുത്. പരമാവധി 1000 അക്ഷരങ്ങൾ.",
+  sugg_too_long:"നിന്റെ നിർദ്ദേശം വളരെ നീളമുള്ളതാണ് — 1000 അക്ഷരത്തിൽ താഴെ നിർത്തൂ.",
   marquee:["ഓൺലൈൻ മോഡ്","ഓഫ്‌ലൈൻ മോഡ്","മലയാളം വോയ്സ്","ഫേസ് സെക്യൂരിറ്റി","XP ലെവലുകൾ","മിനി ഗെയിമുകൾ","ഓർമ്മ","CV മേക്കർ","ആപ്പ് കൺട്രോൾസ്"],
   modes:[
     ["ഓൺലൈൻ മോഡ്","ജെമിനി ചാറ്റ്, ലൈവ് വോയ്സ്, ആപ്പ് കൺട്രോൾസ്, ടൂളുകൾ."],
@@ -392,11 +407,11 @@ ml: {
   features:[
     ["ജെമിനി ചാറ്റ്","ഒന്നിലധികം സംഭാഷണങ്ങൾ, സെർച്ച്, അറ്റാച്ച്, ക്വിക്ക് ചിപ്പുകൾ ഉള്ള വൃത്തിയുള്ള DeepAI-സ്റ്റൈൽ ചാറ്റ്. കീ ഇല്ലെങ്കിലും അവളുടെ ഓഫ്‌ലൈൻ ബ്രെയിൻ മറുപടി തരും."],
     ["ലൈവ് മലയാളം വോയ്സ്","മാംഗ്ലീഷോ മലയാളമോ സംസാരിക്കൂ, അയക്കും മുമ്പ് എഡിറ്റ് ചെയ്യൂ, വൃത്തിയുള്ള സ്ത്രീ മലയാളം ശബ്ദം കേൾക്കാം. സ്റ്റോപ്പ് പറയും വരെ ലൈവ് ലൂപ്പ്."],
-    ["ആപ്പ് കൺട്രോൾസ് — വോയ്സ് + ടെക്സ്റ്റ്","പറയൂ അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യൂ: \"യൂട്യൂബ് തുറക്കൂ\" — സെല്ല യൂട്യൂബ്, ഇൻസ്റ്റാഗ്രാം, ജിമെയിൽ, വാട്സ്ആപ്പ്, സ്പോട്ടിഫൈ, മാപ്സ് എന്നിവ തുറക്കും, ഗൂഗിൾ/യൂട്യൂബ് സെർച്ച് ചെയ്യും, അവൾ തുറന്ന ടാബുകൾ അടയ്ക്കും, മ്യൂസിക് ഓൺ/ഓഫ് ചെയ്യും. സത്യം പറയാം: വെബ് പതിപ്പിന് മറ്റ് ഫോൺ ആപ്പുകൾ നിർബന്ധിച്ച് അടയ്ക്കാൻ കഴിയില്ല — അതിന് ആൻഡ്രോയിഡ് ആപ്പ് വേണം."],
+    ["ആപ്പ് കൺട്രോൾസ് — വോയ്സ് + ടെക്സ്റ്റ് + കമാൻഡ്സ് ബട്ടൺ","കമാൻഡ്സ് ബട്ടൺ ഉപയോഗിക്കൂ, അല്ലെങ്കിൽ പറയൂ/ടൈപ്പ് ചെയ്യൂ: \"യൂട്യൂബ് തുറക്കൂ\" — സെല്ല യൂട്യൂബ്, ഇൻസ്റ്റാഗ്രാം, ജിമെയിൽ, വാട്സ്ആപ്പ്, സ്പോട്ടിഫൈ, മാപ്സ് എന്നിവ തുറക്കും, ഗൂഗിൾ/യൂട്യൂബ് സെർച്ച് ചെയ്യും, അവൾ തുറന്ന ടാബുകൾ അടയ്ക്കും, മ്യൂസിക് ഓൺ/ഓഫ് ചെയ്യും. സത്യം പറയാം: വെബ് പതിപ്പിന് മറ്റ് ഫോൺ ആപ്പുകൾ നിർബന്ധിച്ച് അടയ്ക്കാൻ കഴിയില്ല — അതിന് ആൻഡ്രോയിഡ് ആപ്പ് വേണം."],
     ["കെയർ & ലെവൽ അപ്പ്","Talking Tom-സ്റ്റൈൽ കെയർ — ഭക്ഷണം, വെള്ളം, ഉറക്കം, കുളി, കളി, സംസാരം. കടുപ്പമുള്ള ലെവലുകൾ, കൂൾഡൗണുകൾ, ഡെയ്‌ലി ക്യാപുകൾ. ഫാർമിംഗ് ഇല്ല."],
-    ["ഫേസ് / വോയ്സ് സെക്യൂരിറ്റി","മുഖവും ശബ്ദവും നിന്റെ ഡിവൈസിൽ മാത്രം രജിസ്റ്റർ ചെയ്യും. അപരിചിതൻ ബ്ലോക്ക് ആകും: \"You are not Aabith!\""],
-    ["ഇമെയിൽ ഡ്രാഫ്റ്റിംഗ് + CV മേക്കർ","വോയ്സിലൂടെയോ ടെക്സ്റ്റിലൂടെയോ ഇമെയിൽ ഡ്രാഫ്റ്റ് ചെയ്യൂ — നിന്റെ Yes കഴിഞ്ഞേ അയക്കൂ. ഘട്ടം ഘട്ടമായി CV ഉണ്ടാക്കി PDF ആയി പ്രിന്റ് ചെയ്യൂ."],
-    ["ടൂളുകൾ & ബ്രെയിൻ","കാലാവസ്ഥ, റിമൈൻഡറുകൾ, കാൽക്കുലേറ്റർ, വിക്കിപീഡിയ, പഠിക്കൂ ഓർമ്മ, തമാശകൾ, പാട്ടുകൾ, കഥകൾ, സിനിമ നിർദ്ദേശങ്ങൾ, മോട്ടിവേഷൻ."]
+    ["ഫേസ് / വോയ്സ് / ഫിംഗർപ്രിന്റ് സെക്യൂരിറ്റി","മുഖവും ശബ്ദവും ഫിംഗർപ്രിന്റ് അൺലോക്കും നിന്റെ ഡിവൈസിൽ മാത്രം രജിസ്റ്റർ ചെയ്യും. അപരിചിതൻ ബ്ലോക്ക് ആകും: \"You are not Aabith!\""],
+    ["ഇമെയിൽ ഡ്രാഫ്റ്റിംഗ് + CV മേക്കർ","വോയ്സിലൂടെയോ ടെക്സ്റ്റിലൂടെയോ ഇമെയിൽ ഡ്രാഫ്റ്റ് ചെയ്യൂ — നിന്റെ Yes കഴിഞ്ഞേ അയക്കൂ. ATS-ഫ്രണ്ട്‌ലിയും ഫോട്ടോയും ടെംപ്ലേറ്റുകൾ ഉപയോഗിച്ച് ഘട്ടം ഘട്ടമായി CV ഉണ്ടാക്കി PDF ആയി പ്രിന്റ് ചെയ്യൂ."],
+    ["ടൂളുകൾ & ബ്രെയിൻ","കാലാവസ്ഥ, റിമൈൻഡറുകൾ, വേക്ക്-അപ്പ് അലാറം, കാൽക്കുലേറ്റർ, വിക്കിപീഡിയ, പഠിക്കൂ ഓർമ്മ, തമാശകൾ, പാട്ടുകൾ, കഥകൾ, സിനിമ നിർദ്ദേശങ്ങൾ, മോട്ടിവേഷൻ, ഓട്ടോമാറ്റിക് ഭാഷാ കണ്ടെത്തൽ, ബാക്കപ്പ്/റീസ്റ്റോർ."]
   ],
   steps:[
     ["ഗിറ്റ്ഹബ് റെപ്പോ തുറക്കൂ","github.com/its-me-aabith/zella-malayali-ai-friend"],
@@ -508,10 +523,12 @@ function demoHello(lang) {
 /* ---------- suggestions (pure; honest static-site flow) ----------
    No backend / no fake comment wall: submitting opens a pre-filled
    GitHub Issue on Zella's repo. Returns null for an empty suggestion. */
+const SUGGESTION_MAX_CHARS = 1000;
+const SUGGESTION_NAME_MAX_CHARS = 60;
 function buildSuggestionUrl(name, suggestion) {
-  const text = String(suggestion == null ? "" : suggestion).trim();
+  const text = String(suggestion == null ? "" : suggestion).trim().slice(0, SUGGESTION_MAX_CHARS);
   if (!text) return null;
-  const who = String(name == null ? "" : name).trim() || "Anonymous";
+  const who = String(name == null ? "" : name).trim().slice(0, SUGGESTION_NAME_MAX_CHARS) || "Anonymous";
   const title = "Suggestion from " + who;
   const body = "Name: " + who + "\n\nSuggestion:\n" + text +
     "\n\n---\nSent from the ZELLA website suggestions form.";
@@ -519,7 +536,7 @@ function buildSuggestionUrl(name, suggestion) {
     encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { I18N, demoReply, demoHello, buildSuggestionUrl };
+if (typeof module !== "undefined" && module.exports) module.exports = { I18N, demoReply, demoHello, buildSuggestionUrl, SUGGESTION_MAX_CHARS };
 
 /* ---------- DOM init (browser only) ---------- */
 if (typeof document !== "undefined") {
@@ -578,8 +595,18 @@ $("#demoForm").onsubmit = (e) => {
 /* suggestions form: validate, then open pre-filled GitHub issue */
 $("#suggestForm").onsubmit = (e) => {
   e.preventDefault();
+  if ($("#suggText").value.trim().length > SUGGESTION_MAX_CHARS) {
+    const err = $("#suggError");
+    err.textContent = (I18N[lang] && I18N[lang].sugg_too_long) || I18N.en.sugg_too_long;
+    err.hidden = false;
+    $("#suggText").classList.add("invalid");
+    $("#suggText").focus();
+    return;
+  }
   const url = buildSuggestionUrl($("#suggName").value, $("#suggText").value);
   if (!url) {
+    const err = $("#suggError");
+    err.textContent = (I18N[lang] && I18N[lang].sugg_error) || I18N.en.sugg_error;
     $("#suggError").hidden = false;
     $("#suggText").classList.add("invalid");
     $("#suggText").focus();
@@ -646,8 +673,8 @@ $("#langSelect").onchange = (e) => applyLang(e.target.value);
 applyLang(lang);
 }
 
-/* Android APK download: direct GitHub Release asset link. */
-document.querySelectorAll(".apk-download").forEach((btn) => {
+/* Android APK download: direct GitHub Release asset link (browser only). */
+if (typeof document !== "undefined") document.querySelectorAll(".apk-download").forEach((btn) => {
   btn.addEventListener("click", () => {
     const box = btn.closest(".apk-box");
     const status = box ? box.querySelector(".apk-status") : null;
