@@ -217,7 +217,7 @@
       send: "Send Feedback", saved: "Saved on this phone. Thank you!",
       note: "Sending opens GitHub (internet + GitHub sign-in needed). Your rating is also saved on this phone.",
       float: "Floating Avatar (Android)",
-      floatNote: "Zella floats over your home screen and other apps. Android will ask for 'Display over other apps' permission. Tap avatar = open ZELLA, long-press = controls. Screen-share assist comes in a next version.",
+      floatNote: "Zella floats over your home screen and other apps. Android will ask for 'Display over other apps' permission. Tap avatar = she speaks what she needs, tap again = mute, long-press = controls (open, talk, screen assist, music).",
       floatOn: "Turn On Floating Avatar", floatOff: "Turn Off Floating Avatar",
       floatPerm: "Permission needed: allow 'Display over other apps' for ZELLA, then come back and turn it on.",
       prompt: "Enjoying ZELLA? Give a rating in Settings.", later: "Later" },
@@ -225,7 +225,7 @@
       send: "Feedback Ayakku", saved: "Phone-il save cheythu. Thank you!",
       note: "Ayakkumbol GitHub thurakkum (internet + GitHub sign-in venam). Rating phone-ilum save aavum.",
       float: "Floating Avatar (Android)",
-      floatNote: "Zella home screen-ilum mattu apps-inte mukalilum float cheyyum. Android 'Display over other apps' permission chodikkum. Avatar tap = ZELLA thurakkum, long-press = controls. Screen-share assist next version-il varum.",
+      floatNote: "Zella home screen-ilum mattu apps-inte mukalilum float cheyyum. Android 'Display over other apps' permission chodikkum. Avatar tap = avalkku enthu venam ennu parayum, veendum tap = mute, long-press = controls (open, talk, screen assist, music).",
       floatOn: "Floating Avatar On Aakku", floatOff: "Floating Avatar Off Aakku",
       floatPerm: "Permission venam: ZELLA-kku 'Display over other apps' allow cheythu thirichu vannu on aakku.",
       prompt: "ZELLA ishtamaano? Settings-il rating kodukku.", later: "Pinne" },
@@ -233,7 +233,7 @@
       send: "ഫീഡ്ബാക്ക് അയയ്ക്കൂ", saved: "ഫോണിൽ സേവ് ചെയ്തു. നന്ദി!",
       note: "അയയ്ക്കുമ്പോൾ GitHub തുറക്കും (ഇന്റർനെറ്റും GitHub സൈൻ-ഇന്നും വേണം). റേറ്റിംഗ് ഫോണിലും സേവ് ആകും.",
       float: "ഫ്ലോട്ടിംഗ് അവതാർ (Android)",
-      floatNote: "Zella ഹോം സ്ക്രീനിലും മറ്റ് ആപ്പുകൾക്ക് മുകളിലും ഫ്ലോട്ട് ചെയ്യും. Android 'Display over other apps' അനുമതി ചോദിക്കും. അവതാർ ടാപ്പ് = ZELLA തുറക്കും, ലോംഗ്-പ്രസ് = നിയന്ത്രണങ്ങൾ. സ്ക്രീൻ-ഷെയർ സഹായം അടുത്ത പതിപ്പിൽ വരും.",
+      floatNote: "Zella ഹോം സ്ക്രീനിലും മറ്റ് ആപ്പുകൾക്ക് മുകളിലും ഫ്ലോട്ട് ചെയ്യും. Android 'Display over other apps' അനുമതി ചോദിക്കും. അവതാർ ടാപ്പ് = അവൾക്ക് എന്ത് വേണമെന്ന് പറയും, വീണ്ടും ടാപ്പ് = മ്യൂട്ട്, ലോംഗ്-പ്രസ് = നിയന്ത്രണങ്ങൾ (open, talk, screen assist, music).",
       floatOn: "ഫ്ലോട്ടിംഗ് അവതാർ ഓൺ ആക്കൂ", floatOff: "ഫ്ലോട്ടിംഗ് അവതാർ ഓഫ് ആക്കൂ",
       floatPerm: "അനുമതി വേണം: ZELLA-യ്ക്ക് 'Display over other apps' അനുവദിച്ച് തിരികെ വന്ന് ഓൺ ആക്കൂ.",
       prompt: "ZELLA ഇഷ്ടമാണോ? Settings-ൽ റേറ്റിംഗ് നൽകൂ.", later: "പിന്നെ" },
@@ -241,7 +241,7 @@
       send: "फ़ीडबैक भेजें", saved: "फ़ोन पर सेव हो गया। धन्यवाद!",
       note: "भेजने पर GitHub खुलेगा (इंटरनेट + GitHub साइन-इन चाहिए)। रेटिंग फ़ोन पर भी सेव होगी।",
       float: "फ़्लोटिंग अवतार (Android)",
-      floatNote: "Zella होम स्क्रीन और अन्य ऐप्स के ऊपर फ़्लोट करेगी। Android 'Display over other apps' अनुमति मांगेगा। अवतार टैप = ZELLA खुलेगा, लॉन्ग-प्रेस = नियंत्रण। स्क्रीन-शेयर सहायता अगले संस्करण में आएगी।",
+      floatNote: "Zella होम स्क्रीन और अन्य ऐप्स के ऊपर फ़्लोट करेगी। Android 'Display over other apps' अनुमति मांगेगा। अवतार टैप = वह बताएगी उसे क्या चाहिए, फिर टैप = म्यूट, लॉन्ग-प्रेस = नियंत्रण (open, talk, screen assist, music)।",
       floatOn: "फ़्लोटिंग अवतार चालू करें", floatOff: "फ़्लोटिंग अवतार बंद करें",
       floatPerm: "अनुमति चाहिए: ZELLA के लिए 'Display over other apps' अनुमति देकर वापस आकर चालू करें।",
       prompt: "ZELLA पसंद है? Settings में रेटिंग दें।", later: "बाद में" },
@@ -249,7 +249,7 @@
       send: "கருத்தை அனுப்பு", saved: "தொலைபேசியில் சேமிக்கப்பட்டது. நன்றி!",
       note: "அனுப்பும்போது GitHub திறக்கும் (இணையம் + GitHub உள்நுழைவு தேவை). மதிப்பீடு தொலைபேசியிலும் சேமிக்கப்படும்.",
       float: "மிதக்கும் அவதார் (Android)",
-      floatNote: "Zella முகப்புத் திரையிலும் மற்ற ஆப்ஸின் மேலும் மிதக்கும். Android 'Display over other apps' அனுமதி கேட்கும். அவதார் தட்டு = ZELLA திறக்கும், நீண்ட அழுத்தம் = கட்டுப்பாடுகள். திரை-பகிர்வு உதவி அடுத்த பதிப்பில் வரும்.",
+      floatNote: "Zella முகப்புத் திரையிலும் மற்ற ஆப்ஸின் மேலும் மிதக்கும். Android 'Display over other apps' அனுமதி கேட்கும். அவதார் தட்டு = அவளுக்கு என்ன வேண்டும் என்று சொல்வாள், மீண்டும் தட்டு = மியூட், நீண்ட அழுத்தம் = கட்டுப்பாடுகள் (open, talk, screen assist, music).",
       floatOn: "மிதக்கும் அவதாரை இயக்கு", floatOff: "மிதக்கும் அவதாரை நிறுத்து",
       floatPerm: "அனுமதி தேவை: ZELLA-வுக்கு 'Display over other apps' அனுமதித்து திரும்பி வந்து இயக்கவும்.",
       prompt: "ZELLA பிடித்திருக்கிறதா? Settings-இல் மதிப்பீடு கொடுங்கள்.", later: "பிறகு" }
@@ -348,7 +348,7 @@
         var title = "ZELLA Android feedback" + (rating ? " - " + rating + "/5 stars" : "");
         var body = "Rating: " + (rating ? rating + "/5" : "not given") +
           "\n\nFeedback:\n" + (text || "(no text)") +
-          "\n\nSent from ZELLA Android app v1.0 (offline APK). Created by Aabith.";
+          "\n\nSent from ZELLA Android app v" + ((window.AndroidBridge && AndroidBridge.appVersion && AndroidBridge.appVersion()) || "1.2.0") + " (offline APK). Created by Aabith.";
         var url = "https://github.com/its-me-aabith/zella-malayali-ai-friend/issues/new?title=" +
           encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
         window.open(url, "_blank");
@@ -407,4 +407,99 @@
     var ta = document.querySelector('[data-role="fbText"]');
     if (ta && ta.placeholder !== t.ph) ta.placeholder = t.ph;
   }, 1500);
+})();
+
+/* ---------- v1.2.0 native bridges (window.ZellaNative) ----------
+   Thin JSON-parsing wrapper over AndroidBridge so the web UI can call
+   battery / health / calendar / music / screen-time / emergency /
+   floating-state without touching the raw bridge. Every call is safe
+   when the bridge or permission is missing: it returns an honest
+   {available:false,...} / status object instead of throwing. */
+(function () {
+  "use strict";
+  function bridge() { return window.AndroidBridge || null; }
+  function callJson(name, args, fallback) {
+    var b = bridge();
+    if (!b || typeof b[name] !== "function") return fallback;
+    try {
+      var raw = b[name].apply(b, args || []);
+      return typeof raw === "string" ? JSON.parse(raw) : raw;
+    } catch (e) { return fallback; }
+  }
+  function callStr(name, args, fallback) {
+    var b = bridge();
+    if (!b || typeof b[name] !== "function") return fallback;
+    try { return b[name].apply(b, args || []); } catch (e) { return fallback; }
+  }
+  window.ZellaNative = {
+    available: function () { return !!bridge(); },
+    appVersion: function () { return callStr("appVersion", [], ""); },
+    /* battery: {level,charging,status,temperatureC,voltageMv,health} */
+    battery: function () { return callJson("batteryInfo", [], { level: -1 }); },
+    /* health: {available,healthConnectInstalled,canRead,steps:null,
+       sleepMinutes:null,heartRateBpm:null,reason} — honest, no fake data */
+    healthStatus: function () {
+      return callJson("healthConnectStatus", [],
+        { available: false, canRead: false, reason: "not-android" });
+    },
+    healthData: function () {
+      return callJson("healthConnectData", [],
+        { available: false, canRead: false, reason: "not-android" });
+    },
+    requestHealthConnect: function () {
+      return callStr("requestHealthConnect", [], "unavailable");
+    },
+    /* calendar: request -> "granted"|"requested"|"denied"
+       (async result: window.onCalendarPermission(granted));
+       events(days) -> {permission, events:[{title,begin,end,location,allDay}]} */
+    requestCalendar: function () {
+      return callStr("requestCalendarPermission", [], "denied");
+    },
+    calendarEvents: function (days) {
+      return callJson("calendarEvents", [days || 7],
+        { permission: "denied", events: [] });
+    },
+    /* music: request -> "granted"|"requested"|"denied"
+       (async result: window.onMusicPermission(granted));
+       library(limit) -> {permission, songs:[{id,title,artist,album,durationMs,uri}]} */
+    requestMusic: function () {
+      return callStr("requestMusicPermission", [], "denied");
+    },
+    musicLibrary: function (limit) {
+      return callJson("musicLibrary", [limit || 200],
+        { permission: "denied", songs: [] });
+    },
+    musicPlay: function (uri, title) {
+      return callStr("musicPlay", [uri || "", title || ""], "error");
+    },
+    musicPause: function () { callStr("musicPause", [], null); },
+    musicResume: function () { callStr("musicResume", [], null); },
+    musicStop: function () { callStr("musicStop", [], null); },
+    musicState: function () {
+      return callJson("musicState", [], { playing: false, title: "" });
+    },
+    /* screen time: {permissionGranted, todayMs, apps:[{package,label,ms}]} */
+    screenTime: function () {
+      return callJson("screenTimeInfo", [],
+        { permissionGranted: false, todayMs: 0, apps: [] });
+    },
+    requestScreenTime: function () {
+      return callStr("requestScreenTimePermission", [], "error");
+    },
+    /* emergency: opens dialer pre-filled; user taps Call */
+    emergencyCall: function (number) {
+      return callStr("emergencyCall", [number || ""], "error");
+    },
+    /* floating avatar: set expression-bubble/need text + mood,
+       make her speak now, graphics level, user name */
+    setFloatingState: function (text, mood) {
+      return callStr("setFloatingState", [text || "", mood || ""], false);
+    },
+    floatingSpeak: function (text) {
+      return callStr("floatingSpeak", [text || ""], false);
+    },
+    setGraphics: function (level) { callStr("setGraphics", [level || "medium"], null); },
+    graphicsLevel: function () { return callStr("graphicsLevel", [], "medium"); },
+    setUserName: function (name) { callStr("setUserName", [name || ""], null); }
+  };
 })();

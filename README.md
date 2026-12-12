@@ -1,5 +1,5 @@
 # ZELLA — Malayali AI Friend
-Created by Aabith · Version 1.1.0
+Created by Aabith · Version 1.2.0
 
 ## Run cheyyan (simple steps)
 
@@ -29,11 +29,7 @@ Key illa enkilum Zella offline brain vechu reply tharum.
 
 ## Features
 
-- **v1.1.0-il puthiyathu:** fingerprint unlock, commands button, CV maker
-  ATS & photo templates, language detection, floating Zella screen-share
-  help, backup/restore, wake-up alarm, stronger backend security
-  (message/history caps, rate + daily limits, local-only Gemini test,
-  Gemini safety settings)
+- **v1.2.0-il puthiyathu:** live friend (proactive, care needs, floating animation/mute), Brain of Zella memory, level-up feature unlocks, copy/retry/swipe/reactions, safe roleplay, more games with levels, health care, music library, settings categories, Info/Credits/About/Licence menu, offline face register, Graphics Low/Medium/High. CV Maker removed.
 
 - Login: name + 10-digit phone, face register/verify, voice register/verify,
   stranger block "You are not Aabith!", security toggle Settings-il mathram, mock Google login
@@ -50,7 +46,6 @@ Key illa enkilum Zella offline brain vechu reply tharum.
   (browser limit: Zella thuranna tabs mathrame close cheyyan pattu)
 - Email: mock inbox, read aloud, drafting + preview + save/discard,
   send only after Yes consent
-- CV Maker: details nirakku, template preview, print/Save as PDF
 - Tools: weather, reminders, calculator, Wikipedia
 - Brain: padikku facts, jokes, songs, stories, movies, motivation,
   mood replies, light/fan/time — creator eppozhum Aabith

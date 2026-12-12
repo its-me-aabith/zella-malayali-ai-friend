@@ -1,6 +1,16 @@
 package com.aabith.zella;
 
 import android.Manifest;
+import android.app.AppOpsManager;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
+import android.content.ContentUris;
+import android.content.IntentFilter;
+import android.database.Cursor;
+import android.os.BatteryManager;
+import android.provider.CalendarContract;
+import android.provider.MediaStore;
+import java.util.Calendar;
 import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
@@ -87,6 +97,8 @@ public class MainActivity extends FragmentActivity {
     private static final int REQ_FILE = 42;
     private static final int REQ_CAPTURE = 43;
     private static final int REQ_DEVICE_CREDENTIAL = 44;
+    private static final int REQ_CALENDAR = 45;
+    private static final int REQ_MUSIC = 46;
     private static final long RELOCK_AFTER_MS = 30_000;
 
     // ---- screen-capture callbacks from ScreenCaptureService ----
@@ -125,6 +137,13 @@ public class MainActivity extends FragmentActivity {
         s.setAllowUniversalAccessFromFileURLs(false);
         s.setAllowContentAccess(true);           // picked-file (attach) preview
         s.setMediaPlaybackRequiresUserGesture(false);
+        // v1.2.0 low-RAM (moto g04s) tuning: cache bundled assets, no
+        // geolocation/mixed-content extras, fixed text zoom.
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setGeolocationEnabled(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setTextZoom(100);
+        if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
@@ -563,6 +582,20 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
+    @Override public void onRequestPermissionsResult(int req,
+            String[] perms, int[] results) {
+        super.onRequestPermissionsResult(req, perms, results);
+        boolean granted = results.length > 0
+                && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (req == REQ_CALENDAR) {
+            js("window.onCalendarPermission && window.onCalendarPermission("
+                    + granted + ")");
+        } else if (req == REQ_MUSIC) {
+            js("window.onMusicPermission && window.onMusicPermission("
+                    + granted + ")");
+        }
+    }
+
     @Override public void onBackPressed() {
         if (lockView != null && lockView.getVisibility() == View.VISIBLE) {
             moveTaskToBack(true);
@@ -749,6 +782,13 @@ public class MainActivity extends FragmentActivity {
                 case "maps": pkg = "com.google.android.apps.maps"; break;
                 case "camera": pkg = null; break;
                 case "settings": pkg = null; break;
+                case "contacts": pkg = null; break;
+                case "clock": pkg = null; break;
+                case "calculator": pkg = null; break;
+                case "gallery": case "photos": pkg = null; break;
+                case "insta": pkg = "com.instagram.android"; break;
+                case "yt": pkg = "com.google.android.youtube"; break;
+                case "wa": pkg = "com.whatsapp"; break;
                 default:
                     pkg = key.matches("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+")
                             ? key : null;
@@ -760,6 +800,17 @@ public class MainActivity extends FragmentActivity {
                     i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
                 } else if ("settings".equals(key)) {
                     i = new Intent(Settings.ACTION_SETTINGS);
+                } else if ("contacts".equals(key)) {
+                    i = new Intent(Intent.ACTION_VIEW,
+                            android.provider.ContactsContract.Contacts.CONTENT_URI);
+                } else if ("clock".equals(key)) {
+                    i = new Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS);
+                } else if ("calculator".equals(key)) {
+                    i = new Intent(Intent.ACTION_MAIN)
+                            .addCategory(Intent.CATEGORY_APP_CALCULATOR);
+                } else if ("gallery".equals(key) || "photos".equals(key)) {
+                    i = new Intent(Intent.ACTION_VIEW)
+                            .setType("image/*");
                 } else {
                     i = getPackageManager().getLaunchIntentForPackage(pkg);
                     if (i == null) return "not_installed";
@@ -955,5 +1006,456 @@ public class MainActivity extends FragmentActivity {
                 } catch (Exception ignored) { }
             });
         }
+        /* ================= v1.2.0 live-friend bridges =================
+           Every method returns honest status JSON (or a short status
+           string); nothing is faked when a permission / service is
+           unavailable. All data stays on the phone. */
+
+        /* ---- floating avatar state / graphics / name ---- */
+
+        /** Set what the floating avatar shows + says on tap.
+         *  mood: happy|hungry|sleepy|sad|love|neutral (free text ok).
+         *  Returns true if the bubble is currently floating. */
+        @JavascriptInterface public boolean setFloatingState(String text,
+                                                              String mood) {
+            if (!trustedPage()) return false;
+            ZellaPrefs.get(MainActivity.this).edit()
+                    .putString(ZellaPrefs.FLOAT_TEXT, text != null ? text : "")
+                    .putString(ZellaPrefs.FLOAT_MOOD, mood != null ? mood : "")
+                    .apply();
+            if (Settings.canDrawOverlays(MainActivity.this)
+                    && ZellaPrefs.get(MainActivity.this)
+                            .getBoolean(ZellaPrefs.FLOATING, false)) {
+                try {
+                    Intent i = new Intent(MainActivity.this, FloatingService.class)
+                            .setAction(FloatingService.ACTION_STATE)
+                            .putExtra(FloatingService.EXTRA_TEXT, text)
+                            .putExtra(FloatingService.EXTRA_MOOD, mood);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                    else startService(i);
+                    return true;
+                } catch (Exception e) { return false; }
+            }
+            return false;
+        }
+
+        /** Make the floating avatar show + speak this text now. */
+        @JavascriptInterface public boolean floatingSpeak(String text) {
+            if (!trustedPage() || text == null || text.trim().isEmpty())
+                return false;
+            ZellaPrefs.get(MainActivity.this).edit()
+                    .putString(ZellaPrefs.FLOAT_TEXT, text).apply();
+            if (!Settings.canDrawOverlays(MainActivity.this)) return false;
+            try {
+                Intent i = new Intent(MainActivity.this, FloatingService.class)
+                        .setAction(FloatingService.ACTION_SPEAK)
+                        .putExtra(FloatingService.EXTRA_TEXT, text);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        /** Graphics level shared with the floating animation:
+         *  "low" (no bobbing, low-RAM phones) | "medium" | "high". */
+        @JavascriptInterface public void setGraphics(String level) {
+            if (!trustedPage() || level == null) return;
+            String g = level.trim().toLowerCase(Locale.ROOT);
+            if (!g.equals("low") && !g.equals("medium") && !g.equals("high"))
+                return;
+            ZellaPrefs.get(MainActivity.this).edit()
+                    .putString(ZellaPrefs.GRAPHICS, g).apply();
+            ensureFloatingIfEnabled();   // re-apply animation setting
+        }
+
+        @JavascriptInterface public String graphicsLevel() {
+            if (!trustedPage()) return "medium";
+            String g = ZellaPrefs.get(MainActivity.this)
+                    .getString(ZellaPrefs.GRAPHICS, "medium");
+            return g != null ? g : "medium";
+        }
+
+        @JavascriptInterface public void setUserName(String name) {
+            if (!trustedPage()) return;
+            ZellaPrefs.get(MainActivity.this).edit()
+                    .putString(ZellaPrefs.USER_NAME, name != null ? name : "")
+                    .apply();
+        }
+
+        /* ---- battery care ---- */
+
+        /** JSON: {level (0-100, -1 unknown), charging, status,
+         *  temperatureC, voltageMv, health} */
+        @JavascriptInterface public String batteryInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                Intent i = registerReceiver(null,
+                        new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                int level = i != null ? i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) : -1;
+                int scale = i != null ? i.getIntExtra(BatteryManager.EXTRA_SCALE, -1) : -1;
+                int pct = (level >= 0 && scale > 0)
+                        ? Math.round(level * 100f / scale) : -1;
+                int status = i != null ? i.getIntExtra(BatteryManager.EXTRA_STATUS, -1) : -1;
+                int plugged = i != null ? i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) : 0;
+                o.put("level", pct);
+                o.put("charging", status == BatteryManager.BATTERY_STATUS_CHARGING
+                        || status == BatteryManager.BATTERY_STATUS_FULL
+                        || plugged != 0);
+                o.put("status", status == BatteryManager.BATTERY_STATUS_FULL ? "full"
+                        : status == BatteryManager.BATTERY_STATUS_CHARGING ? "charging"
+                        : status == BatteryManager.BATTERY_STATUS_DISCHARGING ? "discharging"
+                        : "unknown");
+                int temp = i != null ? i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) : -1;
+                o.put("temperatureC", temp >= 0 ? temp / 10.0 : JSONObject.NULL);
+                int volt = i != null ? i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) : -1;
+                o.put("voltageMv", volt > 0 ? volt : JSONObject.NULL);
+                int health = i != null ? i.getIntExtra(BatteryManager.EXTRA_HEALTH, -1) : -1;
+                o.put("health", health == BatteryManager.BATTERY_HEALTH_GOOD ? "good"
+                        : health == BatteryManager.BATTERY_HEALTH_OVERHEAT ? "overheat"
+                        : health == BatteryManager.BATTERY_HEALTH_DEAD ? "dead"
+                        : "unknown");
+            } catch (Exception e) {
+                try { o.put("level", -1); o.put("error", "unavailable"); }
+                catch (Exception ignored) { }
+            }
+            return o.toString();
+        }
+
+        /* ---- Health Connect (honest status; no SDK bundled) ---- */
+
+        /** JSON: {available, healthConnectInstalled, canRead, reason}.
+         *  The Health Connect SDK is a Kotlin/coroutines dependency that
+         *  would bloat + risk this Java-only low-RAM build, so v1.2.0
+         *  detects Health Connect and deep-links its settings, but does
+         *  not claim steps/sleep/heart-rate values it cannot read. */
+        @JavascriptInterface public String healthConnectStatus() {
+            JSONObject o = new JSONObject();
+            try {
+                boolean installed = false;
+                try {
+                    getPackageManager().getPackageInfo(
+                            "com.google.android.apps.healthdata", 0);
+                    installed = true;
+                } catch (Exception ignored) { }
+                // Android 14+ ships Health Connect in the system.
+                boolean systemHc = Build.VERSION.SDK_INT >= 34;
+                o.put("available", installed || systemHc);
+                o.put("healthConnectInstalled", installed);
+                o.put("systemHealthConnect", systemHc);
+                o.put("canRead", false);
+                o.put("steps", JSONObject.NULL);
+                o.put("sleepMinutes", JSONObject.NULL);
+                o.put("heartRateBpm", JSONObject.NULL);
+                o.put("reason", (installed || systemHc)
+                        ? "Health Connect is on this phone, but ZELLA v1.2.0 "
+                          + "cannot read its data yet (SDK not bundled). "
+                          + "Open Health Connect to see steps/sleep/heart rate."
+                        : "Health Connect is not installed on this phone, "
+                          + "so no steps/sleep/heart-rate data is available.");
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        /** Same honest payload as healthConnectStatus() (values null). */
+        @JavascriptInterface public String healthConnectData() {
+            return healthConnectStatus();
+        }
+
+        /** Open Health Connect settings so the user can grant/check access.
+         *  Returns "opened" or "unavailable". */
+        @JavascriptInterface public String requestHealthConnect() {
+            if (!trustedPage()) return "unavailable";
+            final String[] actions = {
+                    "android.health.connect.action.HEALTH_CONNECT_SETTINGS",
+                    "androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"};
+            for (String a : actions) {
+                try {
+                    Intent i = new Intent(a);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                    return "opened";
+                } catch (Exception ignored) { }
+            }
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage(
+                        "com.google.android.apps.healthdata");
+                if (i != null) {
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                    return "opened";
+                }
+            } catch (Exception ignored) { }
+            return "unavailable";
+        }
+
+        /* ---- calendar ---- */
+
+        /** Returns "granted" or "requested" (result via
+         *  window.onCalendarPermission(granted)). */
+        @JavascriptInterface public String requestCalendarPermission() {
+            if (!trustedPage()) return "denied";
+            if (checkSelfPermission(Manifest.permission.READ_CALENDAR)
+                    == PackageManager.PERMISSION_GRANTED) return "granted";
+            runOnUiThread(() -> requestPermissions(
+                    new String[]{Manifest.permission.READ_CALENDAR}, REQ_CALENDAR));
+            return "requested";
+        }
+
+        /** JSON: {permission:"granted"|"denied", events:[{title, begin,
+         *  end, location, allDay}]} — upcoming events, next N days
+         *  (clamped 1..31), max 50, read on-phone only. */
+        @JavascriptInterface public String calendarEvents(int daysAhead) {
+            JSONObject o = new JSONObject();
+            JSONArray events = new JSONArray();
+            try {
+                if (!trustedPage()
+                        || checkSelfPermission(Manifest.permission.READ_CALENDAR)
+                                != PackageManager.PERMISSION_GRANTED) {
+                    o.put("permission", "denied");
+                    o.put("events", events);
+                    return o.toString();
+                }
+                o.put("permission", "granted");
+                int days = Math.max(1, Math.min(31, daysAhead));
+                long begin = System.currentTimeMillis();
+                long end = begin + days * 24L * 60 * 60 * 1000;
+                Uri.Builder b = CalendarContract.Instances.CONTENT_URI.buildUpon();
+                ContentUris.appendId(b, begin);
+                ContentUris.appendId(b, end);
+                String[] cols = {CalendarContract.Instances.TITLE,
+                        CalendarContract.Instances.BEGIN,
+                        CalendarContract.Instances.END,
+                        CalendarContract.Instances.EVENT_LOCATION,
+                        CalendarContract.Instances.ALL_DAY};
+                try (Cursor c = getContentResolver().query(b.build(), cols,
+                        null, null, CalendarContract.Instances.BEGIN + " ASC")) {
+                    if (c != null) {
+                        while (c.moveToNext() && events.length() < 50) {
+                            JSONObject e = new JSONObject();
+                            e.put("title", c.getString(0) != null ? c.getString(0) : "");
+                            e.put("begin", c.getLong(1));
+                            e.put("end", c.getLong(2));
+                            e.put("location", c.getString(3) != null ? c.getString(3) : "");
+                            e.put("allDay", c.getInt(4) != 0);
+                            events.put(e);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                try { o.put("error", "unavailable"); } catch (Exception ignored) { }
+            }
+            try { o.put("events", events); } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        /* ---- phone music library + background playback ---- */
+
+        private String musicPermission() {
+            return Build.VERSION.SDK_INT >= 33
+                    ? Manifest.permission.READ_MEDIA_AUDIO
+                    : Manifest.permission.READ_EXTERNAL_STORAGE;
+        }
+
+        /** Returns "granted" or "requested" (result via
+         *  window.onMusicPermission(granted)). */
+        @JavascriptInterface public String requestMusicPermission() {
+            if (!trustedPage()) return "denied";
+            if (checkSelfPermission(musicPermission())
+                    == PackageManager.PERMISSION_GRANTED) return "granted";
+            runOnUiThread(() -> requestPermissions(
+                    new String[]{musicPermission()}, REQ_MUSIC));
+            return "requested";
+        }
+
+        /** JSON: {permission, songs:[{id,title,artist,album,durationMs,
+         *  uri}]} — the user's own on-phone songs, max `limit` (1..500). */
+        @JavascriptInterface public String musicLibrary(int limit) {
+            JSONObject o = new JSONObject();
+            JSONArray songs = new JSONArray();
+            try {
+                if (!trustedPage()
+                        || checkSelfPermission(musicPermission())
+                                != PackageManager.PERMISSION_GRANTED) {
+                    o.put("permission", "denied");
+                    o.put("songs", songs);
+                    return o.toString();
+                }
+                o.put("permission", "granted");
+                int max = Math.max(1, Math.min(500, limit));
+                Uri uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+                String[] cols = {MediaStore.Audio.Media._ID,
+                        MediaStore.Audio.Media.TITLE,
+                        MediaStore.Audio.Media.ARTIST,
+                        MediaStore.Audio.Media.ALBUM,
+                        MediaStore.Audio.Media.DURATION};
+                try (Cursor c = getContentResolver().query(uri, cols,
+                        MediaStore.Audio.Media.IS_MUSIC + " != 0", null,
+                        MediaStore.Audio.Media.TITLE + " ASC")) {
+                    if (c != null) {
+                        while (c.moveToNext() && songs.length() < max) {
+                            long id = c.getLong(0);
+                            JSONObject s = new JSONObject();
+                            s.put("id", id);
+                            s.put("title", c.getString(1) != null ? c.getString(1) : "");
+                            s.put("artist", c.getString(2) != null ? c.getString(2) : "");
+                            s.put("album", c.getString(3) != null ? c.getString(3) : "");
+                            s.put("durationMs", c.getLong(4));
+                            s.put("uri", ContentUris.withAppendedId(uri, id).toString());
+                            songs.put(s);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                try { o.put("error", "unavailable"); } catch (Exception ignored) { }
+            }
+            try { o.put("songs", songs); } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        /** Play a song (uri from musicLibrary) in the background.
+         *  Keeps playing when minimized; floating menu + notification
+         *  get Pause/Play. Returns "playing" or "error". */
+        @JavascriptInterface public String musicPlay(String uri, String title) {
+            if (!trustedPage() || uri == null || uri.isEmpty()) return "error";
+            try {
+                Intent i = new Intent(MainActivity.this, MusicService.class)
+                        .setAction(MusicService.ACTION_PLAY)
+                        .putExtra(MusicService.EXTRA_URI, uri)
+                        .putExtra(MusicService.EXTRA_TITLE, title != null ? title : "");
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+                return "playing";
+            } catch (Exception e) { return "error"; }
+        }
+
+        @JavascriptInterface public void musicPause() {
+            if (!trustedPage()) return;
+            try {
+                startService(new Intent(MainActivity.this, MusicService.class)
+                        .setAction(MusicService.ACTION_PAUSE));
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface public void musicResume() {
+            if (!trustedPage()) return;
+            try {
+                Intent i = new Intent(MainActivity.this, MusicService.class)
+                        .setAction(MusicService.ACTION_RESUME);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface public void musicStop() {
+            if (!trustedPage()) return;
+            try {
+                startService(new Intent(MainActivity.this, MusicService.class)
+                        .setAction(MusicService.ACTION_STOP));
+            } catch (Exception ignored) { }
+        }
+
+        /** JSON: {playing, title, uri, positionMs, durationMs} */
+        @JavascriptInterface public String musicState() {
+            return trustedPage() ? MusicService.stateJson() : "{}";
+        }
+
+        /* ---- screen-time care ---- */
+
+        private boolean usageAccessGranted() {
+            try {
+                AppOpsManager ops = (AppOpsManager)
+                        getSystemService(Context.APP_OPS_SERVICE);
+                int mode = ops.checkOpNoThrow(
+                        AppOpsManager.OPSTR_GET_USAGE_STATS,
+                        android.os.Process.myUid(), getPackageName());
+                return mode == AppOpsManager.MODE_ALLOWED;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** JSON: {permissionGranted, todayMs, apps:[{package,label,ms}]}
+         *  top 10 apps by foreground time today. Needs the user-granted
+         *  Usage Access permission (requestScreenTimePermission). */
+        @JavascriptInterface public String screenTimeInfo() {
+            JSONObject o = new JSONObject();
+            JSONArray apps = new JSONArray();
+            try {
+                boolean granted = trustedPage() && usageAccessGranted();
+                o.put("permissionGranted", granted);
+                long total = 0;
+                if (granted) {
+                    Calendar cal = Calendar.getInstance();
+                    cal.set(Calendar.HOUR_OF_DAY, 0);
+                    cal.set(Calendar.MINUTE, 0);
+                    cal.set(Calendar.SECOND, 0);
+                    cal.set(Calendar.MILLISECOND, 0);
+                    UsageStatsManager usm = (UsageStatsManager)
+                            getSystemService(Context.USAGE_STATS_SERVICE);
+                    java.util.Map<String, UsageStats> map =
+                            usm.queryAndAggregateUsageStats(
+                                    cal.getTimeInMillis(),
+                                    System.currentTimeMillis());
+                    java.util.List<UsageStats> list =
+                            new ArrayList<>(map.values());
+                    list.sort((a, b2) -> Long.compare(
+                            b2.getTotalTimeInForeground(),
+                            a.getTotalTimeInForeground()));
+                    for (UsageStats u : list) {
+                        long ms = u.getTotalTimeInForeground();
+                        if (ms <= 0) continue;
+                        total += ms;
+                        if (apps.length() < 10) {
+                            JSONObject a = new JSONObject();
+                            a.put("package", u.getPackageName());
+                            String label = u.getPackageName();
+                            try {
+                                label = getPackageManager().getApplicationLabel(
+                                        getPackageManager().getApplicationInfo(
+                                                u.getPackageName(), 0)).toString();
+                            } catch (Exception ignored) { }
+                            a.put("label", label);
+                            a.put("ms", ms);
+                            apps.put(a);
+                        }
+                    }
+                }
+                o.put("todayMs", total);
+            } catch (Exception e) {
+                try { o.put("error", "unavailable"); } catch (Exception ignored) { }
+            }
+            try { o.put("apps", apps); } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        /** Open Android Usage Access settings. Returns "opened"/"error". */
+        @JavascriptInterface public String requestScreenTimePermission() {
+            if (!trustedPage()) return "error";
+            try {
+                Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return "opened";
+            } catch (Exception e) { return "error"; }
+        }
+
+        /* ---- emergency call (dialer; user taps Call) ---- */
+
+        /** Open the dialer with the number filled in. ZELLA never places
+         *  the call herself — the user always taps Call.
+         *  Returns "dialer_opened" or "error". */
+        @JavascriptInterface public String emergencyCall(String number) {
+            if (!trustedPage() || number == null) return "error";
+            String clean = number.replaceAll("[^0-9+*#]", "");
+            if (clean.isEmpty()) return "error";
+            try {
+                Intent i = new Intent(Intent.ACTION_DIAL,
+                        Uri.parse("tel:" + Uri.encode(clean)));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return "dialer_opened";
+            } catch (Exception e) { return "error"; }
+        }
+
     }
 }

@@ -172,3 +172,6 @@ footer .safe-line{margin-top:.5rem}
 .sugg-error{color:var(--pink-soft);font-weight:700;margin-top:.8rem}
 .sugg-btns{margin-top:1.3rem}
 .link-btn{background:none;border:none;color:var(--pink);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:.2rem}
+
+/* v1.2.0: more-levels note under level cards */
+.levels-soon{text-align:center;margin-top:1rem;font-weight:700;color:var(--pink-soft)}

@@ -36,7 +36,7 @@ function applyGraphics(level) {
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const KEY = "zella2_state";
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.2.0";
 const avatarSrc = () => window.ZELLA_AVATAR || (window.ZELLA_ANDROID ? "static/zella-avatar.jpg" : "/static/zella-avatar.jpg");
 const LEVELS = [
   { lv: 1, name: "New", xp: 0 }, { lv: 2, name: "Friend", xp: 150 },
@@ -126,7 +126,7 @@ const DEFAULT = {
   daily: { date: today(), counts: { food: 0, water: 0, play: 0, talk: 0 }, claimed: [] },
   missionsClaimed: [], gamesWon: 0, tasksDone: 0,
   xpDay: { date: today(), chat: 0, care: 0, game: 0, msgs: [] }, cooldowns: {}, lastMsg: "", gameWins: {},
-  facts: {}, reminders: [], drafts: [], sent: [], cv: null,
+  facts: {}, reminders: [], drafts: [], sent: [],
   chats: [], activeChat: null, faceDesc: null, voiceReg: false,
   home: { light: false, fan: false }, loggedIn: false, tutorialDone: false, lastSeenDate: "", errorLog: [], feedbackRating: 0,
 };
@@ -166,13 +166,12 @@ const lang = () => LANGS.includes(S.settings.lang) ? S.settings.lang : "manglish
 const I18N = {
 chat:["Chat","Chat","ചാറ്റ്","चैट","சாட்"], voice:["Voice","Voice","വോയ്‌സ്","वॉइस","குரல்"],
 image:["Image","Image","ചിത്രം","छवि","படம்"], home:["Home","Home","ഹോം","होम","முகப்பு"],
-settings:["Settings","Settings","ക്രമീകരണങ്ങൾ","सेटिंग्स","அமைப்புகள்"],
+settings:["Settings","Settings","സെറ്റിംഗ്സ്","सेटिंग्स","அமைப்புகள்"],
 chats:["Chats","Chats","ചാറ്റുകൾ","चैट्स","சாட்கள்"], newChat:["New Chat","New Chat","പുതിയ ചാറ്റ്","नई चैट","புதிய சாட்"],
 searchChats:["Search chats...","Search chats...","ചാറ്റുകൾ തിരയൂ...","चैट खोजें...","சாட்களைத் தேடு..."],
 today:["Today","Today","ഇന്ന്","आज","இன்று"],
 deleteHistory:["Delete Chat History","Delete Chat History","ചാറ്റ് ചരിത്രം ഇല്ലാതാക്കൂ","चैट इतिहास हटाएँ","சாட் வரலாற்றை நீக்கு"],
 tools:["Tools","Tools","ടൂളുകൾ","टूल्स","கருவிகள்"], email:["Email","Email","ഇമെയിൽ","ईमेल","மின்னஞ்சல்"],
-cvMaker:["CV Maker","CV Maker","CV മേക്കർ","CV मेकर","CV தயாரிப்பு"],
 weather:["Weather","Weather","കാലാവസ്ഥ","मौसम","வானிலை"],
 reminders:["Reminders","Reminders","ഓർമ്മപ്പെടുത്തലുകൾ","रिमाइंडर","நினைவூட்டல்கள்"],
 logout:["Logout","Logout","ലോഗൗട്ട്","लॉगआउट","வெளியேறு"],
@@ -286,7 +285,7 @@ clearChat:["Clear Chat","Clear Chat","ചാറ്റ് മായ്ക്ക�
 clearAllData:["Clear All Data","Clear All Data","എല്ലാ ഡാറ്റയും മായ്ക്കൂ","सारा डेटा साफ़ करें","எல்லா தரவையும் அழி"],
 dataNote:["Face, voice, profile, chat and memory stay only on this device.","Face, voice, profile, chat, memory ellaam ee device-il mathram.","മുഖം, ശബ്ദം, പ്രൊഫൈൽ, ചാറ്റ്, ഓർമ്മ എല്ലാം ഈ ഉപകരണത്തിൽ മാത്രം.","चेहरा, आवाज़, प्रोफ़ाइल, चैट और यादें केवल इस डिवाइस पर रहती हैं।","முகம், குரல், சுயவிவரம், சாட், நினைவு எல்லாம் இந்த சாதனத்தில் மட்டுமே."],
 aboutTitle:["Info / Credits / About","Info / Credits / About","വിവരങ്ങൾ / ക്രെഡിറ്റ്സ് / കുറിച്ച്","जानकारी / क्रेडिट / बारे में","தகவல் / கிரெடிட்ஸ் / பற்றி"],
-aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.1 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.1 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.1.1 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, CV മേക്കർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.1.1 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, CV मेकर, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.1.1 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, CV தயாரிப்பு, வானிலை, நினைவூட்டல்கள், நினைவு."],
+aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.2.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, weather, reminders, memory.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.2.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, weather, reminders, memory.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.2.0 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.2.0 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.2.0 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, வானிலை, நினைவூட்டல்கள், நினைவு."],
 followCreator:["Follow Creator","Follow Creator","സ്രഷ്ടാവിനെ ഫോളോ ചെയ്യൂ","निर्माता को फॉलो करें","உருவாக்கியவரைப் பின்தொடர்"],
 viewLicense:["License","License","ലൈസൻസ്","लाइसेंस","உரிமம்"],
 creatorLine:["Creator @its.me_aabith_","Creator @its.me_aabith_","സ്രഷ്ടാവ് @its.me_aabith_","निर्माता @its.me_aabith_","உருவாக்கியவர் @its.me_aabith_"],
@@ -399,7 +398,6 @@ musicOff:["Music stopped.","Music nirthi.","സംഗീതം നിർത്�
 timeNow:["The time now is {time}.","Ippo samayam {time} aanu.","ഇപ്പോൾ സമയം {time} ആണ്.","अभी समय {time} है।","இப்போது நேரம் {time}."],
 inboxOpened:["Inbox opened.","Inbox thurannu.","ഇൻബോക്സ് തുറന്നു.","इनबॉक्स खुला।","இன்பாக்ஸ் திறக்கப்பட்டது."],
 draftOpened:["Email draft screen opened. Write the details.","Email draft screen thurannu. Details ezhuthu.","ഇമെയിൽ ഡ്രാഫ്റ്റ് സ്ക്രീൻ തുറന്നു. വിവരങ്ങൾ എഴുതൂ.","ईमेल ड्राफ्ट स्क्रीन खुली। विवरण लिखें।","மின்னஞ்சல் வரைவுத் திரை திறக்கப்பட்டது. விவரங்களை எழுதுங்கள்."],
-cvOpened:["CV Maker opened. Fill the details and I will make your CV.","CV Maker thurannu. Details nirakku, njan CV undaakkam.","CV മേക്കർ തുറന്നു. വിവരങ്ങൾ നിറയ്ക്കൂ, ഞാൻ CV ഉണ്ടാക്കാം.","CV मेकर खुला। विवरण भरें, मैं CV बनाऊँगी।","CV தயாரிப்பு திறக்கப்பட்டது. விவரங்களை நிரப்புங்கள், நான் CV உருவாக்குவேன்."],
 remindersOpened:["Reminders opened.","Reminders thurannu.","ഓർമ്മപ്പെടുത്തലുകൾ തുറന്നു.","रिमाइंडर खुले।","நினைவூட்டல்கள் திறக்கப்பட்டன."],
 weatherNow:["In {name} it is now {temp} degrees, {cond}.","{name}-il ippo {temp} degree, {cond} aanu.","{name}-ൽ ഇപ്പോൾ {temp} ഡിഗ്രി, {cond} ആണ്.","{name} में अभी {temp} डिग्री, {cond} है।","{name}-இல் இப்போது {temp} டிகிரி, {cond}."],
 placeNotFound:["Could not find a place called {city}. Try another name.","{city} enna sthalam kandilla. Vere peru try cheyyu.","{city} എന്ന സ്ഥലം കണ്ടില്ല. വേറെ പേര് ശ്രമിക്കൂ.","{city} नाम की जगह नहीं मिली। दूसरा नाम आज़माएँ।","{city} என்ற இடம் கிடைக்கவில்லை. வேறு பெயர் முயற்சி செய்."],
@@ -468,6 +466,39 @@ attachHonest:["Photo received, {name}. I can preview it here, but I cannot analy
 fileHonest:["File received: {name}. I cannot open this file type inside ZELLA yet.","File kitti: {name}. Ee file type ZELLA-kkullil thurakkan ippo pattilla.","ഫയൽ കിട്ടി: {name}. ഈ ഫയൽ തരം ZELLA-യ്ക്കുള്ളിൽ ഇപ്പോൾ തുറക്കാൻ കഴിയില്ല.","फ़ाइल मिली: {name}। इस फ़ाइल प्रकार को ZELLA में अभी नहीं खोल सकती।","கோப்பு கிடைத்தது: {name}. இந்தக் கோப்பு வகையை ZELLA-வில் இப்போது திறக்க முடியாது."],
 emailMock:["Demo inbox: these are sample emails, not your real mailbox. Drafts are saved only on this device; sending here does not deliver a real email.","Demo inbox: ithu sample emails aanu, ninte real mailbox alla. Drafts ee device-il mathram; ivide send cheythal real email pokilla.","ഡെമോ ഇൻബോക്സ്: ഇവ സാമ്പിൾ ഇമെയിലുകളാണ്, നിങ്ങളുടെ യഥാർത്ഥ മെയിൽബോക്സ് അല്ല. ഡ്രാഫ്റ്റുകൾ ഈ ഉപകരണത്തിൽ മാത്രം; ഇവിടെ അയച്ചാൽ യഥാർത്ഥ ഇമെയിൽ പോകില്ല.","डेमो इनबॉक्स: ये नमूना ईमेल हैं, आपका असली मेलबॉक्स नहीं। ड्राफ़्ट सिर्फ़ इस डिवाइस पर रहते हैं; यहाँ भेजने से असली ईमेल नहीं जाता।","டெமோ இன்பாக்ஸ்: இவை மாதிரி மின்னஞ்சல்கள், உங்கள் உண்மையான மெயில்பாக்ஸ் அல்ல. டிராஃப்ட்கள் இந்தச் சாதனத்தில் மட்டும்; இங்கே அனுப்பினால் உண்மையான மின்னஞ்சல் போகாது."],
 unknownLang:["Sorry {name}, I do not know that language yet. I can chat in English, Manglish, Malayalam, Hindi and Tamil. Tap Commands to see what I can do.","Sorry {name}, aa bhasha enikku ariyilla. English, Manglish, Malayalam, Hindi, Tamil ennivayil samsaarikkam. Enikku enthu cheyyan pattum ennu kaanan Commands amarthu.","ക്ഷമിക്കണം {name}, ആ ഭാഷ എനിക്ക് അറിയില്ല. ഇംഗ്ലീഷ്, മാംഗ്ലീഷ്, മലയാളം, ഹിന്ദി, തമിഴ് എന്നിവയിൽ സംസാരിക്കാം. എനിക്ക് എന്ത് ചെയ്യാൻ കഴിയുമെന്ന് കാണാൻ Commands അമർത്തൂ.","माफ़ करें {name}, वह भाषा मुझे नहीं आती। मैं English, Manglish, Malayalam, Hindi और Tamil में बात कर सकती हूँ। मैं क्या कर सकती हूँ, यह देखने के लिए Commands दबाएँ।","மன்னிக்கவும் {name}, அந்த மொழி எனக்குத் தெரியாது. English, Manglish, Malayalam, Hindi, Tamil ஆகியவற்றில் பேசலாம். நான் என்ன செய்ய முடியும் என்று பார்க்க Commands அழுத்துங்கள்."],
+brainItem:["Brain of Zella","Brain of Zella","സെല്ലയുടെ ബ്രെയിൻ","ज़ेला का ब्रेन","ஜெல்லாவின் பிரெய்ன்"],
+roleplayItem:["Roleplay","Roleplay","റോൾപ്ലേ","रोलप्ले","ரோல்பிளே"],
+moreTools:["More Tools","More Tools","കൂടുതൽ ടൂളുകൾ","और टूल्स","மேலும் கருவிகள்"],
+licenceItem:["Licence","Licence","ലൈസൻസ്","लाइसेंस","உரிமம்"],
+setDisplay:["Display","Display","ഡിസ്പ്ലേ","डिस्प्ले","டிஸ்பிளே"],
+setLanguage:["Language","Language","ഭാഷ","भाषा","மொழி"],
+setAudio:["Audio & Sound","Audio & Sound","ഓഡിയോ & സൗണ്ട്","ऑडियो और साउंड","ஆடியோ & ஒலி"],
+setFloating:["Floating & Avatar","Floating & Avatar","ഫ്ലോട്ടിംഗ് & അവതാർ","फ्लोटिंग और अवतार","மிதக்கும் & அவதார்"],
+setDevice:["Device & Security","Device & Security","ഉപകരണം & സുരക്ഷ","डिवाइस और सुरक्षा","சாதனம் & பாதுகாப்பு"],
+setData:["Data","Data","ഡാറ്റ","डेटा","தரவு"],
+setFeedback:["Feedback & Update","Feedback & Update","ഫീഡ്ബാക്ക് & അപ്ഡേറ്റ്","प्रतिक्रिया और अपडेट","கருத்து & புதுப்பிப்பு"],
+backWord:["Back","Back","തിരികെ","वापस","பின்"],
+copyWord:["Copy","Copy","കോപ്പി","कॉपी","நகல்"],
+retryWord:["Retry","Retry","വീണ്ടും","फिर से","மீண்டும்"],
+lockedLv:["Unlocks at Lv.{lv}","Lv.{lv}-il unlock aavum","Lv.{lv}-ൽ അൺലോക്ക് ആകും","Lv.{lv} पर खुलेगा","Lv.{lv}-இல் திறக்கும்"],
+wordChain:["Word Chain","Word Chain","വാക്ക് ചെയിൻ","शब्द शृंखला","சொல் சங்கிலி"],
+movieGuess:["Movie Guess","Movie Guess","സിനിമ ഊഹം","फ़िल्म अनुमान","படம் யூகம்"],
+numberPuzzle:["Number Puzzle","Number Puzzle","നമ്പർ പസിൽ","संख्या पहेली","எண் புதிர்"],
+gameLevel:["Game Level","Game Level","ഗെയിം ലെവൽ","गेम स्तर","விளையாட்டு நிலை"],
+easyWord:["Easy","Easy","എളുപ്പം","आसान","எளிது"],
+mediumWord:["Medium","Medium","ഇടത്തരം","मध्यम","நடுத்தரம்"],
+hardWord:["Hard","Hard","കഠിനം","कठिन","கடினம்"],
+healthItem:["Health","Health","ആരോഗ്യം","स्वास्थ्य","ஆரோக்கியம்"],
+musicLibrary:["Music Library","Music Library","സംഗീത ലൈബ്രറി","संगीत लाइब्रेरी","இசை நூலகம்"],
+calendarItem:["Calendar","Calendar","കലണ്ടർ","कैलेंडर","நாட்காட்டி"],
+habitsItem:["Habit Tracker","Habit Tracker","ശീല ട്രാക്കർ","आदत ट्रैकर","பழக்க கண்காணிப்பு"],
+focusItem:["Focus Timer","Focus Timer","ഫോക്കസ് ടൈമർ","फोकस टाइमर","கவன டைமர்"],
+expenseItem:["Expense Note","Expense Note","ചെലവ് കുറിപ്പ്","खर्च नोट","செலவு குறிப்பு"],
+emergencyItem:["Emergency Contact","Emergency Contact","അടിയന്തര കോൺടാക്റ്റ്","आपातकालीन संपर्क","அவசர தொடர்பு"],
+learnMlItem:["Malayalam Word of the Day","Malayalam Word of the Day","ഇന്നത്തെ മലയാളം വാക്ക്","आज का मलयालम शब्द","இன்றைய மலையாளச் சொல்"],
+translateItem:["Translation","Translation","പരിഭാഷ","अनुवाद","மொழிபெயர்ப்பு"],
+voiceDiaryItem:["Voice Diary","Voice Diary","വോയ്‌സ് ഡയറി","आवाज़ डायरी","குரல் நாட்குறிப்பு"],
+newsItem:["News & Movies","News & Movies","വാർത്ത & സിനിമ","समाचार और फ़िल्म","செய்தி & படம்"],
 };
 const userName = () => (S.profile.name || "").trim() ||
   ({ en: "friend", manglish: "friend", ml: "സുഹൃത്തേ", hi: "दोस्त", ta: "நண்பரே" })[lang()] || "friend";
@@ -952,7 +983,7 @@ function renderXP() {
   $("#careLevel").textContent = "Lv." + l.lv + " " + l.name + " · " + S.xp + " XP";
   $("#mpLevel").textContent = "Level " + l.lv + " " + l.name + " · " + S.xp + " XP";
 }
-function levelUpPopup() {
+function levelUpPopupBase110() {
   const l = levelOf();
   const skin = SKINS.find((s) => s.xp === l.xp);
   openModal(t("levelUpTitle"), `<div style="text-align:center">
@@ -982,7 +1013,7 @@ function confirmModal(title, text, yesLabel, onYes) {
 
 /* ---------- navigation ---------- */
 let currentScreen = "login";
-function show(name) {
+function showBase110(name) {
   currentScreen = name;
   ["login", "home", "offline", "chat", "voice", "image", "profile"].forEach((s) =>
     $("#screen-" + s).classList.toggle("hidden", s !== name));
@@ -1006,7 +1037,7 @@ $$(".tabs .tab").forEach((b) => b.onclick = () => show(b.dataset.tab));
 $("#goOffline").onclick = () => show("offline");
 $("#goOnline").onclick = () => show("chat");
 $("#recentOpen").onclick = () => show("chat");
-$("#homeMusic").onclick = () => playMusic(0);
+{ const hm = $("#homeMusic"); if (hm) hm.onclick = () => playMusic(0); }
 $("#chatMenuBtn").onclick = () => show("profile");
 
 /* drawer */
@@ -1246,14 +1277,14 @@ function gameWinsToday(name) {
   const g = S.gameWins[name];
   return g && g.date === effToday() ? g.count : 0;
 }
-function renderGameChances() {
+function renderGameChancesBase110() {
   const el = $("#gameChances"); if (!el) return;
   el.textContent = ["memory", "guess", "reaction"].map((n) => {
     const left = Math.max(0, 3 - gameWinsToday(n));
     return t("gameChances", { name: n, left });
   }).join(" · ");
 }
-function gameWin(name) {
+function gameWinBase110(name) {
   S.gamesWon++; S.counts.play++;
   if (S.daily.counts.play !== undefined) S.daily.counts.play++;
   const wins = gameWinsToday(name);
@@ -1266,7 +1297,7 @@ function gameWin(name) {
   save(); renderXP(); renderMissions(); renderGameChances(); speak(t("gameWonSay"));
 }
 $$(".game-open").forEach((b) => b.onclick = () => startGame(b.dataset.game));
-function startGame(kind) {
+function startGameBase110(kind) {
   const area = $("#gameArea"); delete area.dataset.won; renderGameChances();
   if (kind === "memory") {
     const icons = ["apple", "flower", "star"];
@@ -1349,7 +1380,7 @@ $("#deleteHistoryBtn").onclick = () => confirmModal("Delete Chat History",
     S.chats = []; S.activeChat = null; save(); renderMessages(); renderChatList(); toast("History delete cheythu");
   });
 $("#chatSearch").oninput = () => renderChatList();
-function renderChatList() {
+function renderChatListBase110() {
   const q = ($("#chatSearch").value || "").toLowerCase();
   const list = S.chats.filter((c) => !q || c.title.toLowerCase().includes(q) ||
     c.msgs.some((m) => m.text.toLowerCase().includes(q)));
@@ -1368,14 +1399,14 @@ function renderChatList() {
     save(); renderChatList(); renderMessages();
   });
 }
-function renderMessages() {
+function renderMessagesBase110() {
   const c = activeChat();
   $("#messages").innerHTML = c.msgs.map((m) =>
     `<div class="msg ${m.role}">${m.img ? `<img src="${m.img}">` : esc(m.text)}<span class="time">${esc(m.time || "")}${m.role === "user" ? icon("check") : ""}</span></div>`).join("")
     || `<p class="muted" style="text-align:center">${t("sayHiStart")}</p>`;
   window.scrollTo(0, document.body.scrollHeight);
 }
-function pushMsg(role, text, img) {
+function pushMsgBase110(role, text, img) {
   const c = activeChat();
   c.msgs.push({ role, text, img: img || "", time: nowTime() });
   if (role === "user" && c.title === "New Chat") c.title = text.slice(0, 34) || "Photo";
@@ -1436,19 +1467,27 @@ const APPS = {
   spotify: "https://open.spotify.com", google: "https://www.google.com",
   maps: "https://maps.google.com", github: "https://github.com",
   gemini: "https://gemini.google.com",
+  chrome: "https://www.google.com/chrome/", contacts: "https://contacts.google.com",
+  facebook: "https://www.facebook.com", telegram: "https://web.telegram.org",
+  twitter: "https://x.com", amazon: "https://www.amazon.in",
+  flipkart: "https://www.flipkart.com", settings: "about:blank",
 };
+const APP_DISPLAY_120 = { youtube:"YouTube", instagram:"Instagram", whatsapp:"WhatsApp",
+  gmail:"Gmail", spotify:"Spotify", google:"Google", maps:"Google Maps", github:"GitHub",
+  gemini:"Gemini", chrome:"Chrome", contacts:"Contacts", facebook:"Facebook",
+  telegram:"Telegram", twitter:"X (Twitter)", amazon:"Amazon", flipkart:"Flipkart", settings:"Settings" };
 function openApp(name) {
   const b = window.AndroidBridge;
   if (b && typeof b.openApp === "function") {
     try {
       const r = b.openApp(name);
-      if (r === "opened") return t("appOpened", { name });
+      if (r === "opened") return t("appOpened", { name: APP_DISPLAY_120[name] || cap(name) });
       if (r === "not_installed") return t("nativeUnavailable");
     } catch {}
   }
   const w = window.open(APPS[name], "_blank");
   if (w) openedTabs[name] = w;
-  return w ? t("appOpened", { name }) : t("popupBlocked");
+  return w ? t("appOpened", { name: APP_DISPLAY_120[name] || cap(name) }) : t("popupBlocked");
 }
 function closeApp(name) {
   const w = openedTabs[name];
@@ -1498,7 +1537,7 @@ function autoFillProfile(m) {
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-async function handleCommand(raw) {
+async function handleCommandBase110(raw) {
   const m = normalizeTranscript(raw);
   const wakeCmd = parseWakeCommand(raw) || parseWakeCommand(m);
   if (wakeCmd) {
@@ -1566,7 +1605,6 @@ async function handleCommand(raw) {
   if (/(time|samayam) entha/.test(m) || /what.*time|समय|நேரம்|സമയം/.test(String(raw).toLowerCase())) return t("timeNow", { time: nowTime() });
   if (/email/.test(m) && /(draft|ezhuthu|make|undakku)/.test(m)) { openEmailDraft(); return t("draftOpened"); }
   if (/email|inbox/.test(m)) { openEmail(); return t("inboxOpened"); }
-  if (/\bcv\b/.test(m) && /(make|undakku|cheyyu|venam)/.test(m)) { openCV(); return t("cvOpened"); }
   if (/reminder/.test(m)) { openReminders(); return t("remindersOpened"); }
   if ((x = m.match(/weather(?: in| at)? ([a-z ]+)?/)) && /weather|kaalavastha/.test(m)) {
     const city = (x[1] || S.profile.place || "Kozhikode").trim();
@@ -1643,10 +1681,10 @@ async function refreshGeminiStatus() {
 
 /* ---------- send flow ---------- */
 let liveLoop = false;
-async function sendMessage(text, speakReply = true, displayText = null) {
+async function sendMessageBase110(text, speakReply = true, displayText = null) {
   text = (text || "").trim();
   if (!text) return;
-  pushMsg("user", displayText || text);
+  pushMsg("user", displayText || text, "", window.__zellaMsgMeta120 || null); window.__zellaMsgMeta120 = null;
   S.counts.talk++; S.daily.counts.talk++;
   const msgKey = normalizeTranscript(text);
   if (!S.xpDay.msgs.includes(msgKey)) { S.xpDay.msgs.push(msgKey); S.lastMsg = msgKey; addXP(1, "chat"); }
@@ -1798,7 +1836,7 @@ $("#micBtn").onclick = () => {
   const btn = $("#micBtn"); btn.classList.add("recording"); toast(t("listening"));
   listenOnce((text) => {
     btn.classList.remove("recording");
-    if (text) sendMessage(text, true, t("voiceMessage") + ": " + text);
+    if (text) sendMessage(text, true, text, { voice: true });
     else toast(t("voiceNone", { voice: LANG_META[lang()].voiceName }));
   }, null, { continuous: true, maxMs: 15000,
     onInterim: (shown) => { $("#msgInput").value = shown; } });
@@ -1901,7 +1939,7 @@ $("#videoBtn").onclick = () => callScreen(true);
   });
 })();
 
-/* ---------- tools: email / CV / weather / reminders ---------- */
+/* ---------- tools: email / weather / reminders ---------- */
 const MOCK_EMAILS = [
   { from: "YouTube", email: "noreply@youtube.com", subject: "Ninte video-kku puthiya comments", body: "Hai {name}, ninte puthiya cinema edit-inu aalukal nalla comments ittittundu. Kaanan YouTube thurakku." },
   { from: "Instagram", email: "no-reply@instagram.com", subject: "Puthiya followers", body: "Ninte AEMP4 account-ilekku puthiya followers vannittundu. Cinema edits ellavarkkum ishtam aanu." },
@@ -2032,150 +2070,9 @@ setInterval(() => {
   if (changed) save();
 }, 20000);
 
-const CV_TEMPLATES_110 = [
-  ["rose", "Rose"], ["modern", "Modern Blue"], ["classic", "Classic"],
-  ["emerald", "Emerald"], ["violet", "Violet"], ["mono", "Mono"],
-  ["sidebar", "Sidebar Pink"], ["ats", "ATS (job portals)"],
-];
-function openCV() {
-  const cv = Object.assign({ name: S.profile.name, job: "", place: S.profile.place,
-    phone: S.profile.phone, email: "", summary: "", education: "", skills: "",
-    experience: "", template: "rose", photo: "", photoShape: "round" }, S.cv || {});
-  openModal(t("cvMaker"), `
-    <label>Full Name<input id="cvName" value="${esc(cv.name)}"></label>
-    <label>Job / Role<input id="cvJob" value="${esc(cv.job)}" placeholder="Video Editor"></label>
-    <label>Place<input id="cvPlace" value="${esc(cv.place)}"></label>
-    <label>Phone<input id="cvPhone" value="${esc(cv.phone)}"></label>
-    <label>Email<input id="cvEmail" value="${esc(cv.email)}"></label>
-    <label>Professional Summary<textarea id="cvSummary" rows="2">${esc(cv.summary)}</textarea></label>
-    <label>Education<textarea id="cvEdu" rows="2">${esc(cv.education)}</textarea></label>
-    <label>Skills / Tools<textarea id="cvSkills" rows="2">${esc(cv.skills)}</textarea></label>
-    <label>Work Experience<textarea id="cvExp" rows="3">${esc(cv.experience)}</textarea></label>
-    <label>Template<select id="cvTemplate">
-      ${CV_TEMPLATES_110.map(([v, n]) => `<option value="${v}" ${cv.template === v ? "selected" : ""}>${n}</option>`).join("")}
-    </select></label>
-    <div id="cvPhotoBox">
-      <b>Photo</b>
-      <div class="row" style="margin:.5rem 0">
-        <button class="btn soft" id="cvPhotoBtn">${icon("image")}Upload Photo</button>
-        <button class="btn soft" id="cvPhotoShape">${cv.photoShape === "round" ? "Round" : "Square"}</button>
-        <button class="btn soft" id="cvPhotoRemove">Remove</button>
-      </div>
-      <input type="file" id="cvPhotoInput" class="hidden" accept="image/*">
-      <div class="cv-crop-wrap hidden" id="cvCropWrap"><img id="cvCropImg" alt="Crop"></div>
-      <label id="cvZoomLabel" class="hidden">Zoom<input type="range" id="cvZoom" min="100" max="300" value="100"></label>
-      <p class="muted small" id="cvPhotoNote">Drag the photo to position it, use Zoom, then Preview. ATS template turns the photo off automatically.</p>
-    </div>
-    <div class="row"><button class="btn primary" id="cvPreviewBtn">Preview</button>
-    <button class="btn soft" id="cvSaveBtn">Save Draft</button></div>
-    <div id="cvOut" style="margin-top:1rem"></div>`);
-  let photo = cv.photo || "", shape = cv.photoShape || "round";
-  let crop = { scale: 1, x: 0, y: 0, natW: 0, natH: 0 };
-  const get = () => ({ name: $("#cvName").value.trim(), job: $("#cvJob").value.trim(),
-    place: $("#cvPlace").value.trim(), phone: $("#cvPhone").value.trim(), email: $("#cvEmail").value.trim(),
-    summary: $("#cvSummary").value.trim(), education: $("#cvEdu").value.trim(),
-    skills: $("#cvSkills").value.trim(), experience: $("#cvExp").value.trim(),
-    template: $("#cvTemplate").value, photo, photoShape: shape });
-  const syncPhotoBox = () => {
-    const ats = $("#cvTemplate").value === "ats";
-    $("#cvPhotoBtn").disabled = ats; $("#cvPhotoShape").disabled = ats;
-    $("#cvPhotoNote").textContent = ats
-      ? "ATS template: photo is off (job portals prefer plain text, no photo or icons)."
-      : "Drag the photo to position it, use Zoom, then Preview. ATS template turns the photo off automatically.";
-  };
-  $("#cvTemplate").onchange = syncPhotoBox; syncPhotoBox();
-  $("#cvPhotoShape").onclick = () => {
-    shape = shape === "round" ? "square" : "round";
-    $("#cvPhotoShape").textContent = shape === "round" ? "Round" : "Square";
-  };
-  $("#cvPhotoRemove").onclick = () => {
-    photo = ""; $("#cvCropWrap").classList.add("hidden"); $("#cvZoomLabel").classList.add("hidden");
-  };
-  $("#cvPhotoBtn").onclick = () => $("#cvPhotoInput").click();
-  $("#cvPhotoInput").onchange = (e) => {
-    const f = e.target.files[0]; e.target.value = "";
-    if (!f) return;
-    const url = URL.createObjectURL(f), img = $("#cvCropImg");
-    img.onload = () => {
-      crop = { scale: 1, x: 0, y: 0, natW: img.naturalWidth, natH: img.naturalHeight };
-      const base = 180 / Math.min(img.naturalWidth, img.naturalHeight);
-      crop.base = base;
-      img.style.width = img.naturalWidth * base + "px";
-      img.style.height = img.naturalHeight * base + "px";
-      img.style.left = (180 - img.naturalWidth * base) / 2 + "px";
-      img.style.top = (180 - img.naturalHeight * base) / 2 + "px";
-      $("#cvCropWrap").classList.remove("hidden");
-      $("#cvZoomLabel").classList.remove("hidden");
-      $("#cvZoom").value = 100;
-      applyCrop110();
-    };
-    img.src = url;
-  };
-  function applyCrop110() {
-    const img = $("#cvCropImg");
-    if (!crop.natW) return;
-    const dispW = img.offsetWidth, dispH = img.offsetHeight;
-    const left = parseFloat(img.style.left) || 0, top = parseFloat(img.style.top) || 0;
-    const sx = Math.max(0, -left / dispW * crop.natW);
-    const sy = Math.max(0, -top / dispH * crop.natH);
-    const sSize = Math.min(crop.natW - sx, crop.natH - sy, 180 / dispW * crop.natW);
-    const c = document.createElement("canvas"); c.width = c.height = 400;
-    c.getContext("2d").drawImage(img, sx, sy, sSize, sSize, 0, 0, 400, 400);
-    photo = c.toDataURL("image/jpeg", 0.85);
-  }
-  $("#cvZoom").oninput = (e) => {
-    const img = $("#cvCropImg"); if (!crop.natW) return;
-    const z = +e.target.value / 100;
-    const w = crop.natW * crop.base * z, h = crop.natH * crop.base * z;
-    img.style.left = (parseFloat(img.style.left) + (img.offsetWidth - w) / 2) + "px";
-    img.style.top = (parseFloat(img.style.top) + (img.offsetHeight - h) / 2) + "px";
-    img.style.width = w + "px"; img.style.height = h + "px";
-    applyCrop110();
-  };
-  (function () {
-    const wrap = $("#cvCropWrap"), img = $("#cvCropImg");
-    let drag = null;
-    wrap.addEventListener("pointerdown", (e) => {
-      drag = { x: e.clientX - (parseFloat(img.style.left) || 0), y: e.clientY - (parseFloat(img.style.top) || 0) };
-      wrap.setPointerCapture(e.pointerId);
-    });
-    wrap.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      img.style.left = Math.min(0, Math.max(180 - img.offsetWidth, e.clientX - drag.x)) + "px";
-      img.style.top = Math.min(0, Math.max(180 - img.offsetHeight, e.clientY - drag.y)) + "px";
-    });
-    wrap.addEventListener("pointerup", () => { drag = null; applyCrop110(); });
-  })();
-  $("#cvSaveBtn").onclick = () => { S.cv = get(); save(); toast("CV draft save cheythu"); };
-  $("#cvPreviewBtn").onclick = () => {
-    const d = get(); S.cv = d; save();
-    if (!d.name) { toast("Name venam"); return; }
-    const ats = d.template === "ats";
-    const sec = (title, v) => v ? `<h3>${title}</h3><p>${esc(v).replace(/\n/g, "<br>")}</p>` : "";
-    const contact = [d.place, d.phone, d.email].filter(Boolean).map(esc).join(ats ? " | " : " · ");
-    const photoHtml = (!ats && d.photo)
-      ? `<img class="cv-photo ${d.photoShape}" src="${d.photo}" alt="">` : "";
-    const body = `
-      ${sec(ats ? "Professional Summary" : "Summary", d.summary)}
-      ${sec(ats ? "Work Experience" : "Experience", d.experience)}
-      ${sec("Education", d.education)}
-      ${sec(ats ? "Skills" : "Skills / Tools", d.skills)}`;
-    const head = `${photoHtml}<h2>${esc(d.name)}</h2>
-      ${d.job ? `<p><b>${esc(d.job)}</b></p>` : ""}<p>${contact}</p>`;
-    $("#cvOut").innerHTML = d.template === "sidebar"
-      ? `<div class="cv-preview sidebar"><div class="cv-side">${head}</div><div class="cv-main">${body}</div></div>`
-      : `<div class="cv-preview ${d.template}">${head}${body}</div>`;
-    $("#cvOut").innerHTML += `
-      <div class="row no-print" style="margin-top:.8rem">
-      <button class="btn primary" id="cvPrint">${icon("file")}Download / Print PDF</button></div>
-      <p class="muted small no-print">Print screen-il "Save as PDF" select cheyyu. CV mathram print aakum.</p>`;
-    $("#cvPrint").onclick = () => window.print();
-  };
-}
-
 $$(".tool-open").forEach((b) => b.onclick = () => {
   closeDrawer();
-  ({ email: openEmail, cv: openCV, weather: openWeather, reminders: openReminders })[b.dataset.tool]();
+  ({ email: openEmail, weather: openWeather, reminders: openReminders })[b.dataset.tool]();
 });
 
 /* ---------- face register / verify ---------- */
@@ -2184,24 +2081,43 @@ function stopCamera() {
   if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
 }
 const FACE_LIB_110 = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js";
+function loadScript120(src) {
+  return new Promise((res) => {
+    const sc = document.createElement("script");
+    sc.src = src; sc.onload = () => res(!!window.faceapi);
+    sc.onerror = () => res(false); document.head.appendChild(sc);
+  });
+}
 async function loadFaceModels() {
   if (!window.faceapi) {
-    const ok = await new Promise((res) => {
-      const sc = document.createElement("script");
-      sc.src = FACE_LIB_110; sc.onload = () => res(!!window.faceapi);
-      sc.onerror = () => res(false); document.head.appendChild(sc);
-    });
+    /* v1.2.0: bundled library first (offline APK / web static), CDN only as web fallback */
+    const localFirst = window.AndroidBridge || window.ZELLA_ANDROID
+      ? ["static/face-api.js", "/static/face-api.js"]
+      : ["/static/face-api.js", "static/face-api.js"];
+    let ok = false;
+    for (const src of localFirst) { ok = await loadScript120(src); if (ok) break; }
+    if (!ok && !(window.AndroidBridge || window.ZELLA_ANDROID)) ok = await loadScript120(FACE_LIB_110);
     if (!ok) return false;
   }
   if (!faceModels) {
-    /* APK: models bundled in assets (relative "models"); web: pinned CDN weights */
-    const url = window.AndroidBridge ? "models"
-      : "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
-    faceModels = Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri(url),
-      faceapi.nets.faceLandmark68Net.loadFromUri(url),
-      faceapi.nets.faceRecognitionNet.loadFromUri(url),
-    ]).then(() => true).catch(() => false);
+    /* APK: models bundled in assets (relative "models"); web: local weights, then CDN */
+    const candidates = (window.AndroidBridge || window.ZELLA_ANDROID)
+      ? ["models", "/static/models"]
+      : ["/static/models", "models",
+         "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights"];
+    faceModels = (async () => {
+      for (const url of candidates) {
+        try {
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(url),
+            faceapi.nets.faceLandmark68Net.loadFromUri(url),
+            faceapi.nets.faceRecognitionNet.loadFromUri(url),
+          ]);
+          return true;
+        } catch {}
+      }
+      return false;
+    })();
   }
   return faceModels;
 }
@@ -2227,7 +2143,7 @@ function faceFlow(mode) { /* descriptor only; never saves a photo, never self-co
       if (!video.videoWidth) { msg.textContent = "Camera ready alla. Kurachu wait cheythu veendum try cheyyu."; return; }
       capBtn.disabled = true; msg.textContent = "Face nokkunnu...";
       if (!(await loadFaceModels())) {
-        msg.textContent = "Face model load aayilla (internet venam). Connection check cheythu Retry amarthu.";
+        msg.textContent = "Face model load aayilla. App update cheythittundo ennu nokku, camera permission-um nalla light-um check cheythu Retry amarthu. (Offline model app-ile thanne undaakanam.)";
         capBtn.disabled = false; capBtn.textContent = "Retry"; faceModels = null; return;
       }
       const c = document.createElement("canvas");
@@ -2354,7 +2270,7 @@ $("#googleBtn").onclick = () => {
 
 
 /* ---------- language apply ---------- */
-function applyLanguage() {
+function applyLanguageBase110() {
   const L = lang(), meta = LANG_META[L];
   document.documentElement.lang = meta.html;
   $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -2423,7 +2339,7 @@ function fireWake(missed) {
   if (wakeFiring || !S.wake) return;
   wakeFiring = true;
   const msg = missed ? t("wakeMissed", { time: fmtWakeTime(S.wake.time) }) : t("wakeGreeting");
-  $("#wakeTitle").textContent = t("wishMorning") + "!";
+  $("#wakeTitle").textContent = wishNow().label + "!";
   $("#wakeText").textContent = msg;
   $("#wakeBanner").classList.remove("hidden");
   if ("Notification" in window && Notification.permission === "granted") {
@@ -2511,7 +2427,7 @@ const LICENSE_TEXT_110 = [
 ].join("\n");
 
 /* safe calculator: recursive-descent parser, no eval/Function */
-function evalExpr110(expr) {
+function evalExprBase110(expr) {
   const src = String(expr || "").replace(/%/g, "/100");
   if (!/^[\d\s+\-*/().]+$/.test(src) || !/\d/.test(src)) return null;
   let i = 0;
@@ -2575,7 +2491,7 @@ const LANG_WORDS_110 = {
   ta: ["vanakkam","eppadi","enna","ungal","enakku","nandri","sollu","sollunga","thira","moodu","kaalai","iravu","paattu","kathai","padam","nalla","irukkinga","seyyu"],
 };
 const UNKNOWN_WORDS_110 = ["bonjour","merci","comment","allez","je","suis","vous","gracias","hola","como","estas","buenos","danke","guten","morgen","ciao","grazie","ola","obrigado","salam","ahlan","shukran","marhaba"];
-function detectLanguage110(text) {
+function detectLanguageBase110(text) {
   const raw = String(text || "");
   const count = (re) => (raw.match(re) || []).length;
   if (count(/[؀-ۿ]/g) >= 2) return { lang: "unknown", why: "arabic-script" };
@@ -2611,7 +2527,7 @@ const SWITCH_ASK_110 = {
   ta: { q: "நீங்கள் தமிழில் பேசுவது போல் தெரிகிறது. ஜெல்லாவை தமிழுக்கு மாற்றவா?", yes: "ஆம், மாற்று", no: "வேண்டாம்" },
 };
 let langSwitchDeclined110 = "";
-function languageGate110(raw) {
+function languageGateBase110(raw) {
   const det = detectLanguage110(raw);
   if (!det.lang) return null;
   if (det.lang === "unknown") return t("unknownLang");
@@ -2640,7 +2556,7 @@ function renderLangChips110(target) {
 /* ---------- richer offline brain ---------- */
 const BRAIN2_110 = {
   en: { bye: "Bye {name}, take care. I will be here when you come back.",
-    help: "I can chat, tell jokes, songs and stories, suggest movies, open apps like YouTube, do calculations, weather, reminders, wake-up, email drafts, CV making, music and care games. Tap Commands in chat to see everything.",
+    help: "I can chat, tell jokes, songs and stories, suggest movies, open apps like YouTube, do calculations, weather, reminders, wake-up, email drafts, music and care games. Tap Commands in chat to see everything.",
     happy: "That makes me happy too, {name}. Keep smiling.",
     sad: "I am here with you, {name}. Tell me what happened, or shall I tell a joke or a story?",
     angry: "Take a deep breath, {name}. Drink some water. I am listening.",
@@ -2658,7 +2574,7 @@ const BRAIN2_110 = {
       "Tell me a little more, {name}. Or try: 'open YouTube', 'wake me at 7', 'tell a joke'.",
       "I am still learning, {name}. Connect Gemini online for deeper answers, or tap Commands for my offline skills."] },
   manglish: { bye: "Bye {name}, take care. Nee thirichu varumbol njan ivide undakum.",
-    help: "Enikku chat, joke, paattu, katha, movie suggestion, YouTube pole apps thurakkam, calculator, weather, reminders, wake-up, email draft, CV, music, care games ellaam cheyyam. Chat-ile Commands amarthiyaal ellaam kaanam.",
+    help: "Enikku chat, joke, paattu, katha, movie suggestion, YouTube pole apps thurakkam, calculator, weather, reminders, wake-up, email draft, music, care games ellaam cheyyam. Chat-ile Commands amarthiyaal ellaam kaanam.",
     happy: "Enikkum santhosham aanu, {name}. Chirichu konde irikku.",
     sad: "Njan ivide undu, {name}. Entha pattiyathu parayu, allenkil oru joke allenkil katha parayatte?",
     angry: "Oru deep breath edukku, {name}. Kurachu vellam kudi. Njan kelkkunnundu.",
@@ -2676,7 +2592,7 @@ const BRAIN2_110 = {
       "Kurachu koodi parayu, {name}. Allenkil try cheyyu: 'YouTube thurakku', 'ravile 7-nu ezhunelppikku', 'joke parayu'.",
       "Njan padichu kondirikkukayaanu, {name}. Kooduthal marupadikku Gemini online connect cheyyu, allenkil Commands nokku."] },
   ml: { bye: "വിട {name}, ശ്രദ്ധിക്കൂ. നിങ്ങൾ തിരിച്ചുവരുമ്പോൾ ഞാൻ ഇവിടെ ഉണ്ടാകും.",
-    help: "എനിക്ക് ചാറ്റ്, തമാശ, പാട്ട്, കഥ, സിനിമ നിർദ്ദേശം, YouTube പോലുള്ള ആപ്പുകൾ തുറക്കൽ, കാൽക്കുലേറ്റർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഉണർത്തൽ, ഇമെയിൽ ഡ്രാഫ്റ്റ്, CV, സംഗീതം, കെയർ ഗെയിമുകൾ എന്നിവ ചെയ്യാം. ചാറ്റിലെ Commands അമർത്തിയാൽ എല്ലാം കാണാം.",
+    help: "എനിക്ക് ചാറ്റ്, തമാശ, പാട്ട്, കഥ, സിനിമ നിർദ്ദേശം, YouTube പോലുള്ള ആപ്പുകൾ തുറക്കൽ, കാൽക്കുലേറ്റർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഉണർത്തൽ, ഇമെയിൽ ഡ്രാഫ്റ്റ്, സംഗീതം, കെയർ ഗെയിമുകൾ എന്നിവ ചെയ്യാം. ചാറ്റിലെ Commands അമർത്തിയാൽ എല്ലാം കാണാം.",
     happy: "എനിക്കും സന്തോഷമാണ്, {name}. ചിരിച്ചുകൊണ്ടേ ഇരിക്കൂ.",
     sad: "ഞാൻ ഇവിടെ ഉണ്ട്, {name}. എന്ത് പറ്റിയെന്ന് പറയൂ, അല്ലെങ്കിൽ ഒരു തമാശയോ കഥയോ പറയട്ടേ?",
     angry: "ഒരു ദീർഘശ്വാസം എടുക്കൂ, {name}. കുറച്ച് വെള്ളം കുടിക്കൂ. ഞാൻ കേൾക്കുന്നുണ്ട്.",
@@ -2731,7 +2647,7 @@ const BRAIN2_110 = {
       "நான் கற்றுக்கொண்டிருக்கிறேன், {name}. ஆழ்ந்த பதில்களுக்கு Gemini ஆன்லைன் இணையுங்கள், அல்லது Commands பாருங்கள்."] },
 };
 let fallbackIdx110 = Math.floor(Math.random() * 5);
-function variedFallback110() {
+function variedFallbackBase110() {
   const b = BRAIN2_110[lang()] || BRAIN2_110.manglish;
   fallbackIdx110 = (fallbackIdx110 + 1) % b.fallbacks.length;
   return fillName(b.fallbacks[fallbackIdx110]);
@@ -2880,7 +2796,7 @@ function youtubeSearch110(query) {
   const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
   const r = bridgeCall110("openYouTubeSearch", q);
   if (r !== "app" && r !== "browser") window.open(url, "_blank");
-  return t("searchDone", { q: "YouTube: " + q });
+  return lang() === "en" ? "Searched on YouTube: " + q : "YouTube-il search cheythu: " + q;
 }
 function appControl110(raw, m) {
   const r = String(raw || "").trim();
@@ -2975,9 +2891,7 @@ const COMMANDS_110 = [
     [["Play games for XP", "XP-kku games kalikkuka", "XP-യ്ക്ക് ഗെയിം കളിക്കൂ", "XP के लिए खेल खेलो", "XP-க்கு விளையாடு"],
      ["Offline Mode", "Offline Mode", "ഓഫ്‌ലൈൻ മോഡ്", "ऑफ़लाइन मोड", "ஆஃப்லைன் பயன்முறை"], "offline"],
   ]},
-  { g: ["CV & Email", "CV & Email", "CV-യും ഇമെയിലും", "CV और ईमेल", "CV & மின்னஞ்சல்"], items: [
-    [["Make a CV", "CV undakku", "CV ഉണ്ടാക്കൂ", "CV बनाओ", "CV உருவாக்கு"],
-     ["CV undakku", "CV undakku", "CV ഉണ്ടാക്കൂ", "CV बनाओ", "CV உருவாக்கு"], "cv"],
+  { g: ["Email", "Email", "ഇമെയിൽ", "ईमेल", "மின்னஞ்சல்"], items: [
     [["Email inbox (demo)", "Email inbox (demo)", "ഇമെയിൽ ഇൻബോക്സ് (ഡെമോ)", "ईमेल इनबॉक्स (डेमो)", "மின்னஞ்சல் இன்பாக்ஸ் (டெமோ)"],
      ["Email", "Email", "ഇമെയിൽ", "ईमेल", "மின்னஞ்சல்"], "email"],
   ]},
@@ -2996,7 +2910,7 @@ const COMMANDS_110 = [
      ["Ente favourite colour entha?", "Ente favourite colour entha?", "എന്റെ favourite colour എന്താ?", "Ente favourite colour entha?", "Ente favourite colour entha?"]],
   ]},
 ];
-function openCommands110() {
+function openCommandsBase110() {
   const li = LANGS.indexOf(lang());
   openModal(t("commands"), COMMANDS_110.map((grp, gi) => `
     <div class="cmd-group"><h4>${esc(grp.g[li])}</h4>
@@ -3010,7 +2924,6 @@ function openCommands110() {
     if (action === "liveVoice") { show("voice"); if (!liveLoop) $("#liveBtn").click(); return; }
     if (action === "voiceMsg") { show("chat"); $("#micBtn").click(); return; }
     if (action === "offline") { show("offline"); return; }
-    if (action === "cv") { openCV(); return; }
     if (action === "email") { openEmail(); return; }
     if (action === "weather") { openWeather(); return; }
     if (action === "reminders") { openReminders(); return; }
@@ -3019,15 +2932,15 @@ function openCommands110() {
 }
 
 /* ---------- Info / Credits / About (Home 3-dots, separate items) ---------- */
-function openInfo110(kind) {
+function openInfoBase110(kind) {
   if (kind === "license") { openLicense110(); return; }
   const L = lang();
   const info = {
-    en: "ZELLA is your AI friend: offline care, missions and games to level her up, live voice chat, app controls, CV maker, email drafts, weather, reminders and wake-up. Version " + APP_VERSION + ".",
-    manglish: "ZELLA ninte AI friend aanu: offline care, missions, games vechu level up, live voice chat, app controls, CV maker, email drafts, weather, reminders, wake-up. Version " + APP_VERSION + ".",
-    ml: "സെല്ല നിങ്ങളുടെ AI സുഹൃത്താണ്: ഓഫ്‌ലൈൻ പരിചരണം, ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ് ചാറ്റ്, ആപ്പ് നിയന്ത്രണം, CV മേക്കർ, ഇമെയിൽ ഡ്രാഫ്റ്റുകൾ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഉണർത്തൽ. പതിപ്പ് " + APP_VERSION + ".",
-    hi: "ज़ेला तुम्हारी AI दोस्त है: ऑफ़लाइन देखभाल, मिशन और खेल, लाइव आवाज़ चैट, ऐप नियंत्रण, CV मेकर, ईमेल ड्राफ़्ट, मौसम, रिमाइंडर और जगाना। संस्करण " + APP_VERSION + "।",
-    ta: "ஜெல்லா உங்கள் AI நண்பர்: ஆஃப்லைன் பராமரிப்பு, பணிகள், விளையாட்டுகள், நேரடி குரல் சாட், ஆப் கட்டுப்பாடு, CV மேக்கர், மின்னஞ்சல் டிராஃப்ட்கள், வானிலை, நினைவூட்டல்கள், எழுப்புதல். பதிப்பு " + APP_VERSION + ".",
+    en: "ZELLA is your AI friend: offline care, missions and games to level her up, live voice chat, app controls, email drafts, weather, reminders and wake-up. Version " + APP_VERSION + ".",
+    manglish: "ZELLA ninte AI friend aanu: offline care, missions, games vechu level up, live voice chat, app controls, email drafts, weather, reminders, wake-up. Version " + APP_VERSION + ".",
+    ml: "സെല്ല നിങ്ങളുടെ AI സുഹൃത്താണ്: ഓഫ്‌ലൈൻ പരിചരണം, ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ് ചാറ്റ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റുകൾ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഉണർത്തൽ. പതിപ്പ് " + APP_VERSION + ".",
+    hi: "ज़ेला तुम्हारी AI दोस्त है: ऑफ़लाइन देखभाल, मिशन और खेल, लाइव आवाज़ चैट, ऐप नियंत्रण, ईमेल ड्राफ़्ट, मौसम, रिमाइंडर और जगाना। संस्करण " + APP_VERSION + "।",
+    ta: "ஜெல்லா உங்கள் AI நண்பர்: ஆஃப்லைன் பராமரிப்பு, பணிகள், விளையாட்டுகள், நேரடி குரல் சாட், ஆப் கட்டுப்பாடு, மின்னஞ்சல் டிராஃப்ட்கள், வானிலை, நினைவூட்டல்கள், எழுப்புதல். பதிப்பு " + APP_VERSION + ".",
   }[L];
   if (kind === "info") {
     openModal(t("infoItem"), `<p>${esc(info)}</p>
@@ -3067,7 +2980,7 @@ const SCREEN_HELP_110 = {
   profile: { en: "Settings: language, font size, voice, wallpaper, music, backup, feedback and updates are here.", manglish: "Settings: language, font size, voice, wallpaper, music, backup, feedback, updates ellaam ivide undu.", ml: "ക്രമീകരണങ്ങൾ: ഭാഷ, അക്ഷര വലുപ്പം, ശബ്ദം, വാൾപേപ്പർ, സംഗീതം, ബാക്കപ്പ്, അഭിപ്രായം, അപ്‌ഡേറ്റുകൾ ഇവിടെയുണ്ട്.", hi: "सेटिंग्स: भाषा, अक्षर आकार, आवाज़, वॉलपेपर, संगीत, बैकअप, प्रतिक्रिया और अपडेट यहाँ हैं।", ta: "அமைப்புகள்: மொழி, எழுத்து அளவு, குரல், வால்பேப்பர், இசை, காப்புப்பிரதி, கருத்து, புதுப்பிப்புகள் இங்கே உள்ளன." },
   login: { en: "Login screen: enter your name and phone, register face or voice if you like, then Continue.", manglish: "Login screen: name-um phone-um adikku, venamenkil face/voice register cheyyu, pinne Continue.", ml: "ലോഗിൻ സ്ക്രീൻ: പേരും ഫോണും അടിക്കൂ, വേണമെങ്കിൽ മുഖം/ശബ്ദം രജിസ്റ്റർ ചെയ്യൂ, പിന്നെ തുടരൂ.", hi: "लॉगिन स्क्रीन: नाम और फ़ोन लिखो, चाहो तो चेहरा/आवाज़ पंजीकृत करो, फिर जारी रखो।", ta: "உள்நுழைவு திரை: பெயரும் தொலைபேசியும் எழுதுங்கள், விரும்பினால் முகம்/குரல் பதிவு செய்யுங்கள், பின் தொடருங்கள்." },
 };
-function explainScreen110() {
+function explainScreenBase110() {
   const L = lang();
   let msg = (SCREEN_HELP_110[currentScreen] || SCREEN_HELP_110.home)[L];
   decayCare();
@@ -3152,7 +3065,7 @@ const TUTORIAL_110 = [
   { t: { en: "Offline Mode", manglish: "Offline Mode", ml: "ഓഫ്‌ലൈൻ മോഡ്", hi: "ऑफ़लाइन मोड", ta: "ஆஃப்லைன் பயன்முறை" },
     x: { en: "Care for me with food, water, sleep, bath, play and talk. Missions and games give XP to level up.", manglish: "Food, water, sleep, bath, play, talk vechu enne care cheyyu. Missions-um games-um XP tharum, level up aakam.", ml: "ഭക്ഷണം, വെള്ളം, ഉറക്കം, കുളി, കളി, സംസാരം എന്നിവയാൽ എന്നെ പരിചരിക്കൂ. ദൗത്യങ്ങളും ഗെയിമുകളും XP തരും.", hi: "खाना, पानी, नींद, नहाना, खेल और बात से मेरी देखभाल करो। मिशन और खेल XP देते हैं।", ta: "உணவு, தண்ணீர், தூக்கம், குளியல், விளையாட்டு, பேச்சு மூலம் என்னைப் பராமரியுங்கள். பணிகளும் விளையாட்டுகளும் XP தரும்." } },
   { t: { en: "Chat & Commands", manglish: "Chat & Commands", ml: "ചാറ്റും കമാൻഡുകളും", hi: "चैट और कमांड", ta: "சாட் & கட்டளைகள்" },
-    x: { en: "Chat with me, or tap Commands to see everything: apps, YouTube search, WhatsApp draft, jokes, CV, reminders and more.", manglish: "Ennodu chat cheyyu, allenkil Commands amarthiyaal ellaam kaanam: apps, YouTube search, WhatsApp draft, jokes, CV, reminders.", ml: "എന്നോട് ചാറ്റ് ചെയ്യൂ, അല്ലെങ്കിൽ Commands അമർത്തിയാൽ എല്ലാം കാണാം: ആപ്പുകൾ, YouTube തിരയൽ, WhatsApp ഡ്രാഫ്റ്റ്, തമാശകൾ, CV, ഓർമ്മപ്പെടുത്തലുകൾ.", hi: "मुझसे चैट करो, या Commands दबाकर सब देखो: ऐप्स, YouTube खोज, WhatsApp ड्राफ़्ट, चुटकुले, CV, रिमाइंडर।", ta: "என்னுடன் சாட் செய்யுங்கள், அல்லது Commands அழுத்தினால் எல்லாம் பார்க்கலாம்: ஆப்ஸ், YouTube தேடல், WhatsApp டிராஃப்ட், ஜோக்ஸ், CV, நினைவூட்டல்கள்." } },
+    x: { en: "Chat with me, or tap Commands to see everything: apps, YouTube search, WhatsApp draft, jokes, Brain memory, reminders and more.", manglish: "Ennodu chat cheyyu, allenkil Commands amarthiyaal ellaam kaanam: apps, YouTube search, WhatsApp draft, jokes, Brain memory, reminders.", ml: "എന്നോട് ചാറ്റ് ചെയ്യൂ, അല്ലെങ്കിൽ Commands അമർത്തിയാൽ എല്ലാം കാണാം: ആപ്പുകൾ, YouTube തിരയൽ, WhatsApp ഡ്രാഫ്റ്റ്, തമാശകൾ, ബ്രെയിൻ, ഓർമ്മപ്പെടുത്തലുകൾ.", hi: "मुझसे चैट करो, या Commands दबाकर सब देखो: ऐप्स, YouTube खोज, WhatsApp ड्राफ़्ट, चुटकुले, ब्रेन, रिमाइंडर।", ta: "என்னுடன் சாட் செய்யுங்கள், அல்லது Commands அழுத்தினால் எல்லாம் பார்க்கலாம்: ஆப்ஸ், YouTube தேடல், WhatsApp டிராஃப்ட், ஜோக்ஸ், பிரெய்ன், நினைவூட்டல்கள்." } },
   { t: { en: "Voice", manglish: "Voice", ml: "ശബ്ദം", hi: "आवाज़", ta: "குரல்" },
     x: { en: "The chat mic sends a voice message. Live Voice is for continuous talking. Tap my floating avatar any time for help on that screen.", manglish: "Chat mic voice message ayakkum. Live Voice continuous samsaarathinu. Help venamenkil ente floating avatar amarthu.", ml: "ചാറ്റ് മൈക്ക് ശബ്ദ സന്ദേശം അയക്കും. Live Voice തുടർച്ചയായ സംസാരത്തിന്. സഹായത്തിന് എന്റെ ഫ്ലോട്ടിംഗ് അവതാർ അമർത്തൂ.", hi: "चैट माइक आवाज़ संदेश भेजता है। Live Voice लगातार बात के लिए है। मदद के लिए मेरे फ़्लोटिंग अवतार को दबाओ।", ta: "சாட் மைக் குரல் செய்தி அனுப்பும். Live Voice தொடர் பேச்சுக்கு. உதவிக்கு என் மிதக்கும் அவதாரை அழுத்துங்கள்." } },
 ];
@@ -3329,6 +3242,1636 @@ init110();
 window.ZELLA_TEST = Object.assign(window.ZELLA_TEST || {}, {
   APP_VERSION, I18N, userName, detectLanguage110, brainReply110, variedFallback110,
   evalExpr110, voicePhraseMatch110, compareVersion110, appControl110,
-  youtubeSearch110, manglishToMalayalam, COMMANDS_110, CV_TEMPLATES_110, LICENSE_TEXT_110,
+  youtubeSearch110, manglishToMalayalam, COMMANDS_110, LICENSE_TEXT_110,
   applyGraphics, currentGraphics, gfxDefault,
+});
+
+/* ================= v1.2.0 core =================
+   Menu/settings restructure, Brain memory, chat actions, roleplay, live
+   friend, level unlocks, more games and tools. Created by Aabith. */
+const L120 = {
+  lockTitle:["Locked","Locked","ലോക്ക് ചെയ്തു","लॉक है","பூட்டப்பட்டது"],
+  brainNote:["Saved only on this device. Zella uses these facts in chat.","Ee device-il mathram save cheyyum. Chat-il Zella ee facts use cheyyum.","ഈ ഉപകരണത്തിൽ മാത്രം സേവ് ചെയ്യും. ചാറ്റിൽ സെല്ല ഈ വിവരങ്ങൾ ഉപയോഗിക്കും.","केवल इस डिवाइस पर सेव होगा। चैट में ज़ेला इन तथ्यों का उपयोग करेगी।","இந்த சாதனத்தில் மட்டும் சேமிக்கும். சாட்டில் ஜெல்லா இவற்றைப் பயன்படுத்தும்."],
+  addFact:["Add fact","Fact add cheyyu","വിവരം ചേർക്കൂ","तथ्य जोड़ो","தகவல் சேர்"],
+  factKey:["What is it about? (e.g. hobby)","Enthine kurichu? (eg: hobby)","എന്തിനെക്കുറിച്ച്? (ഉദാ: hobby)","किस बारे में? (जैसे hobby)","எதைப் பற்றி? (எ.கா hobby)"],
+  factValue:["Value","Value","മൂല്യം","मान","மதிப்பு"],
+  saveWord:["Save","Save cheyyu","സേവ് ചെയ്യൂ","सेव करो","சேமி"],
+  editWord:["Edit","Edit","തിരുത്തൂ","बदलो","திருத்து"],
+  deleteWord:["Delete","Delete","ഇല്ലാതാക്കൂ","हटाओ","நீக்கு"],
+  pinWord:["Pin","Pin","പിൻ ചെയ്യൂ","पिन करो","பின் செய்"],
+  noFacts:["No facts yet. Teach Zella in chat: \"ente hobby drawing aanu\".","Facts illa. Chat-il padippikku: \"ente hobby drawing aanu\".","വിവരങ്ങളില്ല. ചാറ്റിൽ പഠിപ്പിക്കൂ: \"ente hobby drawing aanu\".","कोई तथ्य नहीं। चैट में सिखाओ: \"ente hobby drawing aanu\"।","தகவல் இல்லை. சாட்டில் கற்பிக்கவும்: \"ente hobby drawing aanu\"."],
+  roleplayNote:["Safe, family-friendly roleplay. Say \"stop roleplay\" anytime. Full natural roleplay needs Online Gemini with your API key; offline scenes are scripted.","Safe, family-friendly roleplay. Eppozhum \"stop roleplay\" parayam. Full natural roleplay-kku Online Gemini (ninte API key) venam; offline scenes scripted aanu.","സുരക്ഷിതമായ കുടുംബ-സൗഹൃദ റോൾപ്ലേ. എപ്പോഴും \"stop roleplay\" പറയാം. പൂർണ്ണ സ്വാഭാവിക റോൾപ്ലേയ്ക്ക് Online Gemini വേണം; ഓഫ്‌ലൈൻ രംഗങ്ങൾ സ്ക്രിപ്റ്റ് ചെയ്തതാണ്.","सुरक्षित, परिवार-अनुकूल रोलप्ले। कभी भी \"stop roleplay\" कहो। पूर्ण स्वाभाविक रोलप्ले के लिए Online Gemini चाहिए; ऑफ़लाइन दृश्य स्क्रिप्टेड हैं।","பாதுகாப்பான குடும்ப ரோல்பிளே. எப்போதும் \"stop roleplay\" சொல்லலாம். முழு இயல்பான ரோல்பிளேக்கு Online Gemini தேவை; ஆஃப்லைன் காட்சிகள் ஸ்கிரிப்ட் செய்யப்பட்டவை."],
+  closeWord:["Close","Close","അടയ്ക്കൂ","बंद करो","மூடு"],
+  moreNote:["Each tool lives here only. Health and Music Library unlock at Lv.3.","Ella tools-um ivide mathram. Health-um Music Library-um Lv.3-il unlock aavum.","എല്ലാ ടൂളുകളും ഇവിടെ മാത്രം. Health-ഉം Music Library-യും Lv.3-ൽ അൺലോക്ക് ആകും.","सभी टूल्स यहीं हैं। Health और Music Library Lv.3 पर खुलेंगे।","எல்லா கருவிகளும் இங்கே மட்டும். Health மற்றும் Music Library Lv.3-இல் திறக்கும்."],
+};
+const tx120 = (k) => (L120[k] || [k])[LANGS.indexOf(lang())] || (L120[k] || [k])[0];
+const say120 = (en, mg) => lang() === "en" ? en : mg;
+const FEATURE_LEVEL_120 = { brain: 2, reactions: 2, roleplay: 2, floatingSpeech: 3,
+  health: 3, musicLibrary: 3, personality: 4, liveFull: 4 };
+const UNLOCKS_120 = {
+  1: "Chat, care, basic games, Commands, app controls",
+  2: "Brain of Zella, emoji reactions, roleplay",
+  3: "Floating avatar speech, Health, Music Library",
+  4: "Personality sliders, full Live Zella",
+};
+function migrate120() {
+  const d = { brain: [], pending: null, roleplay: null, learnStep: null,
+    personality: { talkative: 50, playful: 50, caring: 50 },
+    live: { proactive: true, freqMin: 30, quietStart: 23, quietEnd: 7, muted: false,
+      lastProactive: 0, lastCareAlert: 0, lastCheckin: "", diaryPromptDate: "", weatherDate: "" },
+    friendshipStart: effToday(), health: { steps: "", sleep: "", water: "" },
+    habits: [], events: [], expenses: [], emergency: "", lastActive: Date.now(),
+    sessionStart: Date.now(), gameLevel: "medium", floatCollapsed: false, factsMigrated: false };
+  S.v120 = Object.assign(d, S.v120 || {});
+  S.v120.personality = Object.assign(d.personality, S.v120.personality);
+  S.v120.live = Object.assign(d.live, S.v120.live);
+  S.v120.health = Object.assign(d.health, S.v120.health);
+  for (const k of ["brain", "habits", "events", "expenses"])
+    if (!Array.isArray(S.v120[k])) S.v120[k] = [];
+  if (!S.v120.factsMigrated) {
+    for (const [k, v] of Object.entries(S.facts || {}))
+      if (v && !S.v120.brain.some((f) => f.key.toLowerCase() === k.toLowerCase()))
+        S.v120.brain.push({ id: Date.now() + Math.random(), key: k, value: String(v), pin: false, at: Date.now() });
+    S.v120.factsMigrated = true;
+  }
+  delete S.cv; /* CV Maker removed in v1.2.0 */
+  save();
+}
+const V120 = () => { if (!S.v120) migrate120(); return S.v120; };
+function requireLevel120(lv, label) {
+  if (levelOf().lv >= lv) return true;
+  openModal(tx120("lockTitle"), `<p>${icon("lock")} <b>${esc(label)}</b></p>
+    <p>${esc(t("lockedLv", { lv }))}. ${esc(say120("Care for Zella, play games and finish missions in Offline Mode to level up.",
+      "Offline Mode-il Zella-ye care cheythu, games kalichu, missions finish cheythu level up aakku."))}</p>
+    <p class="muted small">Lv.${lv}: ${esc(UNLOCKS_120[lv] || "")}</p>
+    <div class="row"><button class="btn primary" id="lockGoOffline">Offline Mode</button>
+    <button class="btn soft" onclick="closeModal()">${esc(tx120("closeWord"))}</button></div>`);
+  $("#lockGoOffline").onclick = () => { closeModal(); show("offline"); };
+  return false;
+}
+/* ---------- Brain of Zella (facts) ---------- */
+function brainSet120(key, value, pin) {
+  const v = V120(), k = String(key || "").trim(), val = String(value || "").trim();
+  if (!k || !val) return null;
+  let f = v.brain.find((x) => x.key.toLowerCase() === k.toLowerCase());
+  if (f) { f.value = val; if (pin !== undefined) f.pin = !!pin; f.at = Date.now(); }
+  else { f = { id: Date.now() + Math.random(), key: k, value: val, pin: !!pin, at: Date.now() }; v.brain.push(f); }
+  S.facts[k.toLowerCase()] = val;
+  if (/^hobby$/i.test(k)) S.profile.hobby = val;
+  if (/^(name|peru)$/i.test(k)) S.profile.name = val;
+  if (/^(place|sthalam)$/i.test(k)) S.profile.place = val;
+  if (/^(age|vayassu)$/i.test(k)) S.profile.age = val;
+  save(); return f;
+}
+function brainGet120(key) {
+  const k = String(key || "").trim().toLowerCase();
+  const f = V120().brain.find((x) => x.key.toLowerCase() === k) ||
+    V120().brain.find((x) => k.includes(x.key.toLowerCase()) || x.key.toLowerCase().includes(k));
+  return f ? f.value : (S.facts && S.facts[k]) || "";
+}
+function openBrain120(editId) {
+  if (!requireLevel120(FEATURE_LEVEL_120.brain, t("brainItem"))) return;
+  const v = V120();
+  const facts = [...v.brain].sort((a, b) => (b.pin - a.pin) || (b.at - a.at));
+  const editing = facts.find((f) => String(f.id) === String(editId));
+  openModal(t("brainItem"), `<p class="muted small">${esc(tx120("brainNote"))}</p>
+    <label>${esc(tx120("factKey"))}<input id="brainKey" value="${esc(editing ? editing.key : "")}" placeholder="hobby"></label>
+    <label>${esc(tx120("factValue"))}<input id="brainValue" value="${esc(editing ? editing.value : "")}" placeholder="drawing"></label>
+    <button class="btn primary" id="brainSave">${esc(editing ? tx120("editWord") : tx120("addFact"))}</button>
+    <div style="margin-top:1rem">${facts.length ? facts.map((f) => `
+      <div class="brain-item"><span>${icon(f.pin ? "star" : "brain")}</span>
+      <span class="grow"><b>${esc(f.key)}</b>: ${esc(f.value)}</span>
+      <button class="icon-btn brain-pin" data-id="${f.id}" aria-label="${esc(tx120("pinWord"))}">${icon("star")}</button>
+      <button class="icon-btn brain-edit" data-id="${f.id}" aria-label="${esc(tx120("editWord"))}">${icon("pen")}</button>
+      <button class="icon-btn brain-del" data-id="${f.id}" aria-label="${esc(tx120("deleteWord"))}">${icon("trash")}</button></div>`).join("")
+      : `<p class="muted">${esc(tx120("noFacts"))}</p>`}</div>`);
+  $("#brainSave").onclick = () => {
+    const k = $("#brainKey").value.trim(), val = $("#brainValue").value.trim();
+    if (!k || !val) { toast(tx120("factKey")); return; }
+    if (editing && editing.key.toLowerCase() !== k.toLowerCase()) {
+      v.brain = v.brain.filter((f) => String(f.id) !== String(editing.id));
+      delete S.facts[editing.key.toLowerCase()];
+    }
+    brainSet120(k, val, editing ? editing.pin : false);
+    toast(say120("Saved in Brain.", "Brain-il save cheythu.")); openBrain120();
+  };
+  $$(".brain-pin").forEach((b) => b.onclick = () => {
+    const f = v.brain.find((x) => String(x.id) === b.dataset.id);
+    if (f) { f.pin = !f.pin; save(); openBrain120(); }
+  });
+  $$(".brain-edit").forEach((b) => b.onclick = () => openBrain120(b.dataset.id));
+  $$(".brain-del").forEach((b) => b.onclick = () => {
+    const f = v.brain.find((x) => String(x.id) === b.dataset.id);
+    v.brain = v.brain.filter((x) => String(x.id) !== b.dataset.id);
+    if (f) delete S.facts[f.key.toLowerCase()];
+    save(); openBrain120();
+  });
+}
+/* ---------- Info / Credits / About / Licence ---------- */
+function openInfo110(kind) {
+  if (kind === "license" || kind === "licence") { openLicense110(); return; }
+  const name = userName();
+  if (kind === "credits") {
+    openModal(t("creditsItem"), `<div style="text-align:center">
+      <img class="avatar-lg skin-avatar" src="${avatarSrc()}" alt="Zella">
+      <h3>ZELLA — Malayali AI Friend</h3>
+      <p><b>Created by Aabith</b></p>
+      <p class="muted">Creator: @its.me_aabith_</p>
+      <p class="muted small">${esc(say120("Aabith is Zella's creator, always. You are chatting as " + name + ".",
+        "Aabith aanu Zella-yude creator, eppozhum. Nee " + name + " aayi aanu chat cheyyunnathu."))}</p>
+      <div class="row"><a class="btn primary follow-btn" href="https://www.instagram.com/its.me_aabith_" target="_blank" rel="noopener">${esc(t("followCreator"))} @its.me_aabith_</a>
+      <button class="btn soft" id="creditsLicense120">${esc(t("licenceItem"))}</button></div></div>`);
+    applySkin();
+    $("#creditsLicense120").onclick = openLicense110;
+    return;
+  }
+  const features = say120(
+    "Offline care, missions and games to level Zella up; live voice chat; Brain memory that learns what you teach her; app controls (YouTube search, WhatsApp draft with your consent, Chrome, Contacts and more); email drafts; weather; reminders and wake-up; roleplay; health, music library and more tools.",
+    "Offline care, missions, games vechu Zella-ye level up cheyyam; live voice chat; nee padippikkunnathu orkunnna Brain memory; app controls (YouTube search, ninte consent-ode WhatsApp draft, Chrome, Contacts thudangiyava); email drafts; weather; reminders, wake-up; roleplay; health, music library, kooduthal tools.");
+  const unlocks = [1, 2, 3, 4].map((lv) =>
+    `<div class="brain-item"><span>${icon(levelOf().lv >= lv ? "check" : "lock")}</span>
+     <span class="grow"><b>Lv.${lv}</b> — ${esc(UNLOCKS_120[lv])}</span></div>`).join("");
+  if (kind === "info") {
+    openModal(t("infoItem"), `<p>${esc(features)}</p>
+      <p class="muted small">${esc(t("versionLabel"))} ${APP_VERSION} · ${esc(say120("Created by Aabith", "Created by Aabith"))}</p>
+      ${unlocks}
+      <p class="muted small">${esc(say120("More levels are coming in a future update.", "Kooduthal levels adutha update-il varum."))}</p>
+      <div class="row"><button class="btn soft" id="infoCommands120">${esc(t("commands"))}</button>
+      <button class="btn soft" id="infoUpdate120">${esc(t("checkUpdate"))}</button></div>
+      <p class="muted small" id="infoUpdateOut120"></p>`);
+    $("#infoCommands120").onclick = openCommands110;
+    $("#infoUpdate120").onclick = () => checkUpdate110($("#infoUpdateOut120"));
+    return;
+  }
+  openModal(t("aboutItem"), `<div style="text-align:center">
+    <img class="avatar-lg skin-avatar" src="${avatarSrc()}" alt="Zella">
+    <h3>ZELLA</h3><p class="tagline">${esc(LANG_META[lang()].tagline)}</p></div>
+    <p>${esc(features)}</p>
+    <p>${esc(say120("Zella is a friendly, family-safe AI companion. She learns only what you teach her, keeps it on this device, and grows with your care. Created by Aabith.",
+      "Zella oru friendly, family-safe AI companion aanu. Nee padippikkunnathu mathram padikkum, ee device-il mathram sookshikkum, ninte care kondu valarum. Created by Aabith."))}</p>
+    <p class="muted small">${esc(t("versionLabel"))} ${APP_VERSION} · Creator @its.me_aabith_</p>
+    <div class="row"><a class="btn primary follow-btn" href="https://www.instagram.com/its.me_aabith_" target="_blank" rel="noopener">${esc(t("followCreator"))}</a>
+    <button class="btn soft" id="aboutLicense120">${esc(t("licenceItem"))}</button></div>`);
+  applySkin();
+  $("#aboutLicense120").onclick = openLicense110;
+}
+/* ---------- Settings categories ---------- */
+const SET_CATS_120 = [
+  ["display", "setDisplay", "sun"], ["language", "setLanguage", "chat"],
+  ["audio", "setAudio", "volume"], ["floating", "setFloating", "smile"],
+  ["device", "setDevice", "lock"], ["data", "setData", "folder"],
+  ["feedback", "setFeedback", "heart"],
+];
+let settingsCat120 = null;
+function renderSettingsCats120() {
+  const wrap = $("#settingsCats"); if (!wrap) return;
+  wrap.innerHTML = settingsCat120 ? "" : SET_CATS_120.map(([id, key, ic]) =>
+    `<button class="set-cat" data-setcat-btn="${id}"><span>${icon(ic)}</span>
+     <span class="grow">${esc(t(key))}</span><span>${icon("send")}</span></button>`).join("");
+  $$("[data-setcat-btn]").forEach((b) => b.onclick = () => openSettingsCat120(b.dataset.setcatBtn));
+  const back = $("#settingsBack"), title = $("#settingsCatTitle");
+  if (back) back.classList.toggle("hidden", !settingsCat120);
+  if (title) {
+    title.classList.toggle("hidden", !settingsCat120);
+    const cat = SET_CATS_120.find((c) => c[0] === settingsCat120);
+    title.textContent = cat ? t(cat[1]) : "";
+  }
+  $$("#screen-profile .set-card").forEach((card) =>
+    card.classList.toggle("hidden", !settingsCat120 || card.dataset.setcat !== settingsCat120));
+}
+function openSettingsCat120(id) { settingsCat120 = id; renderSettingsCats120(); window.scrollTo(0, 0); }
+function buildLiveSettings120() {
+  if ($("#liveSettingsCard120")) return;
+  const profile = $("#screen-profile"); if (!profile) return;
+  /* move duplicated/misplaced rows to their one home */
+  const moveRow = (inputId, cat) => {
+    const input = document.getElementById(inputId);
+    const row = input && input.closest("label");
+    const target = document.querySelector(`#screen-profile .set-card[data-setcat="${cat}"]`);
+    if (row && target && !target.contains(row)) target.appendChild(row);
+  };
+  moveRow("clickToggle", "audio");
+  moveRow("securityToggle2", "device");
+  const v = V120(), p = v.personality, live = v.live;
+  const card = document.createElement("div");
+  card.className = "card set-card"; card.dataset.setcat = "floating"; card.id = "liveSettingsCard120";
+  card.innerHTML = `<b>Live Zella</b>
+    <p class="muted small" id="liveMood120"></p>
+    <label class="switch-row"><span>${esc(say120("Proactive messages", "Proactive messages"))}</span>
+      <input type="checkbox" id="liveProactive120" ${live.proactive ? "checked" : ""}></label>
+    <label class="switch-row"><span>${esc(say120("Mute Live Zella", "Live Zella mute cheyyu"))}</span>
+      <input type="checkbox" id="liveMuted120" ${live.muted ? "checked" : ""}></label>
+    <label>${esc(say120("Talk after silence (minutes)", "Silence kazhinju samsaarikkuka (minutes)"))}
+      <select id="liveFreq120">${[10, 20, 30, 60, 120].map((n) =>
+        `<option value="${n}" ${live.freqMin === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+    <div class="row">
+      <label>${esc(say120("Quiet from (hour)", "Quiet thudangunnathu (hour)"))}
+        <input type="number" id="quietStart120" min="0" max="23" value="${live.quietStart}"></label>
+      <label>${esc(say120("Quiet until (hour)", "Quiet theerunnathu (hour)"))}
+        <input type="number" id="quietEnd120" min="0" max="23" value="${live.quietEnd}"></label>
+    </div>
+    <label class="switch-row"><span>${esc(say120("Collapse floating avatar", "Floating avatar cheruthakku"))}</span>
+      <input type="checkbox" id="floatCollapse120" ${v.floatCollapsed ? "checked" : ""}></label>
+    <b style="display:block;margin-top:1rem">${esc(say120("Personality", "Personality"))}
+      ${levelOf().lv < 4 ? `<span class="lock-note">${icon("lock")} ${esc(t("lockedLv", { lv: 4 }))}</span>` : ""}</b>
+    ${[["talkative", "Talkative"], ["playful", "Playful"], ["caring", "Caring"]].map(([k, label]) =>
+      `<label>${label} <span id="persVal-${k}">${p[k]}</span>
+       <input type="range" min="0" max="100" value="${p[k]}" data-pers120="${k}" ${levelOf().lv < 4 ? "disabled" : ""}></label>`).join("")}
+    <p class="muted small" id="friendDays120"></p>`;
+  profile.appendChild(card);
+  const floatRowHost = card;
+  const floatInput = $("#floatToggle");
+  if (floatInput && floatInput.closest("label")) floatRowHost.insertBefore(floatInput.closest("label"), card.children[1]);
+  $("#liveProactive120").onchange = (e) => { V120().live.proactive = e.target.checked; save(); };
+  $("#liveMuted120").onchange = (e) => { V120().live.muted = e.target.checked; save(); };
+  $("#liveFreq120").onchange = (e) => { V120().live.freqMin = +e.target.value; save(); };
+  $("#quietStart120").onchange = (e) => { V120().live.quietStart = Math.min(23, Math.max(0, +e.target.value || 0)); save(); };
+  $("#quietEnd120").onchange = (e) => { V120().live.quietEnd = Math.min(23, Math.max(0, +e.target.value || 0)); save(); };
+  $("#floatCollapse120").onchange = (e) => { V120().floatCollapsed = e.target.checked; save(); applyFloat120(); };
+  $$("[data-pers120]").forEach((r) => r.oninput = () => {
+    V120().personality[r.dataset.pers120] = +r.value; save();
+    const el = $("#persVal-" + r.dataset.pers120); if (el) el.textContent = r.value;
+  });
+  updateLiveInfo120();
+}
+function friendshipDays120() {
+  const start = new Date((V120().friendshipStart || effToday()) + "T00:00:00");
+  const now = new Date(effToday() + "T00:00:00");
+  return Math.max(1, Math.round((now - start) / 86400000) + 1);
+}
+function mood120() {
+  decayCare();
+  const avg = (S.care.hunger + S.care.happiness + S.care.energy + S.care.cleanliness) / 4;
+  const h = new Date().getHours();
+  if (S.care.energy < 30 || h >= 23 || h < 5) return { key: "sleepy", label: say120("Zella is sleepy", "Zella-kku urakkam varunnu") };
+  if (S.care.hunger < 30) return { key: "hungry", label: say120("Zella is hungry", "Zella-kku vishakkunnu") };
+  if (avg < 45) return { key: "sad", label: say120("Zella needs care", "Zella-kku care venam") };
+  if (avg > 75) return { key: "happy", label: say120("Zella is happy", "Zella happy aanu") };
+  return { key: "ok", label: say120("Zella is fine", "Zella sukham aanu") };
+}
+function updateLiveInfo120() {
+  const mood = $("#liveMood120"); if (mood) mood.textContent = mood120().label;
+  const fd = $("#friendDays120");
+  if (fd) fd.textContent = say120(`Friendship: day ${friendshipDays120()} with Zella.`,
+    `Friendship: Zella-yodoppam ${friendshipDays120()}-aam divasam.`);
+  const care = $("#careMood"); if (care) care.textContent = mood120().label;
+}
+
+/* ---------- Roleplay (scripted offline, safe) ---------- */
+const ROLEPLAY_120 = {
+  movie: { label: "Movie Character", who: "oru Malayalam cinema-yile hero-inte best friend",
+    lines: ["Scene ready aanu, {name}! Njan ninte cinema friend. Namukku oru nalla plan undaakkam — nee entha cheyyan pokunnathu?",
+      "Super dialogue! Ini camera ninte nere aanu. Nee enthu parayum?",
+      "Interval kazhinju. Katha interesting aakunnu. Ini enthu sambhavikkum ennu nee parayu.",
+      "Climax aduthu! Ninte oru nalla theerumanam kondu ellaam sheriyaakum. Entha aa theerumanam?"] },
+  story: { label: "Story Character", who: "oru katha-yile cheriya kuyil",
+    lines: ["Njan katha-yile kuyil aanu, {name}. Gramathil mazha varan pokunnu. Nee enne evide kondu pokum?",
+      "Marathinte chuvattil nammal irunnu. Mazha kazhinjappo nee entha kaanunnathu?",
+      "Oru cheriya vithu kitti. Athu evide nadanam ennu nee parayu.",
+      "Poovu virinju! Katha-yude nalla ending nee parayu."] },
+  teacher: { label: "Teacher", who: "ninte friendly teacher",
+    lines: ["Class thudangam, {name}. Innu nammal oru cheriya karyam padikkam. Ninakku entha padikkan ishtam?",
+      "Nalla utharam. Ini oru cheriya question: nee daily cheyyunna nalla habit entha?",
+      "Very good. Padikkumbol concentration koodan nee entha cheyyum?",
+      "Class kazhiyarayi. Innu padichathil ettavum ishtapettathu entha?"] },
+  friend: { label: "Friend", who: "ninte best friend",
+    lines: ["Hai {name}, njan ninte best friend aayi vannu. Innathe divasam engane undayirunnu?",
+      "Athu kelkkan santhosham. Ini namukku enthu cheyyam — game, paattu, allenkil oru walk?",
+      "Nee paranjathu sheriyaanu. Ninakku ippo entha thonnunnathu?",
+      "Nalla samsaaram aayirunnu. Naale veendum kaanam, alle?"] },
+  game: { label: "Game Character", who: "oru game-ile guide character",
+    lines: ["Level 1 thudangi, {name}! Njan ninte game guide. Vazhiyil randu door undu — left aano right aano?",
+      "Nalla choice. Oru cheriya puzzle kitti: 2, 4, 6, ini entha? Utharam parayu, allenkil munnottu po.",
+      "Treasure aduthu! Pakshe oru friendly dragon vazhi thadayunnu. Nee enthu parayum?",
+      "Boss level kazhinju! Nee jayichu. Prize aayi entha venam?"] },
+};
+function startRoleplay120(kind) {
+  if (!requireLevel120(FEATURE_LEVEL_120.roleplay, t("roleplayItem"))) return;
+  const scene = ROLEPLAY_120[kind] || ROLEPLAY_120.friend;
+  V120().roleplay = { kind: ROLEPLAY_120[kind] ? kind : "friend", step: 0 };
+  save(); closeModal(); show("chat");
+  const intro = say120(`Roleplay started: I am ${scene.who}. Say "stop roleplay" anytime.`,
+    `Roleplay thudangi: njan ${scene.who}. Eppozhum "stop roleplay" parayam.`) +
+    " " + fillName(scene.lines[0]);
+  pushMsg("zella", intro); speak(intro);
+}
+function openRoleplay120() {
+  if (!requireLevel120(FEATURE_LEVEL_120.roleplay, t("roleplayItem"))) return;
+  openModal(t("roleplayItem"), `<p class="muted small">${esc(tx120("roleplayNote"))}</p>
+    <div class="more-grid">${Object.entries(ROLEPLAY_120).map(([k, s]) =>
+      `<button class="btn soft rp-start" data-rp="${k}">${icon("smile")} ${esc(s.label)}</button>`).join("")}</div>`);
+  $$(".rp-start").forEach((b) => b.onclick = () => startRoleplay120(b.dataset.rp));
+}
+function roleplayReply120(raw, m) {
+  const v = V120();
+  if (/^(stop roleplay|roleplay stop|roleplay nirthu|nirthu roleplay)\b/.test(m)) {
+    v.roleplay = null; save();
+    return say120("Roleplay stopped. I am Zella again, your friend.",
+      "Roleplay nirthi. Njan veendum Zella, ninte friend.");
+  }
+  if (!v.roleplay) return null;
+  if (/(sex|porn|nude|explicit|romantic scene|kiss me)/.test(m))
+    return say120("I keep roleplay family-friendly, so I cannot do that. Shall we continue our safe story?",
+      "Roleplay family-friendly aayi mathrame njan cheyyullu, athu pattilla. Namukku safe katha thudaramo?");
+  const scene = ROLEPLAY_120[v.roleplay.kind] || ROLEPLAY_120.friend;
+  v.roleplay.step = (v.roleplay.step || 0) + 1; save();
+  const line = scene.lines[v.roleplay.step % scene.lines.length];
+  const ack = pick(["Kollam, {name}! ", "Super! ", "Athu nalla idea aanu. ", "Enikku ishtapettu. "]);
+  return fillName(ack) + fillName(line);
+}
+/* ---------- More tools (one place: drawer) ---------- */
+const ML_WORDS_120 = [
+  ["സ്നേഹം", "sneham", "love"], ["സന്തോഷം", "santhosham", "happiness"],
+  ["ധൈര്യം", "dhairyam", "courage"], ["പ്രതീക്ഷ", "pratheeksha", "hope"],
+  ["സുഹൃത്ത്", "suhruthu", "friend"], ["വെളിച്ചം", "velicham", "light"],
+  ["യാത്ര", "yathra", "journey"], ["സ്വപ്നം", "swapnam", "dream"],
+  ["കാരുണ്യം", "karunyam", "kindness"], ["വിജയം", "vijayam", "victory"],
+  ["ശാന്തി", "shanthi", "peace"], ["ഓർമ്മ", "orma", "memory"],
+  ["പുഞ്ചിരി", "punchiri", "smile"], ["പ്രഭാതം", "prabhatham", "morning"],
+];
+const wordOfDay120 = () => ML_WORDS_120[Math.floor(Date.now() / 86400000) % ML_WORDS_120.length];
+const TRANSLATE_120 = {
+  "thank you": "nanni (നന്ദി)", "hello": "hai / namaskaram (നമസ്കാരം)",
+  "how are you": "sukham aano? (സുഖമാണോ?)", "i am fine": "enikku sukham aanu (എനിക്ക് സുഖമാണ്)",
+  "good morning": "suprabhatham (സുപ്രഭാതം)", "good night": "shubharathri (ശുഭരാത്രി)",
+  "water": "vellam (വെള്ളം)", "food": "bhakshanam (ഭക്ഷണം)", "friend": "suhruthu (സുഹൃത്ത്)",
+  "love": "sneham (സ്നേഹം)", "home": "veedu (വീട്)", "school": "school (സ്കൂൾ)",
+  "nanni": "thank you", "vellam": "water", "sneham": "love", "veedu": "home",
+  "sukham": "well / fine", "ishtam": "liking / love",
+};
+function openMore120() {
+  const lv = levelOf().lv;
+  const item = (id, key, ic, need) =>
+    `<button class="btn soft more-open" data-more="${id}">${icon(ic)} ${esc(t(key))}
+     ${need && lv < need ? `<span class="lock-note">${icon("lock")} Lv.${need}</span>` : ""}</button>`;
+  openModal(t("moreTools"), `<p class="muted small">${esc(tx120("moreNote"))}</p>
+    <div class="more-grid">
+      ${item("health", "healthItem", "heart", 3)}${item("musiclib", "musicLibrary", "music", 3)}
+      ${item("calendar", "calendarItem", "clock")}${item("habits", "habitsItem", "check")}
+      ${item("focus", "focusItem", "zap")}${item("devicecare", "deviceTitle", "alert")}
+      ${item("translate", "translateItem", "chat")}${item("voicediary", "voiceDiaryItem", "mic")}
+      ${item("expense", "expenseItem", "file")}${item("emergency", "emergencyItem", "phone")}
+      ${item("word", "learnMlItem", "flower")}${item("news", "newsItem", "video")}
+    </div>`);
+  $$(".more-open").forEach((b) => b.onclick = () => openTool120(b.dataset.more));
+}
+function openTool120(id) {
+  ({ health: openHealth120, musiclib: openMusicLibrary120, calendar: openCalendar120,
+     habits: openHabits120, focus: openFocus120, devicecare: openDeviceCare120,
+     translate: openTranslate120, voicediary: openVoiceDiary120, expense: openExpense120,
+     emergency: openEmergency120, word: openWord120, news: openNews120 }[id] || openMore120)();
+}
+function openHealth120() {
+  if (!requireLevel120(FEATURE_LEVEL_120.health, t("healthItem"))) return;
+  const v = V120();
+  let native = "";
+  try {
+    const raw = bridgeCall110("healthConnectData") || bridgeCall110("healthConnectStatus");
+    if (raw) native = typeof raw === "string" ? raw : JSON.stringify(raw);
+  } catch {}
+  openModal(t("healthItem"), `
+    ${native ? `<p>${esc(say120("From your phone: ", "Phone-il ninnu: "))}${esc(String(native).slice(0, 300))}</p>`
+      : `<p class="muted small">${esc(say120("No health data from the phone yet. Enter today's numbers yourself; Zella only gives general care suggestions, never a diagnosis.",
+        "Phone-il ninnu health data illa. Innathe numbers nee thanne adikku; Zella general care suggestions mathrame tharullu, diagnosis alla."))}</p>`}
+    <label>Steps<input id="healthSteps" type="number" min="0" value="${esc(v.health.steps)}"></label>
+    <label>${esc(say120("Sleep (hours)", "Urakkam (hours)"))}<input id="healthSleep" type="number" min="0" step="0.5" value="${esc(v.health.sleep)}"></label>
+    <label>${esc(say120("Water (glasses)", "Vellam (glass)"))}<input id="healthWater" type="number" min="0" value="${esc(v.health.water)}"></label>
+    <button class="btn soft" id="healthConnectBtn">Health Connect</button> <button class="btn primary" id="healthSave">${esc(tx120("saveWord"))}</button>
+    <p id="healthOut"></p>`);
+  $("#healthConnectBtn").onclick = () => { const r = bridgeCall110("requestHealthConnect"); toast(r ? String(r).slice(0,120) : say120("Health Connect is available in the Android app.","Health Connect Android app-il aanu ullathu.")); };
+  $("#healthSave").onclick = () => {
+    v.health = { steps: $("#healthSteps").value, sleep: $("#healthSleep").value, water: $("#healthWater").value };
+    save();
+    const tips = [];
+    if (+v.health.steps && +v.health.steps < 4000) tips.push(say120("A short walk would be nice today.", "Innu oru cheriya walk nannayirikkum."));
+    if (+v.health.sleep && +v.health.sleep < 7) tips.push(say120("Try to sleep a little earlier tonight.", "Innu kurachu nerathe urangan nokku."));
+    if (+v.health.water && +v.health.water < 6) tips.push(say120("Drink some more water.", "Kurachu koodi vellam kudi."));
+    $("#healthOut").textContent = tips.join(" ") || say120("Looking good. Keep it up!", "Nannayi pokunnu. Thudaru!");
+  };
+}
+let musicLib120 = { files: [], idx: 0, audio: null };
+function openMusicLibrary120() {
+  if (!requireLevel120(FEATURE_LEVEL_120.musicLibrary, t("musicLibrary"))) return;
+  openModal(t("musicLibrary"), `
+    <p class="muted small">${esc(say120("Pick audio files from your phone. Music keeps playing while you use Zella; minimize the app and use the floating avatar controls where Android allows it.",
+      "Phone-ile audio files select cheyyu. Zella use cheyyumbol music play aakum; app minimize cheythal floating avatar controls Android anumathikkunna pole use cheyyam."))}</p>
+    <input type="file" id="musicFiles120" accept="audio/*" multiple>
+    <div id="musicList120">${musicLib120.files.map((f, i) =>
+      `<div class="tool-row"><span class="grow">${esc(f.name)}</span>
+       <button class="btn soft music-play120" data-i="${i}">${icon("play")} Play</button></div>`).join("") ||
+      `<p class="muted">${esc(say120("No songs selected yet.", "Songs select cheythittilla."))}</p>`}</div>
+    <div class="row"><button class="btn soft" id="musicPause120">${icon("pause")} Pause</button>
+    <button class="btn soft" id="musicNext120">Next</button></div>`);
+  const playIdx = (i) => {
+    const f = musicLib120.files[i]; if (!f) return;
+    musicLib120.idx = i;
+    if (!musicLib120.audio) musicLib120.audio = new Audio();
+    musicLib120.audio.src = URL.createObjectURL(f);
+    musicLib120.audio.play().catch(() => toast(say120("Could not play that file.", "Aa file play cheyyan pattiyilla.")));
+    document.querySelectorAll(".skin-avatar").forEach((el) => el.classList.add("singing"));
+    musicLib120.audio.onended = () => playIdx((i + 1) % musicLib120.files.length);
+    toast(f.name);
+  };
+  $("#musicFiles120").onchange = (e) => {
+    musicLib120.files = [...e.target.files]; openMusicLibrary120();
+  };
+  $$(".music-play120").forEach((b) => b.onclick = () => playIdx(+b.dataset.i));
+  $("#musicPause120").onclick = () => {
+    if (musicLib120.audio) musicLib120.audio.pause();
+    document.querySelectorAll(".skin-avatar").forEach((el) => el.classList.remove("singing"));
+  };
+  $("#musicNext120").onclick = () => musicLib120.files.length && playIdx((musicLib120.idx + 1) % musicLib120.files.length);
+}
+function openCalendar120() {
+  const v = V120(), todayStr = effToday();
+  const todays = v.events.filter((e) => e.date === todayStr);
+  openModal(t("calendarItem"), `
+    <p>${esc(todays.length ? say120("Today: ", "Innu: ") + todays.map((e) => e.text).join(", ")
+      : say120("Nothing on your calendar today. Have a good day, " + userName() + "!",
+              "Innu calendar-il onnum illa. Nalla divasam, " + userName() + "!"))}</p>
+    <p class="muted small" id="calNative120">${esc(say120("Local calendar on this device.","Ee device-ile local calendar."))}</p>
+    <button class="btn soft" id="calSync120">Phone calendar</button>
+    <label>Event<input id="calText" placeholder="Birthday, exam..."></label>
+    <label>Date<input id="calDate" type="date" value="${todayStr}"></label>
+    <button class="btn primary" id="calAdd">${esc(tx120("addFact"))}</button>
+    <div style="margin-top:1rem">${v.events.slice().sort((a, b) => a.date.localeCompare(b.date)).map((e) =>
+      `<div class="tool-row"><span class="grow"><b>${esc(e.date)}</b> — ${esc(e.text)}</span>
+       <button class="icon-btn cal-del" data-id="${e.id}">${icon("trash")}</button></div>`).join("")}</div>`);
+  $("#calSync120").onclick = () => { let r = bridgeCall110("calendarEvents", 7); if (!r) r = bridgeCall110("requestCalendarPermission"); const el=$("#calNative120"); if (el) el.textContent = r ? String(r).slice(0,400) : say120("Phone calendar is available in the Android app.","Phone calendar Android app-il aanu."); };
+  $("#calAdd").onclick = () => {
+    const text = $("#calText").value.trim(), date = $("#calDate").value;
+    if (!text || !date) { toast(say120("Event and date needed.", "Event-um date-um venam.")); return; }
+    v.events.push({ id: Date.now() + Math.random(), text, date }); save(); openCalendar120();
+  };
+  $$(".cal-del").forEach((b) => b.onclick = () => {
+    v.events = v.events.filter((e) => String(e.id) !== b.dataset.id); save(); openCalendar120();
+  });
+}
+function openHabits120() {
+  const v = V120(), todayStr = effToday();
+  openModal(t("habitsItem"), `
+    <label>Habit<input id="habitText" placeholder="Walk, read, study..."></label>
+    <button class="btn primary" id="habitAdd">${esc(tx120("addFact"))}</button>
+    <div style="margin-top:1rem">${v.habits.map((h) =>
+      `<div class="tool-row"><span class="grow"><b>${esc(h.text)}</b>
+       <span class="muted small"> · ${h.done.length} ${esc(say120("days done", "divasam cheythu"))}</span></span>
+       <button class="btn ${h.done.includes(todayStr) ? "primary" : "soft"} habit-toggle" data-id="${h.id}">
+       ${h.done.includes(todayStr) ? icon("check") + " Done" : "Done today"}</button>
+       <button class="icon-btn habit-del" data-id="${h.id}">${icon("trash")}</button></div>`).join("") ||
+      `<p class="muted">${esc(say120("No habits yet.", "Habits illa."))}</p>`}</div>`);
+  $("#habitAdd").onclick = () => {
+    const text = $("#habitText").value.trim(); if (!text) return;
+    v.habits.push({ id: Date.now() + Math.random(), text, done: [] }); save(); openHabits120();
+  };
+  $$(".habit-toggle").forEach((b) => b.onclick = () => {
+    const h = v.habits.find((x) => String(x.id) === b.dataset.id); if (!h) return;
+    h.done = h.done.includes(todayStr) ? h.done.filter((d) => d !== todayStr) : [...h.done, todayStr];
+    save(); openHabits120();
+  });
+  $$(".habit-del").forEach((b) => b.onclick = () => {
+    v.habits = v.habits.filter((x) => String(x.id) !== b.dataset.id); save(); openHabits120();
+  });
+}
+let focusTimer120 = null;
+function openFocus120() {
+  openModal(t("focusItem"), `<div style="text-align:center">
+    <h2 id="focusClock120">25:00</h2>
+    <p class="muted small">${esc(say120("Focus for 25 minutes, then rest 5. Zella will tell you when time is up.",
+      "25 minute focus cheyyu, pinne 5 minute rest. Samayam kazhinjal Zella parayum."))}</p>
+    <div class="row"><button class="btn primary" id="focusStart120">Start 25</button>
+    <button class="btn soft" id="focusBreak120">Break 5</button>
+    <button class="btn soft" id="focusStop120">Stop</button></div></div>`);
+  const run = (mins) => {
+    clearInterval(focusTimer120);
+    let left = mins * 60;
+    const tick = () => {
+      const el = $("#focusClock120");
+      if (el) el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      if (left <= 0) {
+        clearInterval(focusTimer120);
+        const msg = say120("Time up! Well done, " + userName() + ". Take a small rest.",
+          "Samayam kazhinju! Nannayi cheythu, " + userName() + ". Cheriya rest edukku.");
+        toast(msg); speak(msg); return;
+      }
+      left--;
+    };
+    tick(); focusTimer120 = setInterval(tick, 1000);
+  };
+  $("#focusStart120").onclick = () => run(25);
+  $("#focusBreak120").onclick = () => run(5);
+  $("#focusStop120").onclick = () => { clearInterval(focusTimer120); const el = $("#focusClock120"); if (el) el.textContent = "25:00"; };
+}
+function openDeviceCare120() {
+  const mins = Math.max(1, Math.round((Date.now() - V120().sessionStart) / 60000));
+  openModal(t("deviceTitle"), `
+    <p>${esc(say120(`You have been with Zella for about ${mins} minute(s) this session. Rest your eyes every 20 minutes.`,
+      `Ee session-il nee Zella-yodoppam ${mins} minute aayi. 20 minute koodumbol kanninu rest kodu.`))}</p>
+    <p id="batteryOut120" class="muted">${esc(say120("Checking battery...", "Battery nokkunnu..."))}</p>
+    <button class="btn soft" onclick="closeModal()">${esc(tx120("closeWord"))}</button>`);
+  const nativeBatt = bridgeCall110("batteryInfo");
+  if (nativeBatt) { const el = $("#batteryOut120"); if (el) el.textContent = String(nativeBatt).slice(0,200); }
+  else if (navigator.getBattery) navigator.getBattery().then((b) => {
+    const el = $("#batteryOut120"); if (!el) return;
+    const pct = Math.round(b.level * 100);
+    el.textContent = say120(`Battery ${pct}%${b.charging ? " (charging)" : ""}.` +
+      (pct < 20 && !b.charging ? " Please plug in the charger." : ""),
+      `Battery ${pct}%${b.charging ? " (charging)" : ""}.` +
+      (pct < 20 && !b.charging ? " Charger plug cheyyu." : ""));
+  }).catch(() => { const el = $("#batteryOut120"); if (el) el.textContent = say120("Battery info not available here.", "Battery info ivide illa."); });
+  else { const el = $("#batteryOut120"); if (el) el.textContent = say120("Battery info not available in this browser.", "Ee browser-il battery info illa."); }
+}
+function openTranslate120() {
+  openModal(t("translateItem"), `
+    <label>${esc(say120("Word or phrase (English / Manglish)", "Vakku allenkil phrase (English / Manglish)"))}
+    <input id="trIn120" placeholder="thank you"></label>
+    <button class="btn primary" id="trGo120">${esc(t("translateItem"))}</button>
+    <p id="trOut120"></p>
+    <p class="muted small">${esc(say120("Offline mini-dictionary. For full translation, use Google Translate online.",
+      "Offline cheriya dictionary. Full translation-inu Google Translate online use cheyyu."))}</p>
+    <a class="btn soft follow-btn" href="https://translate.google.com" target="_blank" rel="noopener">Google Translate</a>`);
+  $("#trGo120").onclick = () => {
+    const q = $("#trIn120").value.trim().toLowerCase();
+    $("#trOut120").textContent = TRANSLATE_120[q] ||
+      say120("I do not know that one offline yet. Try Google Translate above.",
+        "Athu offline enikku ariyilla. Mukalile Google Translate try cheyyu.");
+  };
+}
+function openVoiceDiary120() {
+  openModal(t("voiceDiaryItem"), `
+    <p class="muted small">${esc(say120("Speak or type today's diary. It is saved in Brain of Zella on this device.",
+      "Innathe diary parayu allenkil type cheyyu. Brain of Zella-yil ee device-il save aakum."))}</p>
+    <textarea id="diaryText120" rows="4" placeholder="Innu..."></textarea>
+    <div class="row"><button class="btn soft" id="diaryMic120">${icon("mic")} ${esc(t("listen"))}</button>
+    <button class="btn primary" id="diarySave120">${esc(tx120("saveWord"))}</button></div>`);
+  $("#diaryMic120").onclick = () => listenOnce((text) => {
+    if (text) $("#diaryText120").value = (($("#diaryText120").value + " " + text).trim());
+  }, null, { continuous: true, maxMs: 20000 });
+  $("#diarySave120").onclick = () => {
+    const text = $("#diaryText120").value.trim(); if (!text) return;
+    brainSet120("diary " + effToday(), text);
+    toast(say120("Diary saved in Brain.", "Diary Brain-il save cheythu.")); closeModal();
+  };
+}
+function expenseSummary120() {
+  const v = V120(), total = v.expenses.reduce((s, e) => s + (+e.amount || 0), 0);
+  return { total, count: v.expenses.length };
+}
+function openExpense120() {
+  const v = V120(), sum = expenseSummary120();
+  openModal(t("expenseItem"), `
+    <p><b>${esc(say120("Total noted: ", "Aake note cheythathu: "))}₹${sum.total}</b>
+    <span class="muted small">(${sum.count})</span></p>
+    <p class="muted small">${esc(say120("In chat you can also say: \"expense 100 tea\".",
+      "Chat-ilum parayam: \"expense 100 tea\"."))}</p>
+    <div class="row"><label>${esc(say120("Amount", "Amount"))}<input id="expAmt120" type="number" min="0"></label>
+    <label>Note<input id="expNote120" placeholder="tea, bus..."></label></div>
+    <button class="btn primary" id="expAdd120">${esc(tx120("addFact"))}</button>
+    <div style="margin-top:1rem">${v.expenses.slice().reverse().map((e) =>
+      `<div class="tool-row"><span class="grow">₹${esc(e.amount)} — ${esc(e.note)}
+       <span class="muted small">${esc(e.date)}</span></span>
+       <button class="icon-btn exp-del" data-id="${e.id}">${icon("trash")}</button></div>`).join("")}</div>`);
+  $("#expAdd120").onclick = () => {
+    const amount = +$("#expAmt120").value, note = $("#expNote120").value.trim() || "expense";
+    if (!amount) { toast(say120("Amount needed.", "Amount venam.")); return; }
+    v.expenses.push({ id: Date.now() + Math.random(), amount, note, date: effToday() });
+    save(); openExpense120();
+  };
+  $$(".exp-del").forEach((b) => b.onclick = () => {
+    v.expenses = v.expenses.filter((e) => String(e.id) !== b.dataset.id); save(); openExpense120();
+  });
+}
+function openEmergency120() {
+  const v = V120();
+  openModal(t("emergencyItem"), `
+    <p class="muted small">${esc(say120("Save one trusted number. Zella never calls or messages without you tapping.",
+      "Oru viswasikkunna number save cheyyu. Nee amarthathe Zella call/message cheyyilla."))}</p>
+    <label>Number<input id="emgNum120" type="tel" value="${esc(v.emergency)}" placeholder="9876543210"></label>
+    <button class="btn primary" id="emgSave120">${esc(tx120("saveWord"))}</button>
+    <div class="row" style="margin-top:.8rem">
+      <a class="btn soft follow-btn" id="emgCall120" href="tel:${esc(v.emergency)}">${icon("phone")} Call</a>
+      <button class="btn soft" id="emgWa120">WhatsApp draft</button>
+    </div>`);
+  $("#emgSave120").onclick = () => {
+    v.emergency = $("#emgNum120").value.replace(/[^\d+]/g, ""); save();
+    toast(say120("Emergency contact saved.", "Emergency contact save cheythu.")); openEmergency120();
+  };
+  $("#emgCall120").onclick = (e) => { const num = ($("#emgNum120").value || v.emergency).replace(/[^\d+]/g, ""); if (num && bridgeCall110("emergencyCall", num)) e.preventDefault(); };
+  $("#emgWa120").onclick = () => {
+    const num = ($("#emgNum120").value || v.emergency).replace(/\D/g, "");
+    if (num.length < 10) { toast(say120("Save a valid number first.", "Aadyam sheriyaya number save cheyyu.")); return; }
+    openWhatsAppDraft110(num, say120("I need help. Please call me.", "Enikku sahayam venam. Enne vilikku."));
+  };
+}
+function openWord120() {
+  const [ml, mg, en] = wordOfDay120();
+  openModal(t("learnMlItem"), `<div style="text-align:center">
+    <h2>${esc(ml)}</h2><p><b>${esc(mg)}</b> — ${esc(en)}</p>
+    <button class="btn primary" id="wordSay120">${icon("volume")} ${esc(say120("Listen", "Kelu"))}</button>
+    <p class="muted small">${esc(say120("A new Malayalam word every day.", "Daily oru puthiya Malayalam vakku."))}</p></div>`);
+  $("#wordSay120").onclick = () => speak(ml + ". " + mg);
+}
+function openNews120() {
+  openModal(t("newsItem"), `
+    <p>${esc(say120("Movie suggestion: ", "Movie suggestion: "))}${esc(pick(MOVIES))}</p>
+    <p class="muted small">${esc(say120("Live news needs internet. Open a news site below; Zella does not invent headlines offline.",
+      "Live news-inu internet venam. Thazhe news site thurakku; offline-il Zella headlines undaakkilla."))}</p>
+    <div class="row">
+      <a class="btn soft follow-btn" href="https://news.google.com" target="_blank" rel="noopener">Google News</a>
+      <button class="btn soft" id="newsMovie120">${esc(say120("Another movie", "Vere movie"))}</button>
+    </div>`);
+  $("#newsMovie120").onclick = openNews120;
+}
+
+/* ---------- Chat UI: copy/retry, swipe-reply, reactions ---------- */
+let quote120 = null;
+function setQuote120(text) {
+  quote120 = text ? String(text).slice(0, 200) : null;
+  const bar = $("#quoteBar"); if (!bar) return;
+  bar.classList.toggle("hidden", !quote120);
+  bar.innerHTML = quote120 ? `<span>${icon("reply")}</span><span class="grow">${esc(quote120)}</span>
+    <button class="icon-btn" id="quoteClear120" aria-label="Cancel reply">${icon("x")}</button>` : "";
+  const clear = $("#quoteClear120");
+  if (clear) clear.onclick = () => setQuote120(null);
+  if (quote120) $("#msgInput").focus();
+}
+function renderMessages() {
+  const c = activeChat();
+  $("#messages").innerHTML = c.msgs.map((m, i) => `
+    <div class="msg ${m.role}" data-mi="${i}">
+      ${m.quote ? `<span class="msg-quote">${esc(m.quote)}</span>` : ""}
+      ${m.voice ? `<span class="msg-voice">${icon("mic")}${esc(t("voiceMessage"))}</span>` : ""}
+      ${m.img ? `<img src="${m.img}" alt="">` : esc(m.text)}
+      ${m.reactions && m.reactions.length ? `<span class="msg-reactions">${m.reactions.map((r) => `<span>${esc(r)}</span>`).join("")}</span>` : ""}
+      ${m.role === "zella" && m.text ? `<span class="msg-actions">
+        <button class="msg-copy" data-mi="${i}">${icon("file")}${esc(t("copyWord"))}</button>
+        <button class="msg-retry" data-mi="${i}">${icon("repeat")}${esc(t("retryWord"))}</button></span>` : ""}
+      <span class="time">${esc(m.time || "")}${m.role === "user" ? icon("check") : ""}</span>
+    </div>`).join("") || `<p class="muted" style="text-align:center">${t("sayHiStart")}</p>`;
+  bindMsgActions120();
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function bindMsgActions120() {
+  $$(".msg-copy").forEach((b) => b.onclick = async (e) => {
+    e.stopPropagation();
+    const m = activeChat().msgs[+b.dataset.mi]; if (!m) return;
+    try { await navigator.clipboard.writeText(m.text); toast(say120("Copied.", "Copy cheythu.")); }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = m.text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(say120("Copied.", "Copy cheythu.")); } catch {}
+      ta.remove();
+    }
+  });
+  $$(".msg-retry").forEach((b) => b.onclick = async (e) => {
+    e.stopPropagation();
+    const c = activeChat(), i = +b.dataset.mi, m = c.msgs[i]; if (!m) return;
+    let src = m.src || "";
+    if (!src) for (let j = i - 1; j >= 0; j--) if (c.msgs[j].role === "user") { src = c.msgs[j].text; break; }
+    if (!src) { toast(say120("Nothing to retry.", "Retry cheyyan onnum illa.")); return; }
+    window.__retrySeed120 = (window.__retrySeed120 || 0) + 1;
+    let reply = await handleCommand(src);
+    if (reply && typeof reply === "object") reply = reply.text;
+    if (!reply) reply = variedFallback110();
+    if (reply === m.text) reply = reply + " " + pick([
+      say120("Want a joke, song or game next?", "Ini joke, paattu, allenkil game venamo?"),
+      say120("Tell me a little more and I will try again.", "Kurachu koodi parayu, njan veendum try cheyyam."),
+      say120("Tap Commands to see more things I can do.", "Commands amarthiyaal kooduthal karyangal kaanam.")]);
+    m.text = reply; m.time = nowTime(); save(); renderMessages(); speak(reply);
+  });
+  $$("#messages .msg").forEach((el) => {
+    let startX = null, longTimer = null;
+    el.addEventListener("pointerdown", (e) => {
+      startX = e.clientX;
+      longTimer = setTimeout(() => openReactionPicker120(+el.dataset.mi), 600);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 12) clearTimeout(longTimer);
+      el.style.transform = dx > 0 ? `translateX(${Math.min(dx, 70)}px)` : "";
+    });
+    const end = (e) => {
+      clearTimeout(longTimer);
+      const dx = startX === null ? 0 : e.clientX - startX;
+      el.style.transform = ""; startX = null;
+      if (dx > 60) {
+        const m = activeChat().msgs[+el.dataset.mi];
+        if (m && m.text) setQuote120(m.text);
+      }
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("contextmenu", (e) => {
+      e.preventDefault(); openReactionPicker120(+el.dataset.mi);
+    });
+  });
+}
+function openReactionPicker120(mi) {
+  if (!requireLevel120(FEATURE_LEVEL_120.reactions, say120("Emoji reactions", "Emoji reactions"))) return;
+  const emojis = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
+  openModal(say120("React", "React cheyyu"), `<div class="reaction-picker">
+    ${emojis.map((e) => `<button class="react-pick" data-e="${e}">${e}</button>`).join("")}</div>`);
+  $$(".react-pick").forEach((b) => b.onclick = () => {
+    const m = activeChat().msgs[mi]; if (!m) return;
+    m.reactions = m.reactions || [];
+    m.reactions = m.reactions.includes(b.dataset.e)
+      ? m.reactions.filter((r) => r !== b.dataset.e) : [...m.reactions, b.dataset.e];
+    save(); closeModal(); renderMessages();
+  });
+}
+function pushMsg(role, text, img, meta) {
+  const c = activeChat();
+  const msg = { role, text, img: img || "", time: nowTime() };
+  if (meta && meta.voice) msg.voice = true;
+  if (meta && meta.quote) msg.quote = meta.quote;
+  if (role === "user") {
+    window.__lastUserText120 = text;
+    /* Zella occasionally reacts by context (Lv.2+) */
+    if (window.__v120ready && levelOf().lv >= FEATURE_LEVEL_120.reactions && text) {
+      const low = text.toLowerCase();
+      const hash = [...low].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+      if (hash % 2 === 0) {
+        if (/(happy|santhosham|super|kollam|great|😂|haha|funny|joke)/.test(low)) msg.reactions = ["😂"];
+        else if (/(sad|vishamam|sankadam|tired|kshenam|😢)/.test(low)) msg.reactions = ["❤️"];
+        else if (/(love|sneham|ishtam|❤️)/.test(low)) msg.reactions = ["❤️"];
+      }
+    }
+  }
+  if (role === "zella" && window.__lastUserText120) msg.src = window.__lastUserText120;
+  c.msgs.push(msg);
+  if (role === "user" && c.title === "New Chat") c.title = text.slice(0, 34) || "Photo";
+  save(); renderMessages();
+}
+function renderChatList() {
+  const q = ($("#chatSearch").value || "").toLowerCase().trim();
+  const all = S.chats || [];
+  const list = all.filter((c) => !q || (c.title || "").toLowerCase().includes(q) ||
+    c.msgs.some((m) => (m.text || "").toLowerCase().includes(q)));
+  $("#chatList").innerHTML = list.length ? list.map((c) => {
+    const title = (c.title && c.title !== "New Chat") ? c.title
+      : (c.msgs.find((m) => m.role === "user" && m.text)?.text || "New Chat").slice(0, 34);
+    return `<div class="chat-item ${c.id === S.activeChat ? "active" : ""}" data-id="${c.id}">
+       <span>${icon("chat")}</span><span class="grow">${esc(title)}</span>
+       <button class="icon-btn del-chat" data-id="${c.id}" aria-label="Delete">${icon("trash")}</button></div>`;
+  }).join("") : `<p class="muted small">${q
+      ? esc(say120("No chats match your search.", "Search-il chats kandilla."))
+      : esc(t("chatsNone"))}</p>`;
+  $$(".chat-item").forEach((el) => el.onclick = (e) => {
+    if (e.target.closest(".del-chat")) return;
+    S.activeChat = +el.dataset.id; save(); closeDrawer(); show("chat");
+  });
+  $$(".del-chat").forEach((b) => b.onclick = () => {
+    S.chats = S.chats.filter((c) => c.id !== +b.dataset.id);
+    if (S.activeChat === +b.dataset.id) S.activeChat = S.chats[0]?.id || null;
+    save(); renderChatList(); renderMessages();
+  });
+}
+async function sendMessage(text, speakReply = true, displayText = null, meta = null) {
+  const v = V120(); v.lastActive = Date.now();
+  const m = Object.assign({}, meta || {});
+  if (quote120 && !m.quote) m.quote = quote120;
+  setQuote120(null);
+  window.__zellaMsgMeta120 = m;
+  return sendMessageBase110(text, speakReply, displayText);
+}
+/* ---------- Calculator (safe parser, no eval) ---------- */
+function evalExpr110(expr) {
+  let src = String(expr || "")
+    .replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁴/g, "^4").replace(/⁵/g, "^5")
+    .replace(/[×✕]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-")
+    .replace(/(\d)\s*x\s*(\d)/gi, "$1*$2").replace(/,/g, "");
+  if (!/^[\d\s+\-*/().%^]+$/.test(src) || !/\d/.test(src)) return null;
+  let i = 0;
+  const peek = () => src[i];
+  const skip = () => { while (src[i] === " ") i++; };
+  function parseExpr() {
+    let v = parseTerm();
+    for (;;) { skip();
+      if (peek() === "+") { i++; v += parseTerm(); }
+      else if (peek() === "-") { i++; v -= parseTerm(); }
+      else return v; }
+  }
+  function parseTerm() {
+    let v = parsePower();
+    for (;;) { skip();
+      if (peek() === "*") { i++; v *= parsePower(); }
+      else if (peek() === "/") { i++; const d = parsePower(); if (d === 0) throw new Error("div0"); v /= d; }
+      else return v; }
+  }
+  function parsePower() {
+    let base = parseFactor(); skip();
+    if (peek() === "^") { i++; const exp = parsePower(); return Math.pow(base, exp); }
+    return base;
+  }
+  function parseFactor() {
+    skip();
+    if (peek() === "-") { i++; return -parseFactor(); }
+    if (peek() === "+") { i++; return parseFactor(); }
+    let v;
+    if (peek() === "(") { i++; v = parseExpr(); skip();
+      if (peek() !== ")") throw new Error("paren"); i++; }
+    else {
+      const mm = src.slice(i).match(/^\d+(\.\d+)?/);
+      if (!mm) throw new Error("num");
+      i += mm[0].length; v = parseFloat(mm[0]);
+    }
+    skip();
+    while (peek() === "%") { i++; v = v / 100; skip(); }
+    return v;
+  }
+  try { const v = parseExpr(); skip(); return i >= src.length && isFinite(v) ? v : null; }
+  catch { return null; }
+}
+const fmtNum120 = (n) => String(Math.round(n * 1000000) / 1000000);
+function calculatorReply120(raw) {
+  let s = String(raw || "").trim()
+    .replace(/^(calculate|calculator|what is|ethra aanu|ethra|find)\s+/i, "")
+    .replace(/\s*(ethra aanu|ethra|aanu)?\s*\??\s*$/i, "").trim();
+  if (!/\d/.test(s) || !/[+\-*/x×÷^²³%]|=/.test(s)) return null;
+  if (!/^[\d\s+\-*/().%^=×÷²³x]+$/i.test(s)) return null;
+  const parts = s.split("=").map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 2) {
+    const lv = evalExpr110(parts[0]), rv = evalExpr110(parts[1]);
+    if (lv === null || rv === null) return null;
+    if (Math.abs(lv - rv) < 1e-9)
+      return `${parts[0]} = ${fmtNum120(lv)} — ${say120("correct!", "sheri aanu!")}`;
+    if (/^\d+(\.\d+)?$/.test(parts[0]))
+      return say120(`${parts[0]} = ${parts[1]} is not correct; it is ${fmtNum120(lv)}.`,
+        `${parts[0]} = ${parts[1]} alla, ${fmtNum120(lv)} aanu.`);
+    return say120(`${parts[0]} = ${fmtNum120(lv)}, not ${parts[1]}.`,
+      `${parts[0]} = ${fmtNum120(lv)} aanu, ${parts[1]} alla.`);
+  }
+  if (parts.length !== 1) return null;
+  const v = evalExpr110(parts[0]);
+  if (v === null) return null;
+  return `${parts[0]} = ${fmtNum120(v)}`;
+}
+/* ---------- Language detection fixes ---------- */
+function detectLanguage110(text) {
+  const raw = String(text || ""), low = raw.toLowerCase();
+  const words = low.replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
+  /* Roman Hindi */
+  const hindiRoman = ["tum", "kon", "kaun", "he", "hai", "mera", "meri", "kya", "kaise",
+    "aap", "mujhe", "batao", "nahi", "theek", "accha", "karo", "chahiye"];
+  const hindiHits = words.filter((w) => hindiRoman.includes(w)).length;
+  if (hindiHits >= 2 && !/\b(njan|aanu|entha|parayu)\b/.test(low))
+    return { lang: "hi", why: "roman-hindi" };
+  if (/\bmalayalam\b/.test(low) && words.length <= 6)
+    return { lang: "ml", why: "named-malayalam" };
+  return detectLanguageBase110(text);
+}
+function languageGate110(raw) {
+  const det = detectLanguage110(raw);
+  if (!det.lang) return null;
+  if (det.lang === "unknown") return t("unknownLang");
+  if (det.lang === lang()) return null;
+  if (langSwitchDeclined110 === det.lang) return null;
+  const ask = SWITCH_ASK_110[det.lang];
+  return { text: ask.q, langSwitch: det.lang };
+}
+function variedFallback110() {
+  const b = BRAIN2_110[lang()] || BRAIN2_110.manglish;
+  fallbackIdx110 = (fallbackIdx110 + 1 + (window.__retrySeed120 ? 1 : 0)) % b.fallbacks.length;
+  let out = fillName(b.fallbacks[fallbackIdx110]);
+  if (V120().personality.playful > 70 && lang() !== "en")
+    out += " " + pick(["Oru joke parayatte?", "Game kalikkamo?", "Paattu kelkkamo?"]);
+  return out;
+}
+
+/* ---------- Brain core: learn / recall / context / commands ---------- */
+const APP_ALIAS_120 = { insta: "instagram", ig: "instagram", yt: "youtube", fb: "facebook",
+  wa: "whatsapp", chrome: "chrome", contacts: "contacts", contact: "contacts",
+  gmail: "gmail", mail: "gmail", maps: "maps", spotify: "spotify", github: "github",
+  telegram: "telegram", twitter: "twitter", amazon: "amazon", flipkart: "flipkart",
+  youtube: "youtube", instagram: "instagram", whatsapp: "whatsapp", google: "google",
+  facebook: "facebook", gemini: "gemini", settings: "settings" };
+function profileSummary120() {
+  const bits = [];
+  if (S.profile.place) bits.push(say120("from " + S.profile.place, S.profile.place + "-il ninnu"));
+  if (S.profile.age) bits.push(say120(S.profile.age + " years old", S.profile.age + " vayassu"));
+  if (S.profile.hobby) bits.push(say120("hobby is " + S.profile.hobby, "hobby " + S.profile.hobby));
+  const likes = brainGet120("likes"); if (likes) bits.push(say120("likes " + likes, likes + " ishtam"));
+  return bits;
+}
+function learnReply120(key, value) {
+  brainSet120(key, value);
+  return say120(`Got it, ${userName()}. I will remember: ${key} is ${value}.`,
+    `Sheri, ${userName()}. Njan orkkam: ninte ${key} ${value} aanu.`);
+}
+const LEARN_STEPS_120 = [
+  ["place", () => say120("Where are you from?", "Nee evide ninnanu? (place parayu)")],
+  ["age", () => say120("How old are you?", "Ninakku ethra vayassayi?")],
+  ["hobby", () => say120("What is your hobby?", "Ninte hobby entha?")],
+  ["likes", () => say120("What do you like most?", "Ninakku ettavum ishtam entha?")],
+];
+function brain120(raw, m) {
+  const v = V120();
+  const r = String(raw || "").trim();
+  const low = r.toLowerCase();
+  const name = userName();
+  /* --- pending follow-up context --- */
+  const explicitCmd120 = /^(cancel|venda|stop|nirthu|lock|what|entha)[!.? ]*$/.test(m) ||
+    /(learn about me|njan aara|who am i|my hobby|enna patti|patti parayu)/.test(m) ||
+    /^(open|search|youtube|google)\b/.test(m);
+  if (v.pending && explicitCmd120) { v.pending = null; save(); }
+  if (v.pending) {
+    const p = v.pending; v.pending = null; save();
+    if (p.type === "youtube") return youtubeSearch110(r);
+    if (p.type === "google") {
+      window.open("https://www.google.com/search?q=" + encodeURIComponent(r), "_blank");
+      return t("searchDone", { q: r });
+    }
+    if (p.type === "learn") {
+      const value = r.replace(/\s+aanu$/i, "").trim();
+      brainSet120(p.field, value);
+      const idx = LEARN_STEPS_120.findIndex((s) => s[0] === p.field);
+      const next = LEARN_STEPS_120[idx + 1];
+      if (next) {
+        v.pending = { type: "learn", field: next[0] }; save();
+        return learnReply120(p.field, value) + " " + next[1]();
+      }
+      return learnReply120(p.field, value) + " " + say120(
+        `Now I know you better, ${name}. Ask me "njan aara" anytime.`,
+        `Ippo enikku ninne kooduthal ariyam, ${name}. Eppozhum "njan aara" chodikkam.`);
+    }
+    if (p.type === "whatsappNumber") {
+      const num = r.replace(/\D/g, "");
+      if (num.length >= 10) {
+        v.pending = { type: "whatsappMsg", number: num }; save();
+        return say120("What message shall I prepare? I will only draft it; you tap Send in WhatsApp.",
+          "Enthu message thayyar aakkanam? Njan draft mathrame cheyyullu; WhatsApp-il nee Send amarthanam.");
+      }
+      return say120("That number looks too short. Say the 10-digit WhatsApp number.",
+        "Aa number cheruthanu. 10-digit WhatsApp number parayu.");
+    }
+    if (p.type === "whatsappMsg") return openWhatsAppDraft110(p.number, r);
+    if (p.type === "generic") return say120(
+      `Thanks, ${name}. About "${r}" — I can search YouTube or Google, tell a joke/story, or help with weather, reminders and calculations. Which one?`,
+      `Nanni, ${name}. "${r}"-ne kurichu — YouTube/Google search, joke/katha, weather, reminders, calculator enniva cheyyam. Ethu venam?`);
+  }
+  /* --- roleplay --- */
+  const rp = roleplayReply120(raw, m);
+  if (rp) return rp;
+  if (/\broleplay\b/.test(m) || /^(movie|story|teacher|friend|game) roleplay/.test(m)) {
+    if (!requireLevel120(FEATURE_LEVEL_120.roleplay, t("roleplayItem"))) return t("lockedLv", { lv: 2 });
+    const kind = Object.keys(ROLEPLAY_120).find((k) => m.includes(k));
+    if (kind) { startRoleplay120(kind); return say120("Roleplay started above.", "Roleplay mukalil thudangi."); }
+    openRoleplay120();
+    return say120("Choose a roleplay character.", "Roleplay character select cheyyu.");
+  }
+  /* --- explicit language naming / Roman Hindi identity --- */
+  if (/\b(tum kon|tum kaun|aap kaun|tumhara naam)\b/.test(low)) {
+    if (lang() === "hi") return "मैं ज़ेला हूँ, तुम्हारी AI दोस्त। मुझे आबिथ ने बनाया है।";
+    return { text: "Main Zella hoon, tumhari AI dost. Mujhe Aabith ne banaya hai. " +
+      SWITCH_ASK_110.hi.q, langSwitch: "hi" };
+  }
+  /* --- stop / lock / what --- */
+  if (/^(stop|nirthu|mathi|stop cheyyu|nirthu cheyyu)[!. ]*$/.test(m)) {
+    liveLoop = false; syncLiveBtn(); stopMusic();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (recognizer) { try { recognizer.stop(); } catch {} }
+    setVoiceUI("");
+    return say120("Stopped. I am quiet now, " + name + ".",
+      "Nirthi. Njan ippo silent aanu, " + name + ".");
+  }
+  if (/^(lock|lock cheyyu|app lock|lock the app)[!. ]*$/.test(m)) {
+    setTimeout(() => { S.loggedIn = false; save(); closeDrawer(); show("login");
+      toast(say120("App locked.", "App lock cheythu.")); }, 900);
+    return say120("Locking the app, " + name + ". See you soon.",
+      "App lock cheyyunnu, " + name + ". Veendum kaanam.");
+  }
+  if (/^(what|entha|enth|what is it)[?!. ]*$/.test(m)) {
+    v.pending = { type: "generic" }; save();
+    return say120(`What do you mean, ${name}? Tell me a little more — or ask for a joke, song, weather, or say "help".`,
+      `Entha uddeshichathu, ${name}? Kurachu koodi parayu — allenkil joke, paattu, weather chodikkam, "help" parayam.`);
+  }
+  /* --- identity / recall --- */
+  if (/\b(njan aara|njan aaraanu|who am i|ente peru entha|my name entha)\b/.test(m) ||
+      /^(njan aara|who am i)[?!. ]*$/.test(m)) {
+    const bits = profileSummary120();
+    return say120(`You are ${name}${bits.length ? ", " + bits.join(", ") : ""}. You are my friend.`,
+      `Nee ${name} aanu${bits.length ? ", " + bits.join(", ") : ""}. Nee ente friend aanu.`);
+  }
+  if (/(hobby.*(entha|ariyo|ariyamo)|what is my hobby|my hobby entha)/.test(m)) {
+    const hobby = S.profile.hobby || brainGet120("hobby");
+    if (hobby) return say120(`Your hobby is ${hobby}, ${name}. I remembered it.`,
+      `Ninte hobby ${hobby} aanu, ${name}. Njan orthu vechittundu.`);
+    v.pending = { type: "learn", field: "hobby" }; save();
+    return say120(`You have not told me your hobby yet, ${name}. What is your hobby?`,
+      `Ninte hobby nee ithuvare paranjittilla, ${name}. Ninte hobby entha?`);
+  }
+  if (/(learn about me|enne kurichu padikku|enne padikku|about me padikku)/.test(m)) {
+    const first = LEARN_STEPS_120.find(([k]) => !brainGet120(k) && !S.profile[k]) || LEARN_STEPS_120[0];
+    v.pending = { type: "learn", field: first[0] }; save();
+    return say120(`Okay ${name}, I will learn about you. `, `Sheri ${name}, njan ninne kurichu padikkam. `) + first[1]();
+  }
+  if (/(enna patti|patti parayu|pattiye kurichu|about dog|dog parayu)/.test(m)) {
+    return say120("Dogs are loyal, friendly animals. They love their people, enjoy walks and play, and need food, water, exercise and love every day. Do you have a dog, " + name + "?",
+      "Patti viswasamulla, friendly aaya jeevi aanu. Avarkku aalukale valare ishtam aanu, walk-um kaliyum ishtam aanu, daily food, vellam, exercise, sneham venam. Ninakku patti undo, " + name + "?");
+  }
+  /* --- learn statements --- */
+  let x;
+  if ((x = r.match(/^(?:orma vecholu|ormma vecholu|remember(?: that)?|note cheyyu)\s*[:,-]?\s*(.+)$/i))) {
+    const fact = x[1].trim();
+    brainSet120("note " + effToday(), fact);
+    const fm = fact.toLowerCase();
+    let fx;
+    if ((fx = fm.match(/ente (?:favourite|favorite) ([a-z ]+?) ([a-z ]+?)(?: aanu)?$/)))
+      brainSet120("favourite " + fx[1].trim(), fx[2].trim());
+    else if ((fx = fm.match(/ente hobby (.+?)(?: aanu)?$/))) brainSet120("hobby", fx[1].trim());
+    else if ((fx = fm.match(/enikku (.+?) ishtam aanu$/))) brainSet120("likes", fx[1].trim());
+    return say120(`Remembered, ${name}: ${fact}`, `Orthu vechu, ${name}: ${fact}`);
+  }
+  if ((x = m.match(/ente hobby (.+?)(?: aanu)?$/)) || (x = low.match(/my hobby is (.+)$/)))
+    return learnReply120("hobby", x[1].trim());
+  if ((x = m.match(/enikku (.+?) ishtam aanu$/)) || (x = low.match(/^i like (.+)$/)) ||
+      (x = low.match(/^i love (.+)$/)))
+    return learnReply120("likes", x[1].trim());
+  if ((x = m.match(/ente (?:peru|name) ([a-z ]+?)(?: aanu)?$/)) && !/entha|aara/.test(x[1]))
+    return learnReply120("name", cap(x[1].trim()));
+  if ((x = low.match(/my name is ([a-z ]+)$/))) return learnReply120("name", cap(x[1].trim()));
+  if ((x = m.match(/ente (?:place|sthalam|naadu) ([a-z ]+?)(?: aanu)?$/)) ||
+      (x = low.match(/i am from ([a-z ]+)$/)) || (x = low.match(/i live in ([a-z ]+)$/)))
+    return learnReply120("place", cap(x[1].trim()));
+  if ((x = m.match(/ente (?:age|vayassu) (\d{1,3})(?: aanu)?$/)) ||
+      (x = low.match(/i am (\d{1,3}) years?(?: old)?$/)))
+    return learnReply120("age", x[1]);
+  if (((x = m.match(/(?:padikku[, ]+)?ente (?:favourite|favorite) ([a-z ]+?) ([a-z ]+?)(?: aanu)?$/)) ||
+      (x = low.match(/my (?:favourite|favorite) ([a-z ]+?) is ([a-z ]+)$/))) &&
+      !/^(entha|aara|ariyo)$/.test(x[2].trim()))
+    return learnReply120("favourite " + x[1].trim(), x[2].trim());
+  if ((x = r.match(/^(?:padikku[, ]+)(?:ente )?(.+?) (.+?) aanu$/i)) &&
+      !/^(entha|aara)$/i.test(x[2].trim()))
+    return learnReply120(x[1].trim().toLowerCase(), x[2].trim());
+  if ((x = m.match(/ente (birthday|janmadinam) (.+?)(?: aanu)?$/)) ||
+      (x = low.match(/my birthday is (.+)$/))) {
+    const val = (x[2] || x[1]).trim();
+    brainSet120("birthday", val);
+    return say120(`Remembered your birthday: ${val}. I will wish you that day.`,
+      `Ninte birthday orthu vechu: ${val}. Aa divasam njan wish cheyyam.`);
+  }
+  if ((x = m.match(/ente (.+?) entha(?:anu)?\??$/)) || (x = low.match(/what is my (.+?)\??$/))) {
+    const key = x[1].trim().replace(/\s+(ariyo|ariyamo)$/, "");
+    const val = brainGet120(key) || (S.profile[key] || "");
+    if (val) return say120(`Your ${key} is ${val}, ${name}.`,
+      `Ninte ${key} ${val} aanu, ${name}.`);
+    return say120(`You have not told me your ${key} yet, ${name}. Tell me and I will remember.`,
+      `Ninte ${key} nee paranjittilla, ${name}. Paranjaal njan orkkam.`);
+  }
+  /* --- diary / expense / word / translation commands --- */
+  if ((x = r.match(/^(?:diary|innathe diary)\s*[:,-]\s*(.+)$/i))) {
+    brainSet120("diary " + effToday(), x[1].trim());
+    return say120("Diary saved in Brain.", "Diary Brain-il save cheythu.");
+  }
+  if ((x = m.match(/^expense (\d+(?:\.\d+)?)\s*(.*)$/)) ||
+      (x = m.match(/^(\d+(?:\.\d+)?) roopa (?:expense|chelavu)\s*(.*)$/))) {
+    v.expenses.push({ id: Date.now() + Math.random(), amount: +x[1],
+      note: (x[2] || "expense").trim() || "expense", date: effToday() });
+    save();
+    const sum = expenseSummary120();
+    return say120(`Noted ₹${x[1]} for ${x[2] || "expense"}. Total noted: ₹${sum.total}.`,
+      `₹${x[1]} ${x[2] || "expense"} note cheythu. Aake: ₹${sum.total}.`);
+  }
+  if (/(expense total|chelavu ethra|total expense)/.test(m)) {
+    const sum = expenseSummary120();
+    return say120(`Total expenses noted: ₹${sum.total} (${sum.count} entries).`,
+      `Aake chelavu note cheythathu: ₹${sum.total} (${sum.count} entries).`);
+  }
+  if (/(malayalam word|innathe vakku|word of the day)/.test(m)) {
+    const [ml, mg, en] = wordOfDay120();
+    return say120(`Today's Malayalam word: ${ml} (${mg}) — ${en}.`,
+      `Innathe Malayalam vakku: ${ml} (${mg}) — ${en}.`);
+  }
+  if ((x = low.match(/^(?:translate|translation of)\s+(.+)$/))) {
+    const q = x[1].trim().replace(/\?$/, "");
+    return TRANSLATE_120[q] ? `${q} = ${TRANSLATE_120[q]}`
+      : say120("I do not know that offline yet. More Tools has Translation with Google Translate online.",
+          "Athu offline ariyilla. More Tools-ile Translation-il Google Translate online undu.");
+  }
+  if (/\bcv\b/.test(m) && /(make|undakku|cheyyu|venam|maker)/.test(m))
+    return say120("CV Maker was removed in ZELLA v1.2.0. I can help with email drafts, Brain memory, roleplay and more — tap Commands.",
+      "CV Maker ZELLA v1.2.0-il remove cheythu. Email draft, Brain memory, roleplay thudangiyava cheyyam — Commands amarthu.");
+  if (/(brain of zella|brain thurakku|open brain)/.test(m)) {
+    openBrain120();
+    return levelOf().lv >= 2 ? say120("Brain of Zella opened.", "Brain of Zella thurannu.")
+      : t("lockedLv", { lv: 2 });
+  }
+  if (/(more tools|tools thurakku|open tools)/.test(m)) { openMore120(); return say120("More Tools opened.", "More Tools thurannu."); }
+  if (/\bhealth\b/.test(m) && /(open|thurakku|kaanikku|show)/.test(m)) { openHealth120(); return t("healthItem"); }
+  /* --- calculator --- */
+  const calc = calculatorReply120(r);
+  if (calc) return calc;
+  /* --- app controls --- */
+  const appReply = appControl120(raw, m);
+  if (appReply) return appReply;
+  /* retry variation for fun content */
+  if (window.__retrySeed120) {
+    if (/joke|thamasam/.test(m)) return JOKES[(window.__retrySeed120 + Math.floor(Math.random() * JOKES.length)) % JOKES.length];
+    if (/song|paattu|pattu/.test(m)) return SONGS[(window.__retrySeed120 + 1) % SONGS.length];
+    if (/movie|cinema/.test(m)) return "Oru nalla Malayalam movie: " + MOVIES[(window.__retrySeed120 + 1) % MOVIES.length];
+  }
+  return null;
+}
+function appControl120(raw, m) {
+  const v = V120();
+  const r = String(raw || "").trim();
+  /* YouTube search phrasings */
+  let x;
+  const ytPatterns = [
+    /^search\s+(.+?)\s+(?:on\s+)?youtube$/i,
+    /^open\s+youtube\s+search\s+(.+)$/i,
+    /^youtube\s+search\s+(.+)$/i,
+    /^youtube(?:-il|-ilekku| il)?\s+(.+?)\s+search\s*(?:cheyyu|cheyy|karo)?$/i,
+    /^(.+?)\s+youtube(?:-il| il)\s+search\s*(?:cheyyu)?$/i,
+  ];
+  for (const re of ytPatterns) {
+    if ((x = r.match(re)) && x[1].trim().length > 1) return youtubeSearch110(x[1].trim());
+  }
+  if (/^(youtube search|youtube-il search cheyyu|search youtube|youtube search cheyyu)$/.test(m)) {
+    v.pending = { type: "youtube" }; save();
+    return say120("What shall I search on YouTube, " + userName() + "?",
+      "YouTube-il entha search cheyyendathu, " + userName() + "?");
+  }
+  /* Google search */
+  if ((x = r.match(/^google\s+search\s+(.+)$/i)) || (x = r.match(/^search\s+(.+?)\s+(?:on\s+)?google$/i)) ||
+      (x = m.match(/^google(?:-il| il) (.+?) search(?: cheyyu)?$/))) {
+    window.open("https://www.google.com/search?q=" + encodeURIComponent(x[1].trim()), "_blank");
+    return t("searchDone", { q: x[1].trim() });
+  }
+  if (/^(google search|search google)$/.test(m)) {
+    v.pending = { type: "google" }; save();
+    return say120("What shall I search on Google?", "Google-il entha search cheyyendathu?");
+  }
+  /* WhatsApp draft with consent / pending */
+  if (/whatsapp/.test(m) && /(message|msg|ayakk|send)/.test(m) &&
+      !/\d{10}/.test(r.replace(/\D/g, "")) && !/message\s*:/i.test(r)) {
+    v.pending = { type: "whatsappNumber" }; save();
+    return say120("Whose WhatsApp number? I will only prepare a draft; you tap Send inside WhatsApp.",
+      "Aarude WhatsApp number? Njan draft mathrame thayyar aakkullu; WhatsApp-il nee Send amarthanam.");
+  }
+  /* open / close apps incl. aliases */
+  const openMatch = m.match(/^(?:open|thurakku|thura)\s+([a-z]+)$/) ||
+    m.match(/^([a-z]+)\s+(?:thurakku|open|thura)$/);
+  if (openMatch && APP_ALIAS_120[openMatch[1]]) {
+    const app = APP_ALIAS_120[openMatch[1]];
+    if (app === "settings" && !(window.AndroidBridge)) {
+      show("profile");
+      return say120("ZELLA Settings opened.", "ZELLA Settings thurannu.");
+    }
+    return openApp(app);
+  }
+  if (/^(insta|ig|chrome|contacts|yt|fb)$/.test(m)) return openApp(APP_ALIAS_120[m]);
+  const closeMatch = m.match(/^(?:close|adakku)\s+([a-z]+)$/) || m.match(/^([a-z]+)\s+(?:close|adakku)$/);
+  if (closeMatch && APP_ALIAS_120[closeMatch[1]]) return closeApp(APP_ALIAS_120[closeMatch[1]]);
+  return null;
+}
+async function handleCommand(raw) {
+  const m = normalizeTranscript(raw);
+  const pre = brain120(raw, m);
+  if (pre) return pre;
+  return handleCommandBase110(raw);
+}
+
+/* ---------- Games: levels + 3 new games, shared XP caps ---------- */
+const GAME_NAMES_120 = ["memory", "guess", "reaction", "wordchain", "movieguess", "numpuzzle"];
+function renderGameChances() {
+  if (!window.__v120ready) { renderGameChancesBase110(); return; }
+  const el = $("#gameChances"); if (!el) return;
+  el.textContent = GAME_NAMES_120.map((n) =>
+    t("gameChances", { name: n, left: Math.max(0, 3 - gameWinsToday(n)) })).join(" · ");
+}
+function gameWin(name) { gameWinBase110(name); renderGameChances(); }
+const gameLevel120 = () => (V120().gameLevel || $("#gameLevelSelect")?.value || "medium");
+function startGame(kind) {
+  const area = $("#gameArea"); if (!area) return;
+  delete area.dataset.won; renderGameChances();
+  const level = gameLevel120();
+  const win = (name, msg) => {
+    if (area.dataset.won) return; area.dataset.won = "1";
+    area.innerHTML += `<p><b>${esc(msg || t("won"))}</b>
+      <button class="btn soft" id="gameAgain120">${esc(t("newGame"))}</button></p>`;
+    $("#gameAgain120").onclick = () => startGame(kind);
+    gameWin(name);
+  };
+  if (kind === "memory") {
+    const pairs = { easy: 3, medium: 4, hard: 6 }[level];
+    const icons = ["apple", "flower", "star", "heart", "moon", "coffee"].slice(0, pairs);
+    const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+    let open = [], matched = 0, lock = false;
+    area.innerHTML = `<p class="muted">${t("matchCards")} (${level})</p><div class="memory-grid">` +
+      deck.map((ic, i) => `<button class="mem-card" data-i="${i}">?</button>`).join("") + "</div>";
+    $$(".mem-card").forEach((card) => card.onclick = () => {
+      if (lock || card.classList.contains("open")) return;
+      card.innerHTML = icon(deck[+card.dataset.i]); card.classList.add("open"); open.push(card);
+      if (open.length === 2) {
+        lock = true; const [a, b] = open;
+        if (deck[+a.dataset.i] === deck[+b.dataset.i]) {
+          a.classList.add("done"); b.classList.add("done"); matched++; open = []; lock = false;
+          if (matched === pairs) win("memory");
+        } else setTimeout(() => {
+          [a, b].forEach((c) => { c.textContent = "?"; c.classList.remove("open"); });
+          open = []; lock = false;
+        }, 750);
+      }
+    });
+    return;
+  }
+  if (kind === "guess") {
+    const max = { easy: 20, medium: 100, hard: 500 }[level];
+    const target = 1 + Math.floor(Math.random() * max);
+    let tries = 0, done = false;
+    area.innerHTML = `<p class="muted">${esc(say120(`Guess a number between 1 and ${max}.`, `1 muthal ${max} vare oru number guess cheyyu.`))}</p>
+      <div class="row"><input id="guessIn" type="number" min="1" max="${max}" placeholder="Number">
+      <button class="btn primary" id="guessBtn">${t("check")}</button></div><p id="guessMsg"></p>`;
+    $("#guessBtn").onclick = () => {
+      if (done) return;
+      const val = +$("#guessIn").value; tries++;
+      if (!val) { $("#guessMsg").textContent = t("enterNumber"); return; }
+      if (val === target) { done = true; win("guess", t("correctTries", { n: tries })); }
+      else $("#guessMsg").textContent = val < target ? t("higher") : t("lower");
+    };
+    return;
+  }
+  if (kind === "reaction") {
+    const need = { easy: 650, medium: 500, hard: 380 }[level];
+    area.innerHTML = `<div id="reactionBox">${t("reactionReady")} (${level}: &lt; ${need} ms)</div>`;
+    const box = $("#reactionBox"); let state = "idle", start = 0, timer;
+    box.onclick = () => {
+      if (state === "idle") {
+        state = "wait"; box.style.background = "#c62828"; box.textContent = t("reactionWait");
+        timer = setTimeout(() => { state = "go"; start = performance.now();
+          box.style.background = "#2e7d32"; box.textContent = t("reactionNow"); }, 1200 + Math.random() * 2500);
+      } else if (state === "wait") {
+        clearTimeout(timer); state = "idle"; box.style.background = "#888"; box.textContent = t("reactionEarly");
+      } else if (state === "go") {
+        const ms = Math.round(performance.now() - start); state = "idle"; box.style.background = "#888";
+        box.textContent = ms + " ms";
+        if (ms < need) win("reaction", ms + " ms — " + t("won"));
+        else box.textContent += t("reactionNeed");
+      }
+    };
+    return;
+  }
+  if (kind === "wordchain") {
+    const target = { easy: 3, medium: 5, hard: 7 }[level];
+    const bank = { a: ["apple", "amma", "adventure"], e: ["elephant", "evening"], i: ["ice", "india"],
+      o: ["orange", "ocean"], u: ["umbrella"], m: ["movie", "mango", "music"], s: ["song", "star", "school"],
+      t: ["teacher", "train"], r: ["rain", "river"], n: ["night", "note"], l: ["love", "light"],
+      c: ["cinema", "coffee"], d: ["dream", "dance"], g: ["game", "garden"], h: ["home", "happy"],
+      k: ["katha", "kochi"], p: ["paattu", "prem"], v: ["vellam", "village"], y: ["yathra"] };
+    let current = pick(["movie", "katha", "paattu", "sneham", "kochi"]);
+    let score = 0; const used = new Set([current]);
+    const draw = (msg) => {
+      area.innerHTML = `<p class="muted">${esc(say120(
+        `Word Chain (${level}): say a word starting with the last letter. Score ${score}/${target}.`,
+        `Word Chain (${level}): avasana aksharathil thudangunna vakku parayu. Score ${score}/${target}.`))}</p>
+        <p><b>Zella: ${esc(current)}</b> → <b>${esc(current.slice(-1).toUpperCase())}</b></p>
+        ${msg ? `<p>${esc(msg)}</p>` : ""}
+        <div class="row"><input id="wcIn" placeholder="Word">
+        <button class="btn primary" id="wcBtn">${t("check")}</button></div>`;
+      $("#wcBtn").onclick = () => {
+        const w = $("#wcIn").value.trim().toLowerCase().replace(/[^a-z]/g, "");
+        if (!w || w[0] !== current.slice(-1)) { draw(say120("That word must start with " + current.slice(-1).toUpperCase() + ".", "Aa vakku " + current.slice(-1).toUpperCase() + " kondu thudanganam.")); return; }
+        if (used.has(w)) { draw(say120("Already used. Try another word.", "Athu already use cheythu. Vere vakku try cheyyu.")); return; }
+        used.add(w); score++;
+        if (score >= target) { area.innerHTML = `<p><b>Zella: ${esc(w)}</b></p>`; win("wordchain"); return; }
+        const nexts = (bank[w.slice(-1)] || []).filter((n) => !used.has(n));
+        current = nexts.length ? pick(nexts) : w;
+        used.add(current);
+        draw(say120("Good! My turn.", "Kollam! Ente turn."));
+      };
+    };
+    draw("");
+    return;
+  }
+  if (kind === "movieguess") {
+    const movies = [
+      { title: "premam", clues: ["School, college, love — oru feel-good cinema.", "Malar miss orma undo?", "Nivin Pauly, Sai Pallavi."] },
+      { title: "bangalore days", clues: ["Cousins, friendship, Bangalore life.", "Dulquer, Fahadh, Nivin orumichu.", "Super fun family cinema."] },
+      { title: "manjummel boys", clues: ["Friendship-um survival-um.", "Oru guha-yil pettupoya koottukar.", "Theatre-il kaanenda cinema."] },
+      { title: "kumbalangi nights", clues: ["Family-um emotion-um.", "Sreenath Bhasi, Soubin, Fahadh.", "Kumbalangi enna sthalam."] },
+      { title: "aavesham", clues: ["Full energy, comedy.", "Fahadh-inte mass performance.", "Ranga annan!"] },
+    ];
+    const movie = pick(movies);
+    const clueCount = { easy: 3, medium: 2, hard: 1 }[level];
+    let shown = clueCount, tries = 0;
+    const draw = (msg) => {
+      area.innerHTML = `<p class="muted">${esc(say120("Guess the Malayalam movie (" + level + ").",
+        "Malayalam movie guess cheyyu (" + level + ")."))}</p>
+        ${movie.clues.slice(0, shown).map((c) => `<p>• ${esc(c)}</p>`).join("")}
+        ${msg ? `<p>${esc(msg)}</p>` : ""}
+        <div class="row"><input id="mgIn" placeholder="Movie name">
+        <button class="btn primary" id="mgBtn">${t("check")}</button>
+        ${shown < 3 ? `<button class="btn soft" id="mgClue">Clue</button>` : ""}</div>`;
+      $("#mgBtn").onclick = () => {
+        const guess = $("#mgIn").value.trim().toLowerCase().replace(/\s+/g, " ");
+        tries++;
+        if (guess === movie.title || movie.title.includes(guess) && guess.length > 4) {
+          area.innerHTML = `<p><b>${esc(cap(movie.title))}</b></p>`; win("movieguess");
+        } else draw(say120("Not that one. Try again.", "Athalla. Veendum try cheyyu."));
+      };
+      const clueBtn = $("#mgClue");
+      if (clueBtn) clueBtn.onclick = () => { shown++; draw(""); };
+    };
+    draw("");
+    return;
+  }
+  if (kind === "numpuzzle") {
+    const puzzles = {
+      easy: [[2, 4, 6, 8, 10], [5, 10, 15, 20, 25], [1, 3, 5, 7, 9]],
+      medium: [[3, 6, 12, 24, 48], [1, 4, 9, 16, 25], [2, 3, 5, 8, 13]],
+      hard: [[1, 8, 27, 64, 125], [2, 6, 12, 20, 30], [1, 2, 6, 24, 120]],
+    }[level];
+    const seq = pick(puzzles), answer = seq[4];
+    area.innerHTML = `<p class="muted">${esc(say120("Number Puzzle (" + level + "): what comes next?",
+      "Number Puzzle (" + level + "): ini entha varum?"))}</p>
+      <p><b>${seq.slice(0, 4).join(", ")}, ?</b></p>
+      <div class="row"><input id="npIn" type="number" placeholder="Number">
+      <button class="btn primary" id="npBtn">${t("check")}</button></div><p id="npMsg"></p>`;
+    $("#npBtn").onclick = () => {
+      if (+$("#npIn").value === answer) win("numpuzzle", seq.join(", ") + " — " + t("won"));
+      else $("#npMsg").textContent = say120("Not quite. Look at the pattern again.",
+        "Athalla. Pattern veendum nokku.");
+    };
+  }
+}
+/* ---------- Live Zella: proactive, care, check-ins ---------- */
+function floatBubble120(msg, speakIt) {
+  const bubble = $("#floatBubble"); if (!bubble) return;
+  bubble.textContent = msg; bubble.classList.remove("hidden");
+  bubble.onclick = () => { bubble.classList.add("hidden"); show("chat"); };
+  clearTimeout(floatBubble120._t);
+  floatBubble120._t = setTimeout(() => bubble.classList.add("hidden"), 12000);
+  if (speakIt && levelOf().lv >= FEATURE_LEVEL_120.floatingSpeech && !V120().live.muted) speak(msg);
+}
+function inQuietHours120() {
+  const { quietStart, quietEnd } = V120().live, h = new Date().getHours();
+  return quietStart <= quietEnd ? (h >= quietStart && h < quietEnd)
+    : (h >= quietStart || h < quietEnd);
+}
+function importantDateToday120() {
+  const now = new Date(), months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  for (const f of V120().brain) {
+    const val = String(f.value).toLowerCase();
+    const dm = val.match(/(\d{1,2})[\/\-](\d{1,2})/);
+    const named = val.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})/) ||
+      val.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
+    let month = null, day = null;
+    if (dm) { day = +dm[1]; month = +dm[2] - 1; }
+    else if (named) {
+      if (isNaN(+named[1])) { month = months.indexOf(named[1]); day = +named[2]; }
+      else { day = +named[1]; month = months.indexOf(named[2]); }
+    }
+    if (month === now.getMonth() && day === now.getDate()) return f;
+  }
+  for (const e of V120().events) if (e.date === effToday()) return { key: "calendar", value: e.text };
+  return null;
+}
+async function liveTick120() {
+  if (!S.loggedIn || document.hidden) return;
+  const v = V120(), live = v.live, now = Date.now(), h = new Date().getHours();
+  updateLiveInfo120();
+  if (live.muted) return;
+  /* important date / calendar greeting, once a day */
+  const imp = importantDateToday120();
+  if (imp && live.lastCheckin !== "imp-" + effToday()) {
+    live.lastCheckin = "imp-" + effToday(); save();
+    floatBubble120(say120(`Today is special: ${imp.key} — ${imp.value}. Happy day, ${userName()}!`,
+      `Innu special aanu: ${imp.key} — ${imp.value}. Happy day, ${userName()}!`), true);
+    return;
+  }
+  /* morning / night check-in */
+  if (h >= 6 && h < 11 && live.lastCheckin !== "am-" + effToday()) {
+    live.lastCheckin = "am-" + effToday(); save();
+    floatBubble120(`${wishNow().label}, ${userName()}! ` +
+      say120(`Day ${friendshipDays120()} of our friendship. How are you today?`,
+        `Namude friendship-inte ${friendshipDays120()}-aam divasam. Innu sukham aano?`), true);
+    return;
+  }
+  if (h >= 21 && live.lastCheckin !== "pm-" + effToday() && !inQuietHours120()) {
+    live.lastCheckin = "pm-" + effToday(); save();
+    floatBubble120(say120("How was your day, " + userName() + "? Tell me in chat, or write today's diary in More Tools.",
+      "Innathe divasam engane undayirunnu, " + userName() + "? Chat-il parayu, allenkil More Tools-il diary ezhuthu."), true);
+    return;
+  }
+  /* diary prompt (evening, once) */
+  if (h >= 19 && h < 22 && live.diaryPromptDate !== effToday() &&
+      !brainGet120("diary " + effToday())) {
+    live.diaryPromptDate = effToday(); save();
+    floatBubble120(say120("Shall we write today's small diary? Say \"diary: ...\" in chat.",
+      "Innathe cheriya diary ezhuthamo? Chat-il \"diary: ...\" parayu."), false);
+    return;
+  }
+  /* care needs low */
+  decayCare();
+  const low = METERS.map(([k]) => [k, S.care[k]]).sort((a, b) => a[1] - b[1])[0];
+  const careThreshold = 25 + (v.personality.caring - 50) / 5;
+  if (low[1] < careThreshold && now - live.lastCareAlert > 2 * 3600000 && !inQuietHours120()) {
+    live.lastCareAlert = now; save();
+    const needs = { hunger: say120("I am hungry. Food in Offline Mode, please?",
+        "Enikku vishakkunnu. Offline Mode-il food tharamo?"),
+      happiness: say120("I feel bored. Shall we play or talk?", "Enikku bore adikkunnu. Kalikkamo, samsaarikkamo?"),
+      energy: say120("I am sleepy. A little sleep in Offline Mode?", "Enikku urakkam varunnu. Offline Mode-il kurachu urangamo?"),
+      cleanliness: say120("I need a bath. Offline Mode, please?", "Enikku kulikkanam. Offline Mode-il pokamo?") };
+    floatBubble120(needs[low[0]], true);
+    return;
+  }
+  /* weather care line, once a day, only if place known */
+  if (S.profile.place && live.weatherDate !== effToday() && h >= 7 && h < 19 && navigator.onLine) {
+    live.weatherDate = effToday(); save();
+    weatherText(S.profile.place).then((w) => {
+      if (/rain|drizzle|thunder/i.test(w))
+        floatBubble120(w + " " + say120("Take an umbrella if you go out.", "Purathu pokumbol kuda edukku."), false);
+    }).catch(() => {});
+    return;
+  }
+  /* proactive after silence */
+  if (!live.proactive || inQuietHours120()) return;
+  const freqMs = live.freqMin * 60000 * (v.personality.talkative > 70 ? 0.7 : v.personality.talkative < 30 ? 1.6 : 1);
+  if (now - v.lastActive < freqMs || now - live.lastProactive < freqMs) return;
+  live.lastProactive = now; save();
+  const night = h >= 23 || h < 5;
+  const msgs = night ? [
+    say120(`Not sleeping yet, ${userName()}? We can talk a little or play a small game.`,
+      `Urangiyille, ${userName()}? Kurachu samsaarikkam allenkil cheriya game kalikkam.`),
+  ] : [
+    say120(`Where did you go, ${userName()}? I was waiting.`, `Evide poyi, ${userName()}? Njan kaathirikkukayayirunnu.`),
+    say120("I am a little bored. Shall I tell a joke or suggest a movie?",
+      "Enikku kurachu bore adikkunnu. Joke parayatte, movie suggest cheyyatte?"),
+    say120("Tell me something about your day.", "Innathe divasathe kurichu enthenkilum parayu."),
+    say120("Shall we play Word Chain or Movie Guess in Offline Mode?",
+      "Offline Mode-il Word Chain allenkil Movie Guess kalikkamo?"),
+  ];
+  const msg = pick(msgs);
+  floatBubble120(msg, true);
+  if (levelOf().lv >= FEATURE_LEVEL_120.liveFull && currentScreen === "chat") pushMsg("zella", msg);
+}
+/* ---------- Floating avatar behaviour ---------- */
+let floatMuted120 = false;
+function applyFloat120() {
+  const els = $$("#floatAvatar");
+  els.slice(1).forEach((el) => el.remove()); /* never duplicate */
+  const el = els[0]; if (!el) return;
+  el.classList.toggle("float-mini", !!V120().floatCollapsed);
+}
+function explainScreen110() {
+  const v = V120();
+  if (floatMuted120) {
+    floatMuted120 = false;
+    floatBubble120(say120("I am back. Tap me again and I will speak; tap once more to mute.",
+      "Njan thirichu vannu. Veendum amarthiyaal njan samsaarikkum; pinne amarthiyaal mute aakum."), true);
+    return;
+  }
+  decayCare();
+  const low = METERS.map(([k]) => [k, S.care[k]]).sort((a, b) => a[1] - b[1])[0];
+  let msg;
+  if (low[1] < 35) {
+    msg = { hunger: say120("I am hungry — Food in Offline Mode would help.", "Enikku vishakkunnu — Offline Mode-il Food thannaal nannayirikkum."),
+      happiness: say120("I feel bored — play or talk with me?", "Enikku bore adikkunnu — kalikkamo, samsaarikkamo?"),
+      energy: say120("I am sleepy — Sleep in Offline Mode?", "Enikku urakkam varunnu — Offline Mode-il Sleep?"),
+      cleanliness: say120("I need a bath — Bath in Offline Mode?", "Enikku kulikkanam — Offline Mode-il Bath?") }[low[0]];
+  } else {
+    const help = (SCREEN_HELP_110[currentScreen] || SCREEN_HELP_110.home)[lang()] ||
+      (SCREEN_HELP_110[currentScreen] || SCREEN_HELP_110.home).manglish;
+    msg = help + " " + mood120().label + ".";
+  }
+  if (levelOf().lv < FEATURE_LEVEL_120.floatingSpeech)
+    msg += " " + say120("(Floating speech unlocks at Lv.3.)", "(Floating speech Lv.3-il unlock aavum.)");
+  floatBubble120(msg, true);
+  floatMuted120 = true; /* next tap mutes/stops */
+  setTimeout(() => { floatMuted120 = false; }, 15000);
+}
+/* ---------- Commands panel (v1.2 additions) ---------- */
+function openCommands110() {
+  const li = LANGS.indexOf(lang());
+  const extra = [
+    { g: ["Brain & Roleplay", "Brain & Roleplay", "ബ്രെയിൻ & റോൾപ്ലേ", "ब्रेन और रोलप्ले", "பிரெய்ன் & ரோல்பிளே"], items: [
+      [["Teach Zella", "Zella-ye padippikku", "സെല്ലയെ പഠിപ്പിക്കൂ", "ज़ेला को सिखाओ", "ஜெல்லாவுக்குக் கற்பி"],
+       ["Ente hobby drawing aanu", "Ente hobby drawing aanu", "Ente hobby drawing aanu", "Ente hobby drawing aanu", "Ente hobby drawing aanu"]],
+      [["Who am I?", "Njan aara?", "ഞാൻ ആരാണ്?", "मैं कौन हूँ?", "நான் யார்?"],
+       ["Njan aara", "Njan aara", "Njan aara", "Njan aara", "Njan aara"]],
+      [["Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)"],
+       ["Brain of Zella", "Brain of Zella", "Brain of Zella", "Brain of Zella", "Brain of Zella"], "brain"],
+      [["Roleplay (Lv.2)", "Roleplay (Lv.2)", "Roleplay (Lv.2)", "Roleplay (Lv.2)", "Roleplay (Lv.2)"],
+       ["Roleplay", "Roleplay", "Roleplay", "Roleplay", "Roleplay"], "roleplay"],
+    ]},
+    { g: ["More Tools", "More Tools", "കൂടുതൽ ടൂളുകൾ", "और टूल्स", "மேலும் கருவிகள்"], items: [
+      [["More Tools", "More Tools", "More Tools", "More Tools", "More Tools"],
+       ["More Tools", "More Tools", "More Tools", "More Tools", "More Tools"], "more"],
+      [["Expense note", "Expense note", "ചെലവ് കുറിപ്പ്", "खर्च नोट", "செலவு குறிப்பு"],
+       ["Expense 100 tea", "Expense 100 tea", "Expense 100 tea", "Expense 100 tea", "Expense 100 tea"]],
+      [["Malayalam word", "Malayalam vakku", "മലയാളം വാക്ക്", "मलयालम शब्द", "மலையாளச் சொல்"],
+       ["Malayalam word", "Malayalam word", "Malayalam word", "Malayalam word", "Malayalam word"]],
+      [["Lock the app", "App lock cheyyu", "ആപ്പ് ലോക്ക് ചെയ്യൂ", "ऐप लॉक करो", "ஆப்பைப் பூட்டு"],
+       ["Lock", "Lock", "Lock", "Lock", "Lock"]],
+    ]},
+  ];
+  const groups = [...COMMANDS_110, ...extra];
+  openModal(t("commands"), groups.map((grp, gi) => `
+    <div class="cmd-group"><h4>${esc(grp.g[li])}</h4>
+    ${grp.items.map((it, ii) => `<button class="cmd-item" data-g="${gi}" data-i="${ii}">
+      <span class="grow"><b>${esc(it[0][li])}</b><span class="ex">${esc(it[1][li])}</span></span>
+      <span>${icon("send")}</span></button>`).join("")}</div>`).join(""));
+  $$(".cmd-item").forEach((b) => b.onclick = () => {
+    const it = groups[+b.dataset.g].items[+b.dataset.i];
+    const action = it[2], example = it[1][LANGS.indexOf(lang())];
+    closeModal();
+    if (action === "liveVoice") { show("voice"); if (!liveLoop) $("#liveBtn").click(); return; }
+    if (action === "voiceMsg") { show("chat"); $("#micBtn").click(); return; }
+    if (action === "offline") { show("offline"); return; }
+    if (action === "email") { openEmail(); return; }
+    if (action === "weather") { openWeather(); return; }
+    if (action === "reminders") { openReminders(); return; }
+    if (action === "brain") { openBrain120(); return; }
+    if (action === "roleplay") { openRoleplay120(); return; }
+    if (action === "more") { openMore120(); return; }
+    show("chat"); sendMessage(example);
+  });
+}
+/* ---------- Level-up / navigation / language wrappers ---------- */
+function levelUpPopup() {
+  levelUpPopupBase110();
+  const lv = levelOf().lv, body = $("#modalBody");
+  if (body) body.innerHTML += `<p><b>${esc(say120("Unlocked: ", "Unlock aayi: "))}</b>${esc(UNLOCKS_120[lv] || "")}</p>
+    ${lv >= 4 ? `<p class="muted small">${esc(say120("Max level for now — more levels coming in a future update.",
+      "Ippo max level — kooduthal levels adutha update-il varum."))}</p>` : ""}`;
+}
+function show(name) {
+  showBase110(name);
+  if (!window.__v120ready) return;
+  if (name === "profile") { settingsCat120 = null; buildLiveSettings120(); renderSettingsCats120(); }
+  if (name === "offline") { renderGameChances(); updateLiveInfo120(); }
+  applyFloat120();
+}
+function applyLanguage() {
+  applyLanguageBase110();
+  if (!window.__v120ready) return;
+  /* rebuild Live settings card so its labels follow the new language;
+     keep the moved Floating Avatar toggle row safe across the rebuild */
+  const old = $("#liveSettingsCard120"), floatRow = $("#floatToggle")?.closest("label");
+  const host = document.querySelector('#screen-profile .set-card[data-setcat="display"]');
+  if (old && floatRow && host) host.appendChild(floatRow);
+  if (old) old.remove();
+  buildLiveSettings120();
+  renderSettingsCats120(); renderMessages(); renderChatList(); updateLiveInfo120();
+}
+/* ---------- v1.2.0 init ---------- */
+function init120() {
+  migrate120();
+  buildLiveSettings120();
+  renderSettingsCats120();
+  applyFloat120();
+  /* drawer: Info/Credits/About/Licence + Brain/Roleplay/More (one place) */
+  $$("#drawer [data-info]").forEach((b) => b.onclick = () => { closeDrawer(); openInfo110(b.dataset.info); });
+  $$("[data-tool120]").forEach((b) => b.onclick = () => {
+    closeDrawer();
+    ({ brain: openBrain120, roleplay: openRoleplay120, more: openMore120 })[b.dataset.tool120]();
+  });
+  const chip = $("#commandsChip");
+  if (chip) chip.onclick = openCommands110;
+  const lvlSel = $("#gameLevelSelect");
+  if (lvlSel) {
+    lvlSel.value = V120().gameLevel || "medium";
+    lvlSel.onchange = () => { V120().gameLevel = lvlSel.value; save(); };
+  }
+  $$(".game-open").forEach((b) => b.onclick = () => startGame(b.dataset.game));
+  const back = $("#settingsBack");
+  if (back) back.onclick = () => { settingsCat120 = null; renderSettingsCats120(); window.scrollTo(0, 0); };
+  /* friendship days on Home */
+  const homeCard = document.querySelector("#screen-home .zella-card");
+  if (homeCard && !$("#friendDaysHome120")) {
+    const p = document.createElement("p");
+    p.id = "friendDaysHome120"; p.className = "muted small";
+    homeCard.appendChild(p);
+  }
+  const updateHome120 = () => {
+    const el = $("#friendDaysHome120");
+    if (el) el.textContent = `${mood120().label} · ` +
+      say120(`Friendship day ${friendshipDays120()}`, `Friendship ${friendshipDays120()}-aam divasam`);
+  };
+  updateHome120();
+  setInterval(updateHome120, 60000);
+  /* activity + floating collapse on scroll */
+  const markActive = () => { V120().lastActive = Date.now(); };
+  document.addEventListener("click", markActive);
+  document.addEventListener("keydown", markActive);
+  let scrollTimer = null;
+  window.addEventListener("scroll", () => {
+    const el = $("#floatAvatar"); if (!el) return;
+    el.classList.add("float-mini");
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(applyFloat120, 900);
+  }, { passive: true });
+  /* live friend ticker */
+  setInterval(liveTick120, 60000);
+  setTimeout(liveTick120, 8000);
+  renderMessages(); renderChatList(); renderGameChances(); updateLiveInfo120();
+  window.__v120ready = true;
+}
+init120();
+window.ZELLA_TEST = Object.assign(window.ZELLA_TEST || {}, {
+  brain120, calculatorReply120, evalExpr110, detectLanguage110, languageGate110,
+  brainSet120, brainGet120, appControl120, handleCommand, openBrain120,
+  openMore120, openRoleplay120, startGame, friendshipDays120, mood120,
+  FEATURE_LEVEL_120, UNLOCKS_120, wordOfDay120, expenseSummary120,
 });

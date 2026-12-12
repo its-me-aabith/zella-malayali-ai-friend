@@ -10,8 +10,8 @@ android {
         applicationId "com.aabith.zella"
         minSdk 24
         targetSdk 33
-        versionCode 8
-        versionName "1.1.1"
+        versionCode 9
+        versionName "1.2.0"
     }
 
     signingConfigs {
@@ -130,3 +130,29 @@ tasks.register("decodeFaceModels") {
     }
 }
 tasks.named("preBuild").configure { dependsOn("decodeFaceModels") }
+
+// The face-api JS library (@vladmandic/face-api 1.7.15, MIT) is bundled
+// offline so Face Register works without internet (v1.1.1 loaded it from a
+// CDN and failed offline). It is kept as base64 text parts in lib-b64/ at
+// the repo root (text-only pushes, split for push size limits); decode it
+// into assets/static/face-api.js before packaging. The web core loads
+// "static/face-api.js" locally first and only falls back to the CDN.
+tasks.register("decodeFaceLib") {
+    def b64Dir = file("../../lib-b64")
+    def outFile = file("src/main/assets/static/face-api.js")
+    inputs.dir(b64Dir)
+    outputs.file(outFile)
+    doLast {
+        def parts = b64Dir.listFiles({ f ->
+            f.name.startsWith("face-api.js.b64.part")
+        } as FileFilter).sort { it.name }
+        if (parts.isEmpty()) {
+            throw new GradleException(
+                "lib-b64/face-api.js.b64.part* missing - face library not bundled")
+        }
+        outFile.parentFile.mkdirs()
+        def text = parts.collect { it.text }.join("")
+        outFile.bytes = text.replaceAll("\\s", "").decodeBase64()
+    }
+}
+tasks.named("preBuild").configure { dependsOn("decodeFaceLib") }

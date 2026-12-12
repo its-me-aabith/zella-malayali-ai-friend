@@ -18,38 +18,50 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.InputStream;
+import java.util.Calendar;
+import java.util.Locale;
 
 /** Floating ZELLA avatar over home screen / other apps. Created by Aabith.
- *  Tap = open ZELLA. Drag = move (position remembered).
- *  Long-press = menu: Open / Talk / Screen assist / Mute / Hide / Close.
  *
- *  v1.1.0 fix notes (why it "had permission but never showed"):
- *  - The bubble was created only in onCreate(). If the service was already
- *    running (e.g. after Hide, which set the bubble GONE forever) pressing
- *    Turn On again delivered onStartCommand to the live service and did
- *    nothing. Every start now goes through onStartCommand -> ensureBubble(),
- *    which creates, re-attaches and un-hides the bubble.
- *  - Nothing re-showed the bubble when the app was minimized or the service
- *    was killed; MainActivity.onStop now re-sends ACTION_SHOW when the
- *    Settings toggle is on, and the service is START_STICKY.
- *  - FGS type was dataSync (time-limited, wrong purpose); now specialUse
- *    with the required subtype property, passed to startForeground() too.
- *  - Hide is temporary (until next minimize / toggle); only Close turns
- *    the Settings toggle off. */
+ *  v1.2.0 behaviour (user-specified):
+ *  - Gentle bobbing + pulse animation while floating (skipped on Low
+ *    graphics for low-RAM phones; slower on Medium).
+ *  - Expression bubble: short text next to the avatar (care need / mood),
+ *    set by the web UI via AndroidBridge.setFloatingState(text, mood).
+ *  - Tap toggles speak -> mute -> speak: first tap speaks what she needs
+ *    (Malayalam female TTS when available, bubble text always shown),
+ *    second tap mutes, next tap unmutes and speaks again. Tap does NOT
+ *    just redirect into the app.
+ *  - Long-press = controls menu (Open / Talk / Screen assist / Music /
+ *    Mute / Hide / Close).
+ *  - Drag moves her; on release she snaps to the nearest screen edge.
+ *  - Single instance: one service, one bubble window; repeated SHOW
+ *    intents re-show the same bubble, never a duplicate.
+ *
+ *  Kept from v1.1.0: every start goes through onStartCommand ->
+ *  ensureBubble() (create / re-attach / un-hide), START_STICKY, specialUse
+ *  FGS type, Hide is temporary, only Close turns the Settings toggle off. */
 public class FloatingService extends Service {
     static final String ACTION_SHOW = "com.aabith.zella.FLOAT_SHOW";
     static final String ACTION_HIDE = "com.aabith.zella.FLOAT_HIDE";
     static final String ACTION_CLOSE = "com.aabith.zella.FLOAT_CLOSE";
+    static final String ACTION_STATE = "com.aabith.zella.FLOAT_STATE";
+    static final String ACTION_SPEAK = "com.aabith.zella.FLOAT_SPEAK";
+    static final String EXTRA_TEXT = "text";
+    static final String EXTRA_MOOD = "mood";
 
     /** Live state for the JS bridge (floatingRunning()). */
     static volatile boolean running = false;
@@ -57,17 +69,58 @@ public class FloatingService extends Service {
 
     private static final int NOTIF_ID = 7;
     private WindowManager wm;
+    private FrameLayout bubbleWrap;   // overlay window (avatar + bob room)
     private ImageView bubble;
+    private TextView exprBubble;
     private LinearLayout menu;
     private WindowManager.LayoutParams params;
+    private WindowManager.LayoutParams exprParams;
     private boolean attached = false;
+    private boolean exprAttached = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
+
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private boolean spokeLastTap = false;   // tap toggle: speak -> mute -> speak
+    private long animStart = 0;
+    private boolean animating = false;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public void onCreate() {
         super.onCreate();
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        tts = new TextToSpeech(this, status -> {
+            ttsReady = status == TextToSpeech.SUCCESS;
+            if (ttsReady) pickMalayalamFemaleVoice();
+        });
+    }
+
+    /** Malayalam voice, female variant when the engine offers one. */
+    private void pickMalayalamFemaleVoice() {
+        try {
+            int r = tts.setLanguage(Locale.forLanguageTag("ml-IN"));
+            if (r == TextToSpeech.LANG_MISSING_DATA
+                    || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(Locale.forLanguageTag("en-IN"));
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= 21 && tts.getVoices() != null) {
+                for (Voice v : tts.getVoices()) {
+                    String name = v.getName() != null
+                            ? v.getName().toLowerCase(Locale.ROOT) : "";
+                    if (v.getLocale() != null
+                            && "ml".equals(v.getLocale().getLanguage())
+                            && (name.contains("female") || name.contains("-f-")
+                                    || name.endsWith("-f"))) {
+                        tts.setVoice(v);
+                        break;
+                    }
+                }
+            }
+            tts.setPitch(1.1f);
+            tts.setSpeechRate(0.95f);
+        } catch (Exception ignored) { }
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -103,21 +156,30 @@ public class FloatingService extends Service {
             hideBubble();
         } else {
             ensureBubble();
+            if (ACTION_STATE.equals(action) && intent != null) {
+                String text = intent.getStringExtra(EXTRA_TEXT);
+                if (text != null && !text.trim().isEmpty()) showExpr(text.trim());
+            } else if (ACTION_SPEAK.equals(action) && intent != null) {
+                String text = intent.getStringExtra(EXTRA_TEXT);
+                if (text != null && !text.trim().isEmpty()) speakNeed(text.trim());
+            }
         }
         return START_STICKY;
     }
 
-    /** Create / re-attach / un-hide the bubble. Safe to call repeatedly. */
+    /** Create / re-attach / un-hide the bubble. Safe to call repeatedly;
+     *  never adds a second window. */
     private void ensureBubble() {
         try {
-            if (bubble == null) createBubble();
+            if (bubbleWrap == null) createBubble();
             if (!attached) {
-                wm.addView(bubble, params);
+                wm.addView(bubbleWrap, params);
                 attached = true;
             }
-            bubble.setVisibility(View.VISIBLE);
-            bubble.setAlpha(isMuted() ? 0.45f : 1f);
+            bubbleWrap.setVisibility(View.VISIBLE);
+            bubbleWrap.setAlpha(isMuted() ? 0.45f : 1f);
             bubbleVisible = true;
+            startAnimation();
         } catch (Exception e) {
             // Window token / permission race: drop state so the next
             // ACTION_SHOW (minimize or toggle) retries from scratch.
@@ -128,7 +190,9 @@ public class FloatingService extends Service {
 
     private void hideBubble() {
         hideMenu();
-        if (bubble != null) bubble.setVisibility(View.GONE);
+        hideExpr();
+        stopAnimation();
+        if (bubbleWrap != null) bubbleWrap.setVisibility(View.GONE);
         bubbleVisible = false;
     }
 
@@ -136,7 +200,160 @@ public class FloatingService extends Service {
         return ZellaPrefs.get(this).getBoolean(ZellaPrefs.MUTED, false);
     }
 
+    private String graphics() {
+        String g = ZellaPrefs.get(this).getString(ZellaPrefs.GRAPHICS, "medium");
+        return g != null ? g : "medium";
+    }
+
+    // ---------------- gentle bobbing / pulse ----------------
+
+    private final Runnable animTick = new Runnable() {
+        @Override public void run() {
+            if (!animating || bubble == null || !bubbleVisible) return;
+            long t = System.currentTimeMillis() - animStart;
+            double phase = t / 900.0;                     // ~1.8s full bob
+            float bob = (float) Math.sin(phase * Math.PI) * dp(4);
+            float pulse = 1f + (float) Math.sin(phase * Math.PI * 2) * 0.03f;
+            // Singing-style bounce while music plays.
+            if (MusicService.playing) {
+                bob = (float) Math.abs(Math.sin(t / 280.0 * Math.PI)) * dp(5);
+                pulse = 1f + (float) Math.abs(Math.sin(t / 280.0 * Math.PI)) * 0.05f;
+            }
+            bubble.setTranslationY(-bob);
+            bubble.setScaleX(pulse);
+            bubble.setScaleY(pulse);
+            handler.postDelayed(this, "high".equals(graphics()) ? 33 : 66);
+        }
+    };
+
+    private void startAnimation() {
+        if ("low".equals(graphics())) { stopAnimation(); return; }
+        if (animating) return;
+        animating = true;
+        animStart = System.currentTimeMillis();
+        handler.post(animTick);
+    }
+
+    private void stopAnimation() {
+        animating = false;
+        handler.removeCallbacks(animTick);
+        if (bubble != null) {
+            bubble.setTranslationY(0);
+            bubble.setScaleX(1f);
+            bubble.setScaleY(1f);
+        }
+    }
+
+    // ---------------- expression bubble ----------------
+
+    private void showExpr(String text) {
+        try {
+            if (exprBubble == null) {
+                exprBubble = new TextView(this);
+                exprBubble.setTextColor(Color.WHITE);
+                exprBubble.setTextSize(13);
+                exprBubble.setMaxWidth(dp(190));
+                exprBubble.setPadding(dp(10), dp(7), dp(10), dp(7));
+                GradientDrawable bg = new GradientDrawable();
+                bg.setColor(Color.parseColor("#F21E1E1E"));
+                bg.setCornerRadius(dp(14));
+                bg.setStroke(dp(1), Color.parseColor("#FF7A9E"));
+                exprBubble.setBackground(bg);
+                exprParams = new WindowManager.LayoutParams(
+                        WindowManager.LayoutParams.WRAP_CONTENT,
+                        WindowManager.LayoutParams.WRAP_CONTENT,
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                        PixelFormat.TRANSLUCENT);
+                exprParams.gravity = Gravity.TOP | Gravity.START;
+            }
+            exprBubble.setText(text);
+            positionExpr();
+            if (!exprAttached) {
+                wm.addView(exprBubble, exprParams);
+                exprAttached = true;
+            } else {
+                wm.updateViewLayout(exprBubble, exprParams);
+            }
+            exprBubble.setVisibility(View.VISIBLE);
+            handler.removeCallbacks(hideExprRunnable);
+            handler.postDelayed(hideExprRunnable, 7000);
+        } catch (Exception ignored) { }
+    }
+
+    private final Runnable hideExprRunnable = this::hideExpr;
+
+    private void positionExpr() {
+        if (exprParams == null || params == null) return;
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        boolean leftSide = params.x < screenW / 2;
+        exprParams.x = leftSide ? params.x + dp(70)
+                : Math.max(0, params.x - dp(200));
+        exprParams.y = Math.max(0, params.y - dp(6));
+    }
+
+    private void hideExpr() {
+        if (exprBubble != null) exprBubble.setVisibility(View.GONE);
+    }
+
+    // ---------------- tap: speak -> mute -> speak ----------------
+
+    private String needText() {
+        SharedPreferences p = ZellaPrefs.get(this);
+        String text = p.getString(ZellaPrefs.FLOAT_TEXT, "");
+        if (text != null && !text.trim().isEmpty()) return text.trim();
+        String name = p.getString(ZellaPrefs.USER_NAME, "");
+        String who = (name != null && !name.trim().isEmpty())
+                ? name.trim() : "Aabith";
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        if (hour >= 23 || hour < 5) {
+            return "ഉറങ്ങിയില്ലേ " + who + "? കുറച്ച് വിശ്രമിക്കൂ, ഞാൻ ഇവിടെ ഉണ്ട്.";
+        } else if (hour < 11) {
+            return "സുപ്രഭാതം " + who + "! ഇന്ന് എങ്ങനെ ഉണ്ട്?";
+        } else if (hour < 17) {
+            return "ഹായ് " + who + "! വെള്ളം കുടിച്ചോ? ഞാൻ ഇവിടെ ഉണ്ട്.";
+        } else {
+            return "സായാഹ്നം " + who + "! ഇന്ന് എങ്ങനെ പോയി?";
+        }
+    }
+
+    private void onTap() {
+        if (isMuted()) {
+            // Muted -> unmute and speak.
+            ZellaPrefs.get(this).edit().putBoolean(ZellaPrefs.MUTED, false).apply();
+            if (bubbleWrap != null) bubbleWrap.setAlpha(1f);
+            spokeLastTap = true;
+            speakNeed(needText());
+        } else if (spokeLastTap) {
+            // Spoke last tap -> this tap mutes.
+            ZellaPrefs.get(this).edit().putBoolean(ZellaPrefs.MUTED, true).apply();
+            if (ttsReady && tts != null) tts.stop();
+            if (bubbleWrap != null) bubbleWrap.setAlpha(0.45f);
+            spokeLastTap = false;
+            showExpr("ശരി, ഞാൻ മിണ്ടാതിരിക്കാം. വീണ്ടും തൊട്ടാൽ സംസാരിക്കാം.");
+        } else {
+            spokeLastTap = true;
+            speakNeed(needText());
+        }
+    }
+
+    private void speakNeed(String text) {
+        showExpr(text);
+        if (isMuted()) return;
+        if (ttsReady && tts != null) {
+            try {
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "zella-float");
+            } catch (Exception ignored) { }
+        }
+        // No TTS voice on this phone: the expression bubble still shows
+        // what she needs, so the tap is never a silent redirect.
+    }
+
+    // ---------------- bubble window ----------------
+
     private void createBubble() {
+        bubbleWrap = new FrameLayout(this);
         bubble = new ImageView(this);
         try (InputStream in = getAssets().open("static/zella-avatar.jpg")) {
             Bitmap bmp = BitmapFactory.decodeStream(in);
@@ -144,6 +361,14 @@ public class FloatingService extends Service {
                 int s = Math.min(bmp.getWidth(), bmp.getHeight());
                 Bitmap sq = Bitmap.createBitmap(bmp, (bmp.getWidth() - s) / 2,
                         (bmp.getHeight() - s) / 2, s, s);
+                // Downscale: a 64dp bubble never needs the full photo
+                // (low-RAM friendly).
+                int px = dp(128);
+                if (sq.getWidth() > px) {
+                    Bitmap small = Bitmap.createScaledBitmap(sq, px, px, true);
+                    if (small != sq) sq.recycle();
+                    sq = small;
+                }
                 bubble.setImageBitmap(sq);
             }
         } catch (Exception ignored) { }
@@ -154,27 +379,33 @@ public class FloatingService extends Service {
         ring.setColor(Color.parseColor("#1E1E1E"));
         bubble.setBackground(ring);
         bubble.setClipToOutline(true);
-        bubble.setContentDescription("ZELLA floating avatar. Tap to open, long-press for controls.");
+        bubble.setContentDescription(
+                "ZELLA floating avatar. Tap to hear her, tap again to mute, long-press for controls.");
+        int size = dp(64);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(size, size);
+        blp.gravity = Gravity.CENTER;
+        bubbleWrap.addView(bubble, blp);
 
         SharedPreferences p = ZellaPrefs.get(this);
-        int size = dp(64);
-        params = new WindowManager.LayoutParams(size, size,
+        int win = dp(76);   // extra room so bobbing/pulse is not clipped
+        params = new WindowManager.LayoutParams(win, win,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
-        params.x = p.getInt(ZellaPrefs.BUBBLE_X, dp(16));
+        params.x = p.getInt(ZellaPrefs.BUBBLE_X, dp(8));
         params.y = p.getInt(ZellaPrefs.BUBBLE_Y, dp(220));
+        clampToScreen();
 
-        bubble.setOnTouchListener(new View.OnTouchListener() {
+        bubbleWrap.setOnTouchListener(new View.OnTouchListener() {
             private int startX, startY;
             private float touchX, touchY;
             private boolean moved;
             private boolean longPressed;
             private final Runnable longPress = () -> {
                 longPressed = true;
-                bubble.performHapticFeedback(
+                bubbleWrap.performHapticFeedback(
                         android.view.HapticFeedbackConstants.LONG_PRESS);
                 showMenu();
             };
@@ -193,11 +424,13 @@ public class FloatingService extends Service {
                         if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) {
                             moved = true;
                             handler.removeCallbacks(longPress);
+                            hideExpr();
                         }
                         if (moved) {
                             params.x = startX + dx;
                             params.y = startY + dy;
-                            try { wm.updateViewLayout(bubble, params); }
+                            clampToScreen();
+                            try { wm.updateViewLayout(bubbleWrap, params); }
                             catch (Exception ignored) { }
                         }
                         return true;
@@ -205,19 +438,50 @@ public class FloatingService extends Service {
                     case MotionEvent.ACTION_CANCEL:
                         handler.removeCallbacks(longPress);
                         if (moved) {
-                            ZellaPrefs.get(FloatingService.this).edit()
-                                    .putInt(ZellaPrefs.BUBBLE_X, params.x)
-                                    .putInt(ZellaPrefs.BUBBLE_Y, params.y)
-                                    .apply();
+                            snapToEdge();
                         } else if (!longPressed
                                 && e.getActionMasked() == MotionEvent.ACTION_UP) {
-                            openApp(null, null);
+                            onTap();
                         }
                         return true;
                 }
                 return false;
             }
         });
+    }
+
+    private void clampToScreen() {
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        params.x = Math.max(0, Math.min(params.x, screenW - dp(76)));
+        params.y = Math.max(0, Math.min(params.y, screenH - dp(110)));
+    }
+
+    /** After a drag, glide to the nearest left/right edge and remember it. */
+    private void snapToEdge() {
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int targetX = (params.x + dp(38) < screenW / 2) ? 0 : screenW - dp(76);
+        clampToScreen();
+        final int fromX = params.x;
+        final long start = System.currentTimeMillis();
+        handler.post(new Runnable() {
+            @Override public void run() {
+                float f = Math.min(1f,
+                        (System.currentTimeMillis() - start) / 180f);
+                params.x = fromX + (int) ((targetX - fromX) * f);
+                try { wm.updateViewLayout(bubbleWrap, params); }
+                catch (Exception ignored) { }
+                if (f < 1f) handler.postDelayed(this, 16);
+                else savePosition();
+            }
+        });
+    }
+
+    private void savePosition() {
+        ZellaPrefs.get(this).edit()
+                .putInt(ZellaPrefs.BUBBLE_X, params.x)
+                .putInt(ZellaPrefs.BUBBLE_Y, params.y)
+                .apply();
     }
 
     private int dp(int v) {
@@ -255,10 +519,18 @@ public class FloatingService extends Service {
         addBtn("Open ZELLA", v -> openApp(null, null));
         addBtn("Talk", v -> openApp("voice", null));
         addBtn("Screen assist", v -> openApp(null, "screen_capture"));
+        if (!MusicService.currentUri.isEmpty()) {
+            addBtn(MusicService.playing ? "Pause music" : "Play music", v -> {
+                MusicService.toggle(this);
+                hideMenu();
+            });
+        }
         addBtn(isMuted() ? "Unmute" : "Mute", v -> {
             boolean m = !isMuted();
             ZellaPrefs.get(this).edit().putBoolean(ZellaPrefs.MUTED, m).apply();
-            if (bubble != null) bubble.setAlpha(m ? 0.45f : 1f);
+            if (m && ttsReady && tts != null) tts.stop();
+            spokeLastTap = false;
+            if (bubbleWrap != null) bubbleWrap.setAlpha(m ? 0.45f : 1f);
             hideMenu();
         });
         addBtn("Hide (till next minimize)", v -> hideBubble());
@@ -275,8 +547,9 @@ public class FloatingService extends Service {
                 PixelFormat.TRANSLUCENT);
         mp.gravity = Gravity.TOP | Gravity.START;
         int screenW = getResources().getDisplayMetrics().widthPixels;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
         mp.x = Math.max(0, Math.min(params.x, screenW - dp(228)));
-        mp.y = params.y + dp(72);
+        mp.y = Math.max(0, Math.min(params.y + dp(80), screenH - dp(340)));
         try { wm.addView(menu, mp); } catch (Exception ignored) { menu = null; }
     }
 
@@ -313,7 +586,7 @@ public class FloatingService extends Service {
                 ? new Notification.Builder(this, ch)
                 : new Notification.Builder(this);
         return b.setContentTitle("ZELLA floating avatar")
-                .setContentText("Tap the avatar to open ZELLA. Long-press for controls.")
+                .setContentText("Tap her to hear what she needs, tap again to mute. Long-press for controls.")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentIntent(openPi)
                 .setOngoing(true)
@@ -331,12 +604,18 @@ public class FloatingService extends Service {
     @Override public void onDestroy() {
         running = false;
         bubbleVisible = false;
+        stopAnimation();
         handler.removeCallbacksAndMessages(null);
         hideMenu();
-        if (bubble != null && wm != null && attached) {
-            try { wm.removeView(bubble); } catch (Exception ignored) { }
+        if (exprBubble != null && wm != null && exprAttached) {
+            try { wm.removeView(exprBubble); } catch (Exception ignored) { }
+        }
+        exprAttached = false;
+        if (bubbleWrap != null && wm != null && attached) {
+            try { wm.removeView(bubbleWrap); } catch (Exception ignored) { }
         }
         attached = false;
+        if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
         super.onDestroy();
     }
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Offline-first: INTERNET only for optional weather/wiki/app-control links
          and the explicit "Switch to Website Mode" action. No Gemini key in APK. -->
@@ -24,6 +25,16 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Fingerprint lock (falls back to device PIN/pattern/password). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- v1.2.0 live-friend bridges (all optional, user-granted, on-phone):
+         calendar read, phone music library, screen-time care, background
+         music playback. Emergency call uses the dialer (no CALL_PHONE). -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
@@ -51,6 +62,11 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.SEARCH" />
+        </intent>
+        <!-- Health Connect availability check + settings deep-link. -->
+        <package android:name="com.google.android.apps.healthdata" />
+        <intent>
+            <action android:name="android.health.connect.action.HEALTH_CONNECT_SETTINGS" />
         </intent>
     </queries>
 
@@ -89,8 +105,12 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Floating ZELLA avatar overlay the user explicitly enables in Settings; tap opens the app, long-press shows controls." />
+                android:value="Floating ZELLA avatar overlay the user explicitly enables in Settings; tap speaks/mutes, long-press shows controls." />
         </service>
+        <service
+            android:name=".MusicService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <service
             android:name=".ScreenCaptureService"
             android:exported="false"

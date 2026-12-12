@@ -43,7 +43,8 @@ public class ScreenCaptureService extends Service {
     private VirtualDisplay display;
     private ImageReader reader;
     private HandlerThread thread;
-    private boolean captured = false;
+    private volatile boolean captured = false;
+    private volatile long startedAt = 0;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -100,6 +101,7 @@ public class ScreenCaptureService extends Service {
             thread.start();
             Handler handler = new Handler(thread.getLooper());
 
+            startedAt = System.currentTimeMillis();
             reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
             reader.setOnImageAvailableListener(r -> {
                 if (captured) return;
@@ -116,10 +118,21 @@ public class ScreenCaptureService extends Service {
                 }
             }, handler);
 
-            display = projection.createVirtualDisplay(
-                    "zella-screen-assist", w, h, dm.densityDpi,
-                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                    reader.getSurface(), null, handler);
+            // Delay the virtual display ~800ms so MainActivity has finished
+            // minimizing and the first frame is the screen behind ZELLA,
+            // not ZELLA herself (v1.2.0 fix; discarding early frames would
+            // hang on a static screen that sends no later frame).
+            handler.postDelayed(() -> {
+                if (captured || projection == null) return;
+                try {
+                    display = projection.createVirtualDisplay(
+                            "zella-screen-assist", w, h, dm.densityDpi,
+                            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                            reader.getSurface(), null, handler);
+                } catch (Exception e) {
+                    if (!captured) { captured = true; fail("capture_failed"); }
+                }
+            }, 800);
 
             // Safety net: never leave a projection running.
             handler.postDelayed(() -> {

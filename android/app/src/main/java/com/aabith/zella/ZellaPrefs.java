@@ -15,6 +15,10 @@ final class ZellaPrefs {
     static final String WAKE_LANG = "wake_lang";
     static final String WAKE_NEXT = "wake_next_trigger"; // epoch millis, 0 = none
     static final String LAST_CAPTURE_TIME = "last_capture_time";
+    static final String GRAPHICS = "graphics";          // "low"|"medium"|"high"
+    static final String FLOAT_TEXT = "float_text";      // expression-bubble / spoken need
+    static final String FLOAT_MOOD = "float_mood";      // happy|hungry|sleepy|sad|love|neutral
+    static final String USER_NAME = "user_name";        // for floating greetings
     static final String BUBBLE_X = "bubble_x";
     static final String BUBBLE_Y = "bubble_y";
 

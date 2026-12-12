@@ -44,9 +44,16 @@
   <button class="wide-btn danger" id="deleteHistoryBtn" data-i18n="deleteHistory">Delete Chat History</button>
   <div class="drawer-label" data-i18n="tools">Tools</div>
   <button class="wide-btn tool-open" data-tool="email"><span class="ic" data-icon="mail"></span> <span data-i18n="email">Email</span></button>
-  <button class="wide-btn tool-open" data-tool="cv"><span class="ic" data-icon="file"></span> <span data-i18n="cvMaker">CV Maker</span></button>
   <button class="wide-btn tool-open" data-tool="weather"><span class="ic" data-icon="cloud"></span> <span data-i18n="weather">Weather</span></button>
   <button class="wide-btn tool-open" data-tool="reminders"><span class="ic" data-icon="clock"></span> <span data-i18n="reminders">Reminders</span></button>
+  <button class="wide-btn" data-tool120="brain"><span class="ic" data-icon="brain"></span> <span data-i18n="brainItem">Brain of Zella</span></button>
+  <button class="wide-btn" data-tool120="roleplay"><span class="ic" data-icon="smile"></span> <span data-i18n="roleplayItem">Roleplay</span></button>
+  <button class="wide-btn" data-tool120="more"><span class="ic" data-icon="star"></span> <span data-i18n="moreTools">More Tools</span></button>
+  <div class="drawer-label">ZELLA</div>
+  <button class="wide-btn" data-info="info" data-i18n="infoItem">Info</button>
+  <button class="wide-btn" data-info="credits" data-i18n="creditsItem">Credits</button>
+  <button class="wide-btn" data-info="about" data-i18n="aboutItem">About</button>
+  <button class="wide-btn" data-info="license" data-i18n="licenceItem">Licence</button>
   <button class="wide-btn" id="logoutBtn" data-i18n="logout">Logout</button>
 </aside>
 <div id="scrim" class="hidden"></div>
@@ -120,11 +127,6 @@
     <p id="recentChat" class="muted">Chat thudangiyittilla.</p>
     <button class="btn soft" id="recentOpen" data-i18n="openChat">Chat thurakku</button>
   </div>
-  <div class="row">
-    <button class="btn soft tool-open" data-tool="email"><span class="ic" data-icon="mail"></span> <span data-i18n="email">Email</span></button>
-    <button class="btn soft tool-open" data-tool="cv"><span class="ic" data-icon="file"></span> <span data-i18n="cvMaker">CV Maker</span></button>
-    <button class="btn soft" id="homeMusic"><span class="ic" data-icon="music"></span> <span data-i18n="music">Music</span></button>
-  </div>
 </section>
 
 <!-- OFFLINE -->
@@ -175,7 +177,16 @@
       <button class="btn soft game-open" data-game="memory"><span class="ic" data-icon="brain"></span> <span data-i18n="memory">Memory</span></button>
       <button class="btn soft game-open" data-game="guess"><span class="ic" data-icon="hash"></span> <span data-i18n="guessNumber">Guess Number</span></button>
       <button class="btn soft game-open" data-game="reaction"><span class="ic" data-icon="zap"></span> <span data-i18n="reaction">Reaction</span></button>
+      <button class="btn soft game-open" data-game="wordchain"><span class="ic" data-icon="chat"></span> <span data-i18n="wordChain">Word Chain</span></button>
+      <button class="btn soft game-open" data-game="movieguess"><span class="ic" data-icon="video"></span> <span data-i18n="movieGuess">Movie Guess</span></button>
+      <button class="btn soft game-open" data-game="numpuzzle"><span class="ic" data-icon="hash"></span> <span data-i18n="numberPuzzle">Number Puzzle</span></button>
     </div>
+    <label><span data-i18n="gameLevel">Game Level</span>
+      <select id="gameLevelSelect">
+        <option value="easy" data-i18n="easyWord">Easy</option>
+        <option value="medium" selected data-i18n="mediumWord">Medium</option>
+        <option value="hard" data-i18n="hardWord">Hard</option>
+      </select></label>
     <p class="muted small" id="gameChances"></p>
     <div id="gameArea"></div>
   </div>
@@ -204,6 +215,7 @@
   <div class="chips">
     <button class="chip" data-chip="chipHi">Hi</button><button class="chip" data-chip="chipJoke">Joke parayu</button>
     <button class="chip" data-chip="chipSong">Song parayu</button><button class="chip" data-chip="chipMotivation">Motivation</button>
+    <button class="chip" id="commandsChip"><span data-i18n="commands">Commands</span></button>
     <button class="chip" data-chip="chipStory">Katha parayu</button><button class="chip" data-chip="chipMovie">Movie suggest cheyyu</button>
   </div>
   <div id="messages"></div>
@@ -212,6 +224,7 @@
     <button class="btn soft" id="attachGallery"><span class="ic" data-icon="image"></span> <span data-i18n="gallery">Gallery</span></button>
     <button class="btn soft" id="attachFile"><span class="ic" data-icon="folder"></span> <span data-i18n="file">File</span></button>
   </div>
+  <div id="quoteBar" class="hidden"></div>
   <div class="composer">
     <button class="icon-btn" id="attachBtn" aria-label="Attach"><span class="ic" data-icon="plus"></span></button>
     <input id="msgInput" type="text" placeholder="Message Zella..." data-i18n-ph="msgPh" autocomplete="off">
@@ -276,7 +289,10 @@
 <!-- PROFILE / MENU -->
 <section id="screen-profile" class="screen hidden">
   <h2 data-i18n="settings">Settings</h2>
-  <div class="card">
+  <div id="settingsCats"></div>
+  <button class="btn soft hidden" id="settingsBack"><span data-i18n="backWord">Back</span></button>
+  <h3 id="settingsCatTitle" class="hidden"></h3>
+  <div class="card set-card" data-setcat="language">
     <b data-i18n="language">Language</b>
     <p class="tagline tagline-text">Ninte Malayali Assistant</p>
     <label><span data-i18n="chooseLanguage">Bhasha select cheyyu</span>
@@ -290,7 +306,7 @@
     <p class="muted small" data-i18n="languageNote">UI, chat replies, Zella voice ellaam ee bhashayil aakum.</p>
     <p class="error small hidden" id="langVoiceWarning"></p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="device">
     <b data-i18n="wakeTitle">Wake-up</b>
     <p class="muted small" id="wakeStatus"></p>
     <label><span data-i18n="wakeTimeLabel">Wake-up time</span><input id="wakeTimeInput" type="time"></label>
@@ -301,7 +317,7 @@
     <p class="muted small" data-i18n="wakeNote">Chat-ilum parayam: "ravile 10:30-nu ezhunelppikku" / "wake me at 7".</p>
     <p class="muted small" data-i18n="closedNote">Tab open aayirikkumbol mathram web version ezhunelppikkum. App closed aayalum ezhunelppikkan Android version venam.</p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="floating">
     <b data-i18n="avatarPhoto">Zella Avatar Photo</b>
     <div class="care-head" style="margin:.6rem 0">
       <img class="avatar-md skin-avatar" id="avatarPreview" src="/static/zella-avatar.jpg" alt="Zella avatar preview">
@@ -315,7 +331,7 @@
     <input type="file" id="avatarInput" class="hidden" accept="image/*">
     <input type="file" id="avatarCameraInput" class="hidden" accept="image/*" capture="user">
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="data">
     <b data-i18n="myProfile">My Profile</b>
     <label><span data-i18n="name">Name</span><input id="mpName"></label>
     <label><span data-i18n="phone">Phone</span><input id="mpPhone" maxlength="10"></label>
@@ -325,7 +341,7 @@
     <p class="muted small" id="mpLevel"></p>
     <button class="btn primary" id="mpSave" data-i18n="save">Save</button>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="audio">
     <b data-i18n="soundVoice">Sound &amp; Voice</b>
     <label class="switch-row"><span data-i18n="voiceReplies">Voice Replies</span> <input type="checkbox" id="voiceOnToggle" checked></label>
     <label><span data-i18n="voiceChoice">Voice Choice</span>
@@ -338,13 +354,13 @@
     <p class="error small hidden" id="setVoiceWarning"></p>
     <p class="muted small" data-i18n="musicNote">Music volume-um click sounds-um thazhe Music / Appearance cards-il undu.</p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="device">
     <b data-i18n="geminiConn">Gemini Connection</b>
     <p id="geminiStatus" class="muted">Status nokkunnu...</p>
     <button class="btn soft" id="geminiTestBtn" data-i18n="testConn">Test Connection</button>
     <p id="geminiTestOut" class="muted small"></p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="display">
     <b data-i18n="appearance">Appearance</b>
     <label class="switch-row"><span data-i18n="darkMode">Dark Mode</span> <input type="checkbox" id="darkToggle"></label>
     <label><span data-i18n="chatColour">Chat Colour</span>
@@ -369,7 +385,7 @@
       </select></label>
     <p class="muted small" data-i18n="gfxHint">Low is best for low-RAM phones. High gives full glow and animation.</p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="display">
     <b data-i18n="wallpaper">Wallpaper</b>
     <div class="row">
       <button class="btn soft" id="wpGallery" data-i18n="gallery">Gallery</button>
@@ -380,7 +396,7 @@
     <label><span data-i18n="opacity">Opacity</span> <span id="opacityVal">100%</span><input type="range" id="wpOpacity" min="0" max="100" value="100"></label>
     <input type="file" id="wpInput" class="hidden" accept="image/*">
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="audio">
     <b data-i18n="music">Music</b>
     <div class="row">
       <button class="btn soft track" data-track="0"><span class="ic" data-icon="moon"></span> <span data-i18n="dreamy">Dreamy</span></button>
@@ -390,10 +406,10 @@
     </div>
     <label><span data-i18n="volume">Volume</span><input type="range" id="musicVol" min="0" max="100" value="40"></label>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="floating">
     <b data-i18n="avatarSkin">Avatar Skin</b><div id="skinsMenu" class="skin-grid"></div>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="data">
     <b data-i18n="data">Data</b>
     <div class="row">
       <button class="btn soft" id="clearChatBtn" data-i18n="clearChat">Clear Chat</button>
@@ -401,20 +417,20 @@
     </div>
     <p class="muted small" data-i18n="dataNote">Face, voice, profile, chat, memory ellaam ee device-il mathram.</p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="device">
     <b data-i18n="deviceTitle">Device &amp; Security (Android)</b>
     <label class="switch-row"><span data-i18n="fingerprintUnlock">Fingerprint Unlock</span> <input type="checkbox" id="fingerprintToggle"></label>
     <label class="switch-row"><span data-i18n="nativeWake">Wake Alarm (app closed)</span> <input type="checkbox" id="nativeWakeToggle"></label>
     <label class="switch-row"><span data-i18n="overlayAvatar">Floating Avatar over other apps</span> <input type="checkbox" id="overlayToggle"></label>
     <p class="muted small" data-i18n="deviceNote">These need the Android app. On web, Zella will tell you honestly if they are not available.</p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="feedback">
     <b data-i18n="updateTitle">App Update</b>
-    <p class="muted small"><span data-i18n="versionLabel">Version</span> <b id="versionText">1.1.1</b></p>
+    <p class="muted small"><span data-i18n="versionLabel">Version</span> <b id="versionText">1.2.0</b></p>
     <button class="btn soft" id="updateCheckBtn" data-i18n="checkUpdate">Check for Update</button>
     <p class="muted small" id="updateOut"></p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="data">
     <b data-i18n="backupTitle">Backup &amp; Restore</b>
     <div class="row">
       <button class="btn soft" id="backupBtn" data-i18n="backupExport">Export Backup</button>
@@ -423,7 +439,7 @@
     <input type="file" id="restoreInput" class="hidden" accept="application/json,.json">
     <p class="muted small" data-i18n="backupNote">Backup is a JSON file. Face/voice registration is never included, for your security.</p>
   </div>
-  <div class="card">
+  <div class="card set-card" data-setcat="feedback">
     <b data-i18n="feedbackTitle">Feedback &amp; Suggestions</b>
     <div class="stars" id="feedbackStars" role="radiogroup" aria-label="Rating"></div>
     <label><span data-i18n="feedbackType">Type</span>
@@ -448,6 +464,7 @@
   <button data-nav="profile"><span class="ic" data-icon="settings"></span><span data-i18n="settings">Settings</span></button>
 </nav>
 
+<div id="floatBubble" class="hidden" role="status"></div>
 <img id="floatAvatar" class="skin-avatar hidden" src="/static/zella-avatar.jpg" alt="Zella">
 <div id="toast" class="hidden"></div>
 
@@ -473,7 +490,6 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/avatar.js"></script>
 <script>if(window.ZELLA_AVATAR)document.querySelectorAll('img[src="/static/zella-avatar.jpg"]').forEach(function(i){i.src=window.ZELLA_AVATAR});</script>
