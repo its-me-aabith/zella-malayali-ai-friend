@@ -1,10 +1,9 @@
 # ZELLA — Malayali AI Friend
 Created by Aabith · Version 1.0 (Rebuild)
 
-## Install from GitHub
+## Run cheyyan (simple steps)
 
-1. Ee repo-il **Code > Download ZIP** click cheythu extract cheyyu, allenkil `git clone https://github.com/its-me-aabith/zella-malayali-ai-friend.git`.
-2. Folder open cheyyu.
+1. Ee folder open cheyyu.
 2. Terminal-il:
    ```
    pip install -r requirements.txt
@@ -19,8 +18,8 @@ Created by Aabith · Version 1.0 (Rebuild)
 
 ## Gemini connect cheyyan
 
-1. `.env.example` copy cheythu `.env` ennu rename cheyyu.
-2. Athil `GEMINI_API_KEY=` enna line-il ninte key paste cheyyu (quotes venda).
+1. `.env` file open cheyyu.
+2. `GEMINI_API_KEY=` enna line-il ninte key paste cheyyu (quotes venda).
 3. Server restart cheyyu (Ctrl+C, pinne `python app.py`).
 4. Check cheyyan: http://127.0.0.1:5000/api/gemini/test
 
@@ -48,6 +47,15 @@ Key illa enkilum Zella offline brain vechu reply tharum.
 - Tools: weather, reminders, calculator, Wikipedia
 - Brain: padikku facts, jokes, songs, stories, movies, motivation,
   mood replies, light/fan/time — creator eppozhum Aabith
+- UI: website-style dark pink-purple glow, glass cards, glowing avatar
+  ring + online dot, pill buttons, smooth animations (bright mode-um undu)
+- Languages (Settings): English / Manglish (default) / Malayalam /
+  Hindi / Tamil — UI, chat replies, voice ellaam maarum
+- Wake-up: "ravile 10:30-nu ezhunelppikku" / "wake me at 7" — tab open
+  aayirikkumbol notification + voice greeting + snooze 5 min. App closed
+  aayalum ezhunelppikkan Android version venam (web limit)
+- License: LICENSE file nokku (personal use ok; rename/republish/sell
+  paadilla; "Created by Aabith" credit kalayaruthu)
 - Customize: bright/dark mode, own-photo wallpaper (blur/opacity),
   chat colour, 3 music tracks, click sounds, floating draggable avatar
 
@@ -56,7 +64,3 @@ Key illa enkilum Zella offline brain vechu reply tharum.
 Face, voice, profile, chat, memory ellaam ee device-ile browser
 localStorage-il mathram. Online mode-il Gemini use cheyyumbol chat text
 mathram Google-ilekku pokum. Email-um Google login-um ippo mock aanu.
-
-## Creator
-
-Created by **Aabith** · Instagram [@its.me_aabith_](https://www.instagram.com/its.me_aabith_)
