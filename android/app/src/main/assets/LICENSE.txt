@@ -1,0 +1,12 @@
+ZELLA — Malayali AI Friend
+Copyright (c) 2026 Aabith. All rights reserved.
+
+You may download, install, and use ZELLA for your own personal,
+non-commercial use.
+
+You may NOT, without written permission from Aabith:
+- rename, rebrand, or publish this project as your own;
+- redistribute, sell, or commercially use this code or artwork;
+- remove the "Created by Aabith" credit.
+
+ZELLA was created by Aabith (@its.me_aabith_).

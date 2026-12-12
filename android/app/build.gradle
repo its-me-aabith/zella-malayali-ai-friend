@@ -1,0 +1,50 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.aabith.zella"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.aabith.zella"
+        minSdk 24
+        targetSdk 34
+        versionCode 5
+        versionName "1.0.4"
+    }
+
+    buildTypes {
+        release {
+            // Debug signing so the APK installs directly from the website.
+            // No keystore or secret is stored in this repository.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ["/META-INF/{AL2.0,LGPL2.1}"]
+        }
+    }
+}
+
+// The avatar photo is kept as base64 text in the repo (text-only pushes);
+// decode it into assets before packaging.
+tasks.register("decodeAvatar") {
+    def b64File = file("src/main/assets/static/zella-avatar.jpg.b64")
+    def outFile = file("src/main/assets/static/zella-avatar.jpg")
+    inputs.file(b64File)
+    outputs.file(outFile)
+    doLast {
+        outFile.bytes = b64File.text.replaceAll("\\s", "").decodeBase64()
+    }
+}
+tasks.named("preBuild").configure { dependsOn("decodeAvatar") }
