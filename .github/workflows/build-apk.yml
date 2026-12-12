@@ -1,4 +1,5 @@
 name: Build ZELLA APK
+
 on:
   push:
     branches: [main]
@@ -22,11 +23,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK platform 34
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Accept SDK licenses
+        run: yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
