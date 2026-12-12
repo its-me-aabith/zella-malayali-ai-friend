@@ -19,7 +19,7 @@ rm -rf build && mkdir -p build/classes build/dex
 "$BT/aapt2" link -o build/zella-unsigned.apk \
   -I "$ANDROID_JAR" --manifest AndroidManifest.xml \
   -A assets --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 2 --version-name 1.0.1 build/res.zip
+  --version-code 4 --version-name 1.0.3 build/res.zip
 
 "$JAVA_HOME/bin/javac" -source 17 -target 17 -cp "$ANDROID_JAR" \
   -d build/classes src/com/aabith/zella/*.java
@@ -32,7 +32,7 @@ rm -rf build && mkdir -p build/classes build/dex
 if [ -f "$KEYSTORE" ] && [ -f "$PASS_FILE" ]; then
   ZELLA_KS_PASS="$(head -n1 "$PASS_FILE")" "$BT/apksigner" sign --ks "$KEYSTORE" \
     --ks-pass env:ZELLA_KS_PASS --key-pass env:ZELLA_KS_PASS \
-    --min-sdk-version 24 --v1-signing-enabled true --v2-signing-enabled true \
+    --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true \
     --v3-signing-enabled true --v4-signing-enabled false \
     --out ZELLA.apk build/zella-aligned.apk
   echo "signed release APK: ZELLA.apk"
