@@ -4,7 +4,7 @@
    picks one, low-RAM / few-core devices default to Low, others Medium.
    Applied as gfx-low|gfx-medium|gfx-high on <html> and <body> (style.css).
    "lite" is kept in sync with Low for the older low-RAM rules.
-   Face models already lazy-load only on Face Register/Verify. */
+   */
 const GFX_LEVELS = ["low", "medium", "high"];
 function gfxDefault() {
   const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
@@ -36,7 +36,7 @@ function applyGraphics(level) {
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const KEY = "zella2_state";
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 const avatarSrc = () => window.ZELLA_AVATAR || (window.ZELLA_ANDROID ? "static/zella-avatar.jpg" : "/static/zella-avatar.jpg");
 const LEVELS = [
   { lv: 1, name: "New", xp: 0 }, { lv: 2, name: "Friend", xp: 150 },
@@ -118,7 +118,7 @@ const DEFAULT = {
   profile: { name: "", phone: "", place: "", age: "", hobby: "" },
   xp: 0, skin: "classic", theme: "dark", chatColour: "#E75480",
   wallpaper: { data: "", blur: 0, opacity: 100 },
-  settings: { security: true, click: true, float: true, musicVol: 40, voice: "auto", speed: 1, voiceOn: true, lang: "manglish", fontSize: "normal", fingerprint: false, nativeWake: false, overlay: false },
+  settings: { click: true, float: true, musicVol: 40, voice: "auto", speed: 1, voiceOn: true, lang: "manglish", fontSize: "normal", fingerprint: false, nativeWake: false, overlay: false },
   wake: null,
   customAvatar: "",
   care: { hunger: 70, happiness: 70, energy: 80, cleanliness: 80, last: Date.now() },
@@ -127,7 +127,7 @@ const DEFAULT = {
   missionsClaimed: [], gamesWon: 0, tasksDone: 0,
   xpDay: { date: today(), chat: 0, care: 0, game: 0, msgs: [] }, cooldowns: {}, lastMsg: "", gameWins: {},
   facts: {}, reminders: [], drafts: [], sent: [],
-  chats: [], activeChat: null, faceDesc: null, voiceReg: false,
+  chats: [], activeChat: null,
   home: { light: false, fan: false }, loggedIn: false, tutorialDone: false, lastSeenDate: "", errorLog: [], feedbackRating: 0,
 };
 let S;
@@ -150,7 +150,8 @@ if (S.xpDay.date !== effToday()) S.xpDay = { date: effToday(), chat: 0, care: 0,
 if (!Array.isArray(S.xpDay.msgs)) S.xpDay.msgs = [];
 if (!S.gameWins || typeof S.gameWins !== "object") S.gameWins = {};
 try { const _l = localStorage.getItem("zella_lang"); if (_l && !S.settings.lang) S.settings.lang = _l; } catch {}
-if (S.faceDesc && S.faceDesc.photo) { S.faceDesc = null; } /* legacy photo face data removed for privacy */
+/* v1.3.1 migration: face recognition removed - purge any saved face/voice identity data so login can never be blocked by it. Fingerprint/PIN (Android) is the only lock. */
+delete S.faceDesc; delete S.voiceReg; delete S.settings.security;
 /* ---------- i18n: English / Manglish (default) / Malayalam / Hindi / Tamil ----------
    Order in every entry: [en, manglish, ml, hi, ta]. UI text, chat replies and
    voice all follow S.settings.lang (saved in localStorage). */
@@ -180,11 +181,6 @@ loginSub:["Your Zella is ready.","Ninte Zella ready aanu.","നിങ്ങള�
 name:["Name","Name","പേര്","नाम","பெயர்"], phoneNumber:["Phone Number","Phone Number","ഫോൺ നമ്പർ","फ़ोन नंबर","தொலைபேசி எண்"],
 namePh:["Your name","Ninte peru","നിങ്ങളുടെ പേര്","आपका नाम","உங்கள் பெயர்"],
 phonePh:["10-digit number","10-digit number","10 അക്ക നമ്പർ","10 अंकों का नंबर","10 இலக்க எண்"],
-faceRegister:["Face Register","Face Register","മുഖം രജിസ്റ്റർ","चेहरा रजिस्टर","முகம் பதிவு"],
-voiceRegister:["Voice Register","Voice Register","ശബ്ദം രജിസ്റ്റർ","आवाज़ रजिस्टर","குரல் பதிவு"],
-faceVerify:["Face Verify","Face Verify","മുഖം പരിശോധിക്കൂ","चेहरा सत्यापित करें","முகம் சரிபார்"],
-voiceVerify:["Voice Verify","Voice Verify","ശബ്ദം പരിശോധിക്കൂ","आवाज़ सत्यापित करें","குரல் சரிபார்"],
-securityNote:["Security settings can be changed only in Settings after login.","Security settings login kazhinju Settings-il mathram maattam.","സുരക്ഷാ ക്രമീകരണങ്ങൾ ലോഗിനിന് ശേഷം ക്രമീകരണങ്ങളിൽ മാത്രം മാറ്റാം.","सुरक्षा सेटिंग्स लॉगिन के बाद केवल सेटिंग्स में बदल सकते हैं.","பாதுகாப்பு அமைப்புகளை உள்நுழைந்த பிறகு அமைப்புகளில் மட்டுமே மாற்ற முடியும்."],
 continue:["Continue","Continue","തുടരൂ","जारी रखें","தொடர்"],
 continueGoogle:["Continue with Google","Continue with Google","Google ഉപയോഗിച്ച് തുടരൂ","Google से जारी रखें","Google உடன் தொடர்"],
 createdBy:["Created by Aabith","Created by Aabith","ആബിത് സൃഷ്ടിച്ചത്","आबिथ द्वारा बनाया गया","ஆபித் உருவாக்கியது"],
@@ -212,9 +208,6 @@ dailyMissions:["Daily Missions","Daily Missions","ദൈനംദിന ദൗ�
 skins:["Skins","Skins","സ്കിന്നുകൾ","स्किन","ஸ்கின்கள்"], miniGames:["Mini Games","Mini Games","ചെറിയ ഗെയിമുകൾ","छोटे खेल","சிறு விளையாட்டுகள்"],
 memory:["Memory","Memory","ഓർമ്മ","याददाश्त","நினைவு"], guessNumber:["Guess Number","Guess Number","നമ്പർ ഊഹിക്കൂ","नंबर सोचो","எண்ணை யூகி"],
 reaction:["Reaction","Reaction","പ്രതികരണം","प्रतिक्रिया","எதிர்வினை"],
-faceVoice:["Face / Voice","Face / Voice","മുഖം / ശബ്ദം","चेहरा / आवाज़","முகம் / குரல்"],
-faceRe:["Face Re-register","Face Re-register","മുഖം വീണ്ടും രജിസ്റ്റർ","चेहरा फिर से रजिस्टर","முகம் மீண்டும் பதிவு"],
-voiceRe:["Voice Re-register","Voice Re-register","ശബ്ദം വീണ്ടും രജിസ്റ്റർ","आवाज़ फिर से रजिस्टर","குரல் மீண்டும் பதிவு"],
 camera:["Camera","Camera","ക്യാമറ","कैमरा","கேமரா"], gallery:["Gallery","Gallery","ഗാലറി","गैलरी","கேலரி"],
 file:["File","File","ഫയൽ","फ़ाइल","கோப்பு"],
 msgPh:["Message Zella...","Message Zella...","സെല്ലയ്ക്ക് സന്ദേശം...","ज़ेला को संदेश...","ஜெல்லாவுக்கு செய்தி..."],
@@ -272,7 +265,6 @@ pink:["Pink","Pink","പിങ്ക്","गुलाबी","இளஞ்ச�
 green:["Green","Green","പച്ച","हरा","பச்சை"], purple:["Purple","Purple","പർപ്പിൾ","बैंगनी","ஊதா"],
 floatingAvatar:["Floating Avatar","Floating Avatar","ഫ്ലോട്ടിംഗ് അവതാർ","फ्लोटिंग अवतार","மிதக்கும் அவதார்"],
 clickSounds:["Button Click Sounds","Button Click Sounds","ബട്ടൺ ക്ലിക്ക് ശബ്ദങ്ങൾ","बटन क्लिक ध्वनि","பொத்தான் கிளிக் ஒலிகள்"],
-security:["Security","Security","സുരക്ഷ","सुरक्षा","பாதுகாப்பு"],
 wallpaper:["Wallpaper","Wallpaper","വാൾപേപ്പർ","वॉलपेपर","வால்பேப்பர்"],
 default:["Default","Default","ഡിഫോൾട്ട്","डिफ़ॉल्ट","இயல்புநிலை"],
 blur:["Blur","Blur","ബ്ലർ","धुंधलापन","மங்கல்"], opacity:["Opacity","Opacity","അതാര്യത","अपारदर्शिता","ஒளிபுகா தன்மை"],
@@ -283,9 +275,9 @@ avatarSkin:["Avatar Skin","Avatar Skin","അവതാർ സ്കിൻ","अ�
 data:["Data","Data","ഡാറ്റ","डेटा","தரவு"],
 clearChat:["Clear Chat","Clear Chat","ചാറ്റ് മായ്ക്കൂ","चैट साफ़ करें","சாட்டை அழி"],
 clearAllData:["Clear All Data","Clear All Data","എല്ലാ ഡാറ്റയും മായ്ക്കൂ","सारा डेटा साफ़ करें","எல்லா தரவையும் அழி"],
-dataNote:["Face, voice, profile, chat and memory stay only on this device.","Face, voice, profile, chat, memory ellaam ee device-il mathram.","മുഖം, ശബ്ദം, പ്രൊഫൈൽ, ചാറ്റ്, ഓർമ്മ എല്ലാം ഈ ഉപകരണത്തിൽ മാത്രം.","चेहरा, आवाज़, प्रोफ़ाइल, चैट और यादें केवल इस डिवाइस पर रहती हैं।","முகம், குரல், சுயவிவரம், சாட், நினைவு எல்லாம் இந்த சாதனத்தில் மட்டுமே."],
+dataNote:["Profile, chat and memory stay only on this device.","Profile, chat, memory ellaam ee device-il mathram.","പ്രൊഫൈൽ, ചാറ്റ്, ഓർമ്മ എല്ലാം ഈ ഉപകരണത്തിൽ മാത്രം.","प्रोफ़ाइल, चैट और यादें केवल इस डिवाइस पर रहती हैं।","சுயவிவரம், சாட், நினைவு எல்லாம் இந்த சாதனத்தில் மட்டுமே."],
 aboutTitle:["Info / Credits / About","Info / Credits / About","വിവരങ്ങൾ / ക്രെഡിറ്റ്സ് / കുറിച്ച്","जानकारी / क्रेडिट / बारे में","தகவல் / கிரெடிட்ஸ் / பற்றி"],
-aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.3.0 First Version · Core Friend: care, levels, chat, Brain memory, voice, floating avatar, app controls, weather, reminders.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.3.0 First Version · Core Friend: care, levels, chat, Brain memory, voice, floating avatar, app controls, weather, reminders.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.3.0 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.2.0 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.2.0 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, வானிலை, நினைவூட்டல்கள், நினைவு."],
+aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.3.1 First Version · Core Friend: care, levels, chat, Brain memory, voice, floating avatar, app controls, weather, reminders.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.3.1 First Version · Core Friend: care, levels, chat, Brain memory, voice, floating avatar, app controls, weather, reminders.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.3.1 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.3.1 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.3.1 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, வானிலை, நினைவூட்டல்கள், நினைவு."],
 followCreator:["Follow Creator","Follow Creator","സ്രഷ്ടാവിനെ ഫോളോ ചെയ്യൂ","निर्माता को फॉलो करें","உருவாக்கியவரைப் பின்தொடர்"],
 viewLicense:["License","License","ലൈസൻസ്","लाइसेंस","உரிமம்"],
 creatorLine:["Creator @its.me_aabith_","Creator @its.me_aabith_","സ്രഷ്ടാവ് @its.me_aabith_","निर्माता @its.me_aabith_","உருவாக்கியவர் @its.me_aabith_"],
@@ -337,10 +329,6 @@ super:["Super!","Super!","സൂപ്പർ!","सुपर!","சூப்ப�
 yes:["Yes","Yes","അതെ","हाँ","ஆம்"], close:["Close","Close","അടയ്ക്കൂ","बंद करें","மூடு"],
 cancel:["Cancel","Cancel","റദ്ദാക്കൂ","रद्द करें","ரத்து செய்"],
 verified:["Verified","Verified","പരിശോധിച്ചു","सत्यापित","சரிபார்க்கப்பட்டது"],
-notVerified:["Not verified","Not verified","പരിശോധിച്ചിട്ടില്ല","सत्यापित नहीं","சரிபார்க்கவில்லை"],
-registered:["Registered","Registered","രജിസ്റ്റർ ചെയ്തു","रजिस्टर हुआ","பதிவு செய்யப்பட்டது"],
-notRegistered:["Not registered","Register cheythittilla","രജിസ്റ്റർ ചെയ്തിട്ടില്ല","रजिस्टर नहीं हुआ","பதிவு செய்யவில்லை"],
-faceWord:["Face","Face","മുഖം","चेहरा","முகம்"], voiceWord:["Voice","Voice","ശബ്ദം","आवाज़","குரல்"],
 speaking:["Speaking...","Speaking...","സംസാരിക്കുന്നു...","बोल रही हूँ...","பேசுகிறேன்..."],
 listening:["Listening...","Listening...","കേൾക്കുന്നു...","सुन रही हूँ...","கேட்கிறேன்..."],
 micHint:["Tap the mic and speak","Mic amarthi samsaarikkuka","മൈക്ക് അമർത്തി സംസാരിക്കൂ","माइक दबाकर बोलें","மைக்கை அழுத்திப் பேசுங்கள்"],
@@ -375,8 +363,6 @@ musicPaused:["Music paused","Music pause cheythu","സംഗീതം നിർ�
 musicPlaying:["{name} playing","{name} play cheyyunnu","{name} പ്ലേ ചെയ്യുന്നു","{name} बज रहा है","{name} இயங்குகிறது"],
 avatarChanged:["Zella avatar changed","Zella avatar maatti","സെല്ലയുടെ അവതാർ മാറ്റി","ज़ेला अवतार बदला","ஜெல்லா அவதார் மாற்றப்பட்டது"],
 avatarReset:["Default Zella avatar restored","Default Zella avatar veendum vechu","ഡിഫോൾട്ട് സെല്ല അവതാർ വീണ്ടും വെച്ചു","डिफ़ॉल्ट ज़ेला अवतार वापस रखा","இயல்புநிலை ஜெல்லா அவதார் மீண்டும் வைக்கப்பட்டது"],
-securityOn:["Security ON","Security ON","സുരക്ഷ ഓൺ","सुरक्षा चालू","பாதுகாப்பு இயக்கம்"],
-securityOff:["Security OFF","Security OFF","സുരക്ഷ ഓഫ്","सुरक्षा बंद","பாதுகாப்பு நிறுத்தம்"],
 voiceOn:["Voice replies ON","Voice replies ON","ശബ്ദ മറുപടികൾ ഓൺ","आवाज़ जवाब चालू","குரல் பதில்கள் இயக்கம்"],
 voiceOff:["Voice replies OFF","Voice replies OFF","ശബ്ദ മറുപടികൾ ഓഫ്","आवाज़ जवाब बंद","குரல் பதில்கள் நிறுத்தம்"],
 callEnded:["Call ended","Call end cheythu","കോൾ അവസാനിപ്പിച്ചു","कॉल खत्म हुई","அழைப்பு முடிந்தது"],
@@ -408,9 +394,7 @@ speedChanged:["Speed changed.","Speed maatti.","വേഗത മാറ്റി.
 liveStarted:["Live loop started. Please speak.","Live loop thudangi. Samsaarikkuka.","ലൈവ് ലൂപ്പ് തുടങ്ങി. സംസാരിക്കൂ.","लाइव लूप शुरू हुआ। बोलिए।","நேரடி லூப் தொடங்கியது. பேசுங்கள்."],
 nameEnter:["Enter your name","Name adikku","പേര് അടിക്കൂ","नाम लिखें","பெயரை எழுதுங்கள்"],
 phone10Err:["Phone number must be 10 digits","Phone number 10 digit venam","ഫോൺ നമ്പറിന് 10 അക്കം വേണം","फ़ोन नंबर 10 अंकों का होना चाहिए","தொலைபேசி எண் 10 இலக்கங்கள் வேண்டும்"],
-verifyProfile:["Verification is needed to change the profile.","Profile maattan verification venam.","പ്രൊഫൈൽ മാറ്റാൻ പരിശോധന വേണം.","प्रोफ़ाइल बदलने के लिए सत्यापन चाहिए।","சுயவிவரத்தை மாற்ற சரிபார்ப்பு தேவை."],
 googleFirst:["First enter your name and 10-digit phone, then tap Continue.","Aadyam name-um 10-digit phone-um adichu Continue cheyyu.","ആദ്യം പേരും 10 അക്ക ഫോണും അടിച്ച് തുടരൂ അമർത്തൂ.","पहले नाम और 10 अंकों का फ़ोन लिखकर जारी रखें दबाएँ।","முதலில் பெயரும் 10 இலக்க தொலைபேசியும் எழுதி தொடர் அழுத்துங்கள்."],
-verifyAgain:["Please verify again: tap Continue and the face/voice check will come.","Veendum verify cheyyanam: Continue amarthu, face/voice check varum.","വീണ്ടും പരിശോധിക്കണം: തുടരൂ അമർത്തൂ, മുഖം/ശബ്ദ പരിശോധന വരും.","फिर सत्यापित करें: जारी रखें दबाएँ, चेहरा/आवाज़ जाँच आएगी।","மீண்டும் சரிபார்க்கவும்: தொடர் அழுத்துங்கள், முகம்/குரல் சரிபார்ப்பு வரும்."],
 welcomeBackSay:["{wish} {name}, welcome back.","{wish} {name}, welcome back.","{wish} {name}, വീണ്ടും സ്വാഗതം.","{wish} {name}, फिर से स्वागत है।","{wish} {name}, மீண்டும் வரவேற்கிறோம்."],
 
 /* ---- v1.1.0 strings ---- */
@@ -445,7 +429,7 @@ updateOffline:["Could not check for updates. Check your internet and try again."
 backupTitle:["Backup & Restore","Backup & Restore","ബാക്കപ്പും പുനഃസ്ഥാപനവും","बैकअप और रिस्टोर","காப்புப்பிரதி & மீட்பு"],
 backupExport:["Export Backup","Backup export cheyyu","ബാക്കപ്പ് എക്സ്പോർട്ട് ചെയ്യൂ","बैकअप निर्यात करें","காப்புப்பிரதி ஏற்றுமதி"],
 backupImport:["Import Backup","Backup import cheyyu","ബാക്കപ്പ് ഇമ്പോർട്ട് ചെയ്യൂ","बैकअप आयात करें","காப்புப்பிரதி இறக்குமதி"],
-backupNote:["Backup is a JSON file. Face/voice registration is never included, for your security.","Backup oru JSON file aanu. Face/voice registration security-kku vendi ulppeduthilla.","ബാക്കപ്പ് ഒരു JSON ഫയലാണ്. സുരക്ഷയ്ക്കായി മുഖം/ശബ്ദ രജിസ്ട്രേഷൻ ഒരിക്കലും ഉൾപ്പെടുത്തില്ല.","बैकअप एक JSON फ़ाइल है। सुरक्षा के लिए चेहरा/आवाज़ पंजीकरण कभी शामिल नहीं होता।","காப்புப்பிரதி ஒரு JSON கோப்பு. பாதுகாப்பிற்காக முகம்/குரல் பதிவு சேர்க்கப்படாது."],
+backupNote:["Backup is a JSON file with your profile, chat and memory.","Backup oru JSON file aanu - profile, chat, memory athil undaakum.","ബാക്കപ്പ് ഒരു JSON ഫയലാണ് — പ്രൊഫൈൽ, ചാറ്റ്, ഓർമ്മ അതിലുണ്ടാകും.","बैकअप एक JSON फ़ाइल है — प्रोफ़ाइल, चैट और यादें उसमें होती हैं।","காப்புப்பிரதி ஒரு JSON கோப்பு — சுயவிவரம், சாட், நினைவு அதில் இருக்கும்."],
 backupDone:["Backup file downloaded.","Backup file download aayi.","ബാക്കപ്പ് ഫയൽ ഡൗൺലോഡ് ആയി.","बैकअप फ़ाइल डाउनलोड हुई।","காப்புப்பிரதி கோப்பு பதிவிறங்கியது."],
 restoreDone:["Backup restored. Zella will restart now.","Backup restore aayi. Zella restart aakum.","ബാക്കപ്പ് പുനഃസ്ഥാപിച്ചു. സെല്ല ഇപ്പോൾ പുനരാരംഭിക്കും.","बैकअप रिस्टोर हुआ। ज़ेला अब फिर शुरू होगी।","காப்புப்பிரதி மீட்கப்பட்டது. ஜெல்லா மீண்டும் தொடங்கும்."],
 restoreBad:["That file is not a valid ZELLA backup.","Aa file sheriyaya ZELLA backup alla.","ആ ഫയൽ ശരിയായ ZELLA ബാക്കപ്പ് അല്ല.","वह फ़ाइल सही ZELLA बैकअप नहीं है।","அந்தக் கோப்பு சரியான ZELLA காப்புப்பிரதி அல்ல."],
@@ -1130,8 +1114,6 @@ function fillProfile() {
   const pct = filled * 25;
   $("#profilePct").textContent = pct + "%";
   $("#profileRing").style.strokeDashoffset = 213.6 * (1 - pct / 100);
-  $("#verifyStatus").textContent =
-    t("faceWord") + ": " + t(S.faceDesc ? "verified" : "notVerified") + " · " + t("voiceWord") + ": " + t(S.voiceReg ? "verified" : "notVerified");
 }
 $("#profileSave").onclick = () => {
   S.profile.name = $("#pfName").value.trim(); S.profile.place = $("#pfPlace").value.trim();
@@ -1142,7 +1124,7 @@ function fillMenuProfile() {
   $("#mpName").value = S.profile.name; $("#mpPhone").value = S.profile.phone;
   $("#mpPlace").value = S.profile.place; $("#mpAge").value = S.profile.age; $("#mpHobby").value = S.profile.hobby;
   $("#floatToggle").checked = S.settings.float; $("#clickToggle").checked = S.settings.click;
-  $("#securityToggle2").checked = S.settings.security; $("#musicVol").value = S.settings.musicVol;
+  $("#musicVol").value = S.settings.musicVol;
   syncVoiceControls(); updateVoiceWarning(); refreshGeminiStatus();
   renderXP();
 }
@@ -1162,7 +1144,6 @@ $("#avatarCameraBtn").onclick = () => $("#avatarCameraInput").click();
 $("#avatarResetBtn").onclick = () => { S.customAvatar = ""; save(); applySkin(); toast(t("avatarReset")); };
 $("#floatToggle").onchange = (e) => { S.settings.float = e.target.checked; save(); show(currentScreen); };
 $("#clickToggle").onchange = (e) => { S.settings.click = e.target.checked; save(); };
-$("#securityToggle2").onchange = (e) => { S.settings.security = e.target.checked; save(); toast(t(e.target.checked ? "securityOn" : "securityOff")); };
 $("#musicVol").oninput = (e) => { S.settings.musicVol = +e.target.value; save();
   if (musicGain) musicGain.gain.value = S.settings.musicVol / 100 * 0.16; };
 $$(".track").forEach((b) => b.onclick = () => playMusic(+b.dataset.track));
@@ -1171,7 +1152,7 @@ $("#clearChatBtn").onclick = () => confirmModal("Clear Chat", "Ella chat history
   S.chats = []; S.activeChat = null; save(); renderMessages(); renderChatList(); toast("Chat clear cheythu");
 });
 $("#clearDataBtn").onclick = () => confirmModal("Clear All Data",
-  "Profile, XP, chat, memory, face, voice ellaam delete aakum. Sure aano?", "Yes, delete all", () => {
+  "Profile, XP, chat, memory ellaam delete aakum. Sure aano?", "Yes, delete all", () => {
     localStorage.removeItem(KEY); location.reload();
   });
 
@@ -1803,7 +1784,7 @@ function listenOnce(onResult, recLang, opts = {}) {
     };
     r.onend = () => {
       if (finished) return;
-      /* keep listening for the full phrase (voice register / long speech) */
+      /* keep listening for the full phrase (long speech) */
       if (opts.continuous && Date.now() - startedAt < maxMs && restarts < 6 &&
           !(opts.until && opts.until((finalText + " " + interimText).trim()))) {
         restarts++; setTimeout(startRec, 200); return;
@@ -2075,179 +2056,25 @@ $$(".tool-open").forEach((b) => b.onclick = () => {
   ({ email: openEmail, weather: openWeather, reminders: openReminders })[b.dataset.tool]();
 });
 
-/* ---------- face register / verify ---------- */
-let camStream = null, faceModels = null;
+/* Video-call camera stream (stopped when the modal closes). */
+let camStream = null;
 function stopCamera() {
   if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
 }
-const FACE_LIB_110 = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js";
-function loadScript120(src) {
-  return new Promise((res) => {
-    const sc = document.createElement("script");
-    sc.src = src; sc.onload = () => res(!!window.faceapi);
-    sc.onerror = () => res(false); document.head.appendChild(sc);
-  });
-}
-async function loadFaceModels() {
-  if (!window.faceapi) {
-    /* v1.2.0: bundled library first (offline APK / web static), CDN only as web fallback */
-    const localFirst = window.AndroidBridge || window.ZELLA_ANDROID
-      ? ["static/face-api.js", "/static/face-api.js"]
-      : ["/static/face-api.js", "static/face-api.js"];
-    let ok = false;
-    for (const src of localFirst) { ok = await loadScript120(src); if (ok) break; }
-    if (!ok && !(window.AndroidBridge || window.ZELLA_ANDROID)) ok = await loadScript120(FACE_LIB_110);
-    if (!ok) return false;
-  }
-  if (!faceModels) {
-    /* APK: models bundled in assets (relative "models"); web: local weights, then CDN */
-    const candidates = (window.AndroidBridge || window.ZELLA_ANDROID)
-      ? ["models", "/static/models"]
-      : ["/static/models", "models",
-         "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights"];
-    faceModels = (async () => {
-      for (const url of candidates) {
-        try {
-          await Promise.all([
-            faceapi.nets.tinyFaceDetector.loadFromUri(url),
-            faceapi.nets.faceLandmark68Net.loadFromUri(url),
-            faceapi.nets.faceRecognitionNet.loadFromUri(url),
-          ]);
-          return true;
-        } catch {}
-      }
-      return false;
-    })();
-  }
-  return faceModels;
-}
-function faceFlow(mode) { /* descriptor only; never saves a photo, never self-confirm */
-  return new Promise((resolve) => {
-    let settled = false;
-    const done = (v) => { if (!settled) { settled = true; resolve(v); } };
-    openModal(mode === "register" ? "Face Register" : "Face Verify", `
-      <video class="cam" id="faceVideo" autoplay playsinline muted></video>
-      <p class="muted small" id="faceMsg">Camera nokki nikkuka, nalla light venam.</p>
-      <div class="row"><button class="btn primary" id="faceCapture" disabled>${mode === "register" ? "Capture & Save" : "Verify"}</button>
-      <button class="btn soft" id="faceCancel">Cancel</button></div>`);
-    const video = $("#faceVideo"), msg = $("#faceMsg"), capBtn = $("#faceCapture");
-    if (!navigator.mediaDevices?.getUserMedia) {
-      msg.textContent = "Ee browser-il camera illa. Chrome-il try cheyyu.";
-    } else {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
-        .then((st) => { camStream = st; video.srcObject = st; capBtn.disabled = false; })
-        .catch(() => { msg.textContent = "Camera permission kittiyilla. Browser settings-il allow cheythu veendum try cheyyu."; });
-    }
-    $("#faceCancel").onclick = () => { closeModal(); done(false); };
-    capBtn.onclick = async () => {
-      if (!video.videoWidth) { msg.textContent = "Camera ready alla. Kurachu wait cheythu veendum try cheyyu."; return; }
-      capBtn.disabled = true; msg.textContent = "Face nokkunnu...";
-      if (!(await loadFaceModels())) {
-        msg.textContent = "Face model load aayilla. App update cheythittundo ennu nokku, camera permission-um nalla light-um check cheythu Retry amarthu. (Offline model app-ile thanne undaakanam.)";
-        capBtn.disabled = false; capBtn.textContent = "Retry"; faceModels = null; return;
-      }
-      const c = document.createElement("canvas");
-      c.width = video.videoWidth; c.height = video.videoHeight;
-      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
-      let desc = null;
-      try {
-        const r = await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions())
-          .withFaceLandmarks().withFaceDescriptor();
-        if (r) desc = Array.from(r.descriptor);
-      } catch {}
-      if (!desc) {
-        msg.textContent = "Face kandilla. Nalla light-il camera nokki veendum try cheyyu.";
-        capBtn.disabled = false; return;
-      }
-      if (mode === "register") {
-        S.faceDesc = { desc }; save(); closeModal(); renderRegStatus();
-        toast("Face register cheythu"); speak("Face register cheythu."); done(true); return;
-      }
-      const saved = S.faceDesc;
-      if (!saved?.desc) { closeModal(); toast("Face register cheythittilla"); done(false); return; }
-      let sum = 0;
-      saved.desc.forEach((v, i) => { sum += (v - desc[i]) ** 2; });
-      closeModal();
-      if (Math.sqrt(sum) < 0.5) { toast("Hai " + userName() + "!"); done(true); }
-      else { strangerBlock(); done(false); }
-    };
-  });
-}
-function strangerBlock() {
-  const msg = "You are not " + userName() + "!";
-  openModal(msg,
-    `<p style="color:#d32f2f;font-weight:700">${esc(msg)}</p>
-     <button class="btn primary" onclick="closeModal()">OK</button>`);
-  speak(msg);
-}
 
-/* ---------- voice register / verify ---------- */
-function voiceFlow(mode) {
-  return new Promise((resolve) => {
-    const name = ($("#loginName").value || "").trim() || userName();
-    const phrase = "Hai Zella njan " + name + " aanu";
-    openModal(mode === "register" ? "Voice Register" : "Voice Verify", `
-      <p>Parayu: <b>"${esc(phrase)}"</b></p>
-      <p class="muted" id="voiceFlowMsg">Ready aakumbol button amarthu</p>
-      <div class="row"><button class="btn primary" id="voiceFlowBtn">${icon("mic")}Kelu</button>
-      <button class="btn soft" id="voiceFlowCancel">Cancel</button></div>`);
-    $("#voiceFlowCancel").onclick = () => { closeModal(); resolve(false); };
-    $("#voiceFlowBtn").onclick = () => {
-      $("#voiceFlowMsg").textContent = "Kelkkunnu... muzhuvan parayu";
-      listenOnce((text) => {
-        if (voicePhraseMatch110(text, name)) {
-          if (mode === "register") { S.voiceReg = true; save(); renderRegStatus(); toast("Voice register cheythu"); }
-          else toast("Hai " + name + "!");
-          closeModal(); resolve(true);
-        } else if (mode === "verify" && text) {
-          closeModal(); strangerBlock(); resolve(false);
-        } else {
-          $("#voiceFlowMsg").textContent = "Kettilla: \"" + (text || "...") + "\" — veendum parayu: " + phrase;
-        }
-      }, "ml-IN", { continuous: true, maxMs: 10000,
-        until: (shown) => voicePhraseMatch110(shown, name),
-        onInterim: (shown) => { $("#voiceFlowMsg").textContent = shown; } });
-    };
-  });
-}
-function renderRegStatus() {
-  $("#regStatus").textContent =
-    t("faceWord") + ": " + t(S.faceDesc ? "registered" : "notRegistered") +
-    " · " + t("voiceWord") + ": " + t(S.voiceReg ? "registered" : "notRegistered");
-  $("#faceBtn").innerHTML = icon("smile") + t(S.faceDesc ? "faceVerify" : "faceRegister");
-  $("#voiceBtn").innerHTML = icon("mic") + t(S.voiceReg ? "voiceVerify" : "voiceRegister");
-  fillProfile();
-}
-$("#faceBtn").onclick = () => faceFlow(S.faceDesc ? "verify" : "register");
-$("#voiceBtn").onclick = () => voiceFlow(S.voiceReg ? "verify" : "register");
-$("#faceReBtn").onclick = () => faceFlow("register");
-$("#voiceReBtn").onclick = () => voiceFlow("register");
-
-/* ---------- login ---------- */
-const isRegistered = () => !!(S.faceDesc || S.voiceReg);
-async function verifyIdentity() {
-  if (!S.settings.security) return true;
-  if (S.faceDesc && !(await faceFlow("verify"))) return false;
-  if (S.voiceReg && !(await voiceFlow("verify"))) return false;
-  return true;
-}
-async function enterApp() {
-  if (!(await verifyIdentity())) { S.loggedIn = false; save(); show("login"); return; }
+/* ---------- login ----------
+   Name + phone + Continue only - nothing blocks login. The only lock is
+   the optional Android fingerprint / device PIN (Settings > Device). */
+function enterApp() {
   S.loggedIn = true; save(); show("home"); refreshGeminiStatus();
   speak(t("welcomeBackSay", { wish: wishNow().label, name: userName() }));
   maybeTutorial110();
 }
-$("#continueBtn").onclick = async () => {
+$("#continueBtn").onclick = () => {
   const name = $("#loginName").value.trim(), phone = $("#loginPhone").value.trim();
   if (!name) { $("#loginError").textContent = t("nameEnter"); return; }
   if (!/^\d{10}$/.test(phone)) { $("#loginError").textContent = t("phone10Err"); return; }
   $("#loginError").textContent = "";
-  const profileDiffers = (S.profile.name && S.profile.name !== name) ||
-    (S.profile.phone && S.profile.phone !== phone);
-  if (isRegistered() && profileDiffers && !(await verifyIdentity())) {
-    $("#loginError").textContent = t("verifyProfile");
-    return;
-  }
   S.profile.name = name; S.profile.phone = phone; save();
   enterApp();
 };
@@ -2286,7 +2113,7 @@ function applyLanguageBase110() {
   /* re-render dynamic, already-translated surfaces */
   renderXP(); renderHome(); renderMeters(); renderMissions(); renderSkins();
   renderChatList(); renderMessages(); renderGameChances(); fillProfile();
-  renderRegStatus(); syncLiveBtn(); updateVoiceWarning(); renderWakeStatus();
+  syncLiveBtn(); updateVoiceWarning(); renderWakeStatus();
   if (!speaking) setVoiceUI("");
 }
 $("#langSelect").onchange = (e) => {
@@ -2384,12 +2211,9 @@ function init() {
   applyTheme(); applyLanguage(); applySkin(); renderXP(); renderSkins(); renderMissions(); renderMeters();
   $("#loginName").value = S.profile.name; $("#loginPhone").value = S.profile.phone;
   syncVoiceControls(); syncLiveBtn(); renderGameChances();
-  renderRegStatus(); decayCare(); renderMeters(); updateVoiceWarning(); refreshGeminiStatus();
+  decayCare(); renderMeters(); updateVoiceWarning(); refreshGeminiStatus();
   if ("speechSynthesis" in window) speechSynthesis.getVoices();
-  if (S.loggedIn && isRegistered() && S.settings.security) {
-    S.loggedIn = false; save(); show("login");
-    $("#loginError").textContent = t("verifyAgain");
-  } else show(S.loggedIn ? "home" : "login");
+  show(S.loggedIn ? "home" : "login");
   checkWake(true); /* passed while closed -> greet on open, noting missed */
 }
 init();
@@ -2456,31 +2280,6 @@ function evalExprBase110(expr) {
   }
   try { const v = parseExpr(); skip(); return i >= src.length ? v : null; }
   catch { return null; }
-}
-
-/* voice-register phrase match: full phrase, normalized, name variants */
-function voicePhraseMatch110(text, name) {
-  const norm = normalizeTranscript(text).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
-  if (!norm) return false;
-  const n = String(name || "").toLowerCase().replace(/[^a-z ]/g, "").trim();
-  if (!n) return false;
-  const squash = (x) => x.replace(/(.)\1+/g, "$1").replace(/[aeiou]/g, "");
-  const tokens = norm.split(" ");
-  const nameHit = n.split(" ").every((part) =>
-    tokens.some((tok) => tok === part || squash(tok) === squash(part) ||
-      (part.length > 3 && (tok.startsWith(part.slice(0, 4)) || part.startsWith(tok.slice(0, 4)) && tok.length > 3))));
-  const frameHit = /(zella|sella|jella)/.test(norm) || /(njan|naan|nan)/.test(norm) ||
-    /(aanu|anu|aan|hai|hi|hello)/.test(norm);
-  if (nameHit && frameHit) return true;
-  /* ml-IN speech recognition returns Malayalam script, name included */
-  try {
-    const rawText = String(text || "");
-    const mlName = manglishToMalayalam(n);
-    const mlFrame = /(സെല്ല|ഞാൻ|ആണ്|ഹായ്)/.test(rawText);
-    const skel = (x) => x.replace(/[ൻൺർൽൾൿ]/g, (c) => ({ "ൻ": "ന", "ൺ": "ണ", "ർ": "ര", "ൽ": "ല", "ൾ": "ള", "ൿ": "ക" })[c]).replace(/[\u0D3E-\u0D4D\u0D57]/g, "");
-    if (mlFrame && mlName && skel(rawText).includes(skel(mlName))) return true;
-  } catch {}
-  return false;
 }
 
 /* ---------- language detection ---------- */
@@ -2978,7 +2777,7 @@ const SCREEN_HELP_110 = {
   voice: { en: "Live Voice: tap Listen and speak, or Live Loop for continuous conversation. I reply in your language.", manglish: "Live Voice: Kelu amarthi samsaarikkuka, allenkil continuous samsaarathinu Live Loop. Njan ninte bhashayil marupadi tharam.", ml: "ലൈവ് വോയ്‌സ്: കേൾക്കൂ അമർത്തി സംസാരിക്കൂ, അല്ലെങ്കിൽ തുടർച്ചയായ സംഭാഷണത്തിന് Live Loop. ഞാൻ നിങ്ങളുടെ ഭാഷയിൽ മറുപടി തരും.", hi: "लाइव आवाज़: सुनो दबाकर बोलो, या लगातार बातचीत के लिए Live Loop। मैं तुम्हारी भाषा में जवाब दूँगी।", ta: "நேரடி குரல்: கேள் அழுத்திப் பேசுங்கள், அல்லது தொடர் உரையாடலுக்கு Live Loop. உங்கள் மொழியில் பதில் தருவேன்." },
   image: { en: "Image tab: preview a photo and set it as wallpaper. I cannot analyse photos offline.", manglish: "Image tab: photo preview kaanam, wallpaper aakkam. Offline-il photo analyse cheyyan pattilla.", ml: "Image ടാബ്: ഫോട്ടോ പ്രിവ്യൂ കാണാം, വാൾപേപ്പർ ആക്കാം. ഓഫ്‌ലൈനിൽ ഫോട്ടോ വിശകലനം ചെയ്യാൻ കഴിയില്ല.", hi: "Image टैब: फ़ोटो प्रीव्यू देखो और वॉलपेपर बनाओ। ऑफ़लाइन फ़ोटो का विश्लेषण नहीं कर सकती।", ta: "Image டேப்: புகைப்பட முன்னோட்டம் பார்த்து வால்பேப்பர் ஆக்குங்கள். ஆஃப்லைனில் புகைப்படத்தைப் பகுப்பாய்வு செய்ய முடியாது." },
   profile: { en: "Settings: language, font size, voice, wallpaper, music, backup, feedback and updates are here.", manglish: "Settings: language, font size, voice, wallpaper, music, backup, feedback, updates ellaam ivide undu.", ml: "ക്രമീകരണങ്ങൾ: ഭാഷ, അക്ഷര വലുപ്പം, ശബ്ദം, വാൾപേപ്പർ, സംഗീതം, ബാക്കപ്പ്, അഭിപ്രായം, അപ്‌ഡേറ്റുകൾ ഇവിടെയുണ്ട്.", hi: "सेटिंग्स: भाषा, अक्षर आकार, आवाज़, वॉलपेपर, संगीत, बैकअप, प्रतिक्रिया और अपडेट यहाँ हैं।", ta: "அமைப்புகள்: மொழி, எழுத்து அளவு, குரல், வால்பேப்பர், இசை, காப்புப்பிரதி, கருத்து, புதுப்பிப்புகள் இங்கே உள்ளன." },
-  login: { en: "Login screen: enter your name and phone, register face or voice if you like, then Continue.", manglish: "Login screen: name-um phone-um adikku, venamenkil face/voice register cheyyu, pinne Continue.", ml: "ലോഗിൻ സ്ക്രീൻ: പേരും ഫോണും അടിക്കൂ, വേണമെങ്കിൽ മുഖം/ശബ്ദം രജിസ്റ്റർ ചെയ്യൂ, പിന്നെ തുടരൂ.", hi: "लॉगिन स्क्रीन: नाम और फ़ोन लिखो, चाहो तो चेहरा/आवाज़ पंजीकृत करो, फिर जारी रखो।", ta: "உள்நுழைவு திரை: பெயரும் தொலைபேசியும் எழுதுங்கள், விரும்பினால் முகம்/குரல் பதிவு செய்யுங்கள், பின் தொடருங்கள்." },
+  login: { en: "Login screen: enter your name and phone, then Continue.", manglish: "Login screen: name-um phone-um adikku, pinne Continue.", ml: "ലോഗിൻ സ്ക്രീൻ: പേരും ഫോണും അടിക്കൂ, പിന്നെ തുടരൂ.", hi: "लॉगिन स्क्रीन: नाम और फ़ोन लिखो, फिर जारी रखो।", ta: "உள்நுழைவு திரை: பெயரும் தொலைபேசியும் எழுதுங்கள், பின் தொடருங்கள்." },
 };
 function explainScreenBase110() {
   const L = lang();
@@ -3029,7 +2828,7 @@ async function checkUpdate110(outEl) {
 /* ---------- backup / restore ---------- */
 function exportBackup110() {
   const data = JSON.parse(JSON.stringify(S));
-  delete data.faceDesc; data.voiceReg = false; /* biometrics never leave the device */
+  delete data.faceDesc; delete data.voiceReg; /* v1.3.1: legacy identity data never leaves the device */
   const blob = new Blob([JSON.stringify({ app: "ZELLA", version: APP_VERSION, exportedAt: new Date().toISOString(), state: data }, null, 2)],
     { type: "application/json" });
   const a = document.createElement("a");
@@ -3047,7 +2846,7 @@ function importBackup110(file) {
       const state = d && d.app === "ZELLA" && d.state ? d.state : null;
       if (!state || typeof state !== "object" || !state.profile || !state.settings)
         throw new Error("bad backup");
-      delete state.faceDesc; state.voiceReg = false;
+      delete state.faceDesc; delete state.voiceReg; if (state.settings) delete state.settings.security;
       const merged = Object.assign(structuredClone(DEFAULT), state);
       merged.profile = Object.assign({}, DEFAULT.profile, state.profile);
       merged.settings = Object.assign({}, DEFAULT.settings, state.settings);
@@ -3241,7 +3040,7 @@ function init110() {
 init110();
 window.ZELLA_TEST = Object.assign(window.ZELLA_TEST || {}, {
   APP_VERSION, I18N, userName, detectLanguage110, brainReply110, variedFallback110,
-  evalExpr110, voicePhraseMatch110, compareVersion110, appControl110,
+  evalExpr110, compareVersion110, appControl110,
   youtubeSearch110, manglishToMalayalam, COMMANDS_110, LICENSE_TEXT_110,
   applyGraphics, currentGraphics, gfxDefault,
 });
@@ -3451,7 +3250,6 @@ function buildLiveSettings120() {
     if (row && target && !target.contains(row)) target.appendChild(row);
   };
   moveRow("clickToggle", "audio");
-  moveRow("securityToggle2", "device");
   const v = V120(), p = v.personality, live = v.live;
   const card = document.createElement("div");
   card.className = "card set-card"; card.dataset.setcat = "floating"; card.id = "liveSettingsCard120";

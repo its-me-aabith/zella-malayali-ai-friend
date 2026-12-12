@@ -139,7 +139,6 @@ h1,h2{letter-spacing:-.01em}
 #toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(24,14,34,.92);color:#fff;padding:.72rem 1.25rem;border-radius:999px;z-index:80;max-width:92vw;text-align:center;box-shadow:0 12px 34px rgba(231,84,128,.4);border:1px solid rgba(255,122,158,.4);animation:rise .3s ease both}
 #modal{position:fixed;inset:0;z-index:70;background:rgba(8,4,16,.58);backdrop-filter:blur(5px);display:grid;place-items:center;padding:1rem}
 .modal-card{width:min(640px,100%);max-height:88vh;overflow:auto;background:var(--glass);backdrop-filter:blur(20px)}
-video.cam{width:100%;border-radius:20px;background:#000}
 .memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.8rem 0}
 .mem-card{height:74px;font-size:1.7rem;border-radius:18px;border:1px solid var(--border);background:linear-gradient(135deg,#ff7a9e,#7a3cff);color:#fff;box-shadow:0 8px 22px rgba(231,84,128,.4)}
 .mem-card.open{background:var(--card);color:var(--text)}

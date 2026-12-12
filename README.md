@@ -1,5 +1,5 @@
 # ZELLA — Malayali AI Friend
-Created by Aabith · Version 1.2.0
+Created by Aabith · Version 1.3.1
 
 ## Run cheyyan (simple steps)
 
@@ -29,10 +29,10 @@ Key illa enkilum Zella offline brain vechu reply tharum.
 
 ## Features
 
-- **v1.2.0-il puthiyathu:** live friend (proactive, care needs, floating animation/mute), Brain of Zella memory, level-up feature unlocks, copy/retry/swipe/reactions, safe roleplay, more games with levels, health care, music library, settings categories, Info/Credits/About/Licence menu, offline face register, Graphics Low/Medium/High. CV Maker removed.
+- **v1.2.0-il puthiyathu:** live friend (proactive, care needs, floating animation/mute), Brain of Zella memory, level-up feature unlocks, copy/retry/swipe/reactions, safe roleplay, more games with levels, health care, music library, settings categories, Info/Credits/About/Licence menu, Graphics Low/Medium/High. CV Maker removed.
 
-- Login: name + 10-digit phone, face register/verify, voice register/verify,
-  stranger block "You are not Aabith!", security toggle Settings-il mathram, mock Google login
+- Login: name + 10-digit phone + Continue (no block); optional Android
+  fingerprint / device PIN lock Settings-il, mock Google login
 - Home: greeting, Zella card, offline/online cards, stats, recent chat
 - Offline: Talking Tom-style care (food/water/sleep/bath/play/talk),
   hunger/happiness/energy/cleanliness meters, 7 care missions + daily missions,
@@ -63,6 +63,6 @@ Key illa enkilum Zella offline brain vechu reply tharum.
 
 ## Privacy
 
-Face, voice, profile, chat, memory ellaam ee device-ile browser
+Profile, chat, memory ellaam ee device-ile browser
 localStorage-il mathram. Online mode-il Gemini use cheyyumbol chat text
 mathram Google-ilekku pokum. Email-um Google login-um ippo mock aanu.

@@ -175,3 +175,22 @@ footer .safe-line{margin-top:.5rem}
 
 /* v1.2.0: more-levels note under level cards */
 .levels-soon{text-align:center;margin-top:1rem;font-weight:700;color:var(--pink-soft)}
+
+/* category tabs (dark pink-purple glow theme kept) */
+.tabbar{display:flex;gap:.55rem;flex-wrap:wrap;margin:1.2rem 0 1.6rem;position:sticky;top:64px;z-index:40;padding:.6rem;border:1px solid var(--border);border-radius:999px;background:var(--nav);backdrop-filter:blur(10px)}
+.tab-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.6rem 1.05rem;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;transition:transform .15s,box-shadow .15s,color .15s,border-color .15s}
+.tab-btn svg{width:17px;height:17px;flex:none}
+.tab-btn:hover{color:var(--pink-soft);border-color:var(--pink);transform:translateY(-1px)}
+.tab-btn.active{background:linear-gradient(90deg,#e75480,#b388ff);color:#fff;border-color:transparent;box-shadow:0 8px 24px rgba(231,84,128,.45)}
+.tab-btn:focus-visible{outline:2px solid var(--pink-soft);outline-offset:2px}
+.tab-panel[hidden]{display:none}
+.tab-intro{max-width:760px;margin-bottom:1.3rem}
+.tab-block{margin-top:2.2rem}
+.soon-card{border-style:dashed}
+.soon-card .num{color:#b388ff}
+#download .android-badge{margin:0 0 1.2rem}
+#download .stay-connected{text-align:left}
+.apk-box{margin-top:1.2rem;display:flex;flex-direction:column;gap:.45rem;align-items:center}
+#download .apk-box{align-items:flex-start}
+.apk-box .muted{max-width:720px}
+@media(max-width:760px){.tabbar{border-radius:22px;top:60px}.tab-btn{padding:.5rem .8rem;font-size:.85rem}}

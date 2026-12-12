@@ -30,7 +30,7 @@ def load_env():
 load_env()
 app = Flask(__name__)
 
-VERSION = "1.1.0"
+VERSION = "1.3.1"
 MAX_MESSAGE_CHARS = 2000
 MAX_HISTORY_ITEMS = 8
 MAX_HISTORY_ITEM_CHARS = 1000

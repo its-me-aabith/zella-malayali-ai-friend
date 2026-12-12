@@ -26,7 +26,3 @@ the use of, or inability to use, ZELLA.
 
 Created by Aabith.
 
-Third-party component: the bundled face-recognition library
-(@vladmandic/face-api 1.7.15, static/face-api.js) is MIT-licensed
-open-source software by Vladimir Mandic / justadudewhohacks; its MIT
-license terms apply to that component only.
