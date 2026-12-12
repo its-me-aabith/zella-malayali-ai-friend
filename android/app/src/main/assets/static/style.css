@@ -266,3 +266,48 @@ html[data-theme="bright"] .tutorial-card{background:#fff}
   .modal-card{box-shadow:none;max-height:none;overflow:visible;width:100%}
   .cv-preview{position:absolute!important;left:0;top:0;width:100%}
 }
+
+/* Lite mode (low-RAM phones): no blur/backdrop, short/no animation */
+html.lite .orb{display:none}
+html.lite .card,html.lite #drawer,html.lite .modal-card{backdrop-filter:none!important;animation:none!important}
+html.lite .avatar-lg,html.lite .online-dot{animation:none!important}
+html.lite .screen,html.lite .msg{animation-duration:.12s!important}
+html.paused .orb,html.paused .avatar-lg,html.paused .online-dot{animation-play-state:paused!important}
+
+/* ================= Graphics quality (Settings > Appearance) =================
+   High = the base look above (full glow/animation), so it needs no
+   overrides; Medium lightens blur/shadow; Low is for low-RAM phones. */
+html.gfx-high .orb{filter:blur(60px);opacity:.5}
+html[data-theme="bright"].gfx-high .orb{opacity:.30}
+/* Medium: balanced — same look, lighter blur and glow, slower float */
+html.gfx-medium{--shadow:0 8px 24px rgba(0,0,0,.28),0 0 18px rgba(231,84,128,.10);
+  --glow:0 0 0 5px rgba(231,84,128,.14),0 10px 34px rgba(231,84,128,.32)}
+html.gfx-medium .card,html.gfx-medium #topbar,html.gfx-medium #bottomNav,
+html.gfx-medium .composer{backdrop-filter:blur(6px)}
+html.gfx-medium .btn,html.gfx-medium .icon-btn,html.gfx-medium .chip,html.gfx-medium .skin,
+html.gfx-medium .tabs,html.gfx-medium .msg.zella,html.gfx-medium input,
+html.gfx-medium textarea,html.gfx-medium select{backdrop-filter:blur(4px)}
+html.gfx-medium .orb{filter:blur(40px);opacity:.35;animation-duration:10s}
+html.gfx-medium .avatar-lg{animation-duration:6.5s}
+/* Low: no animation/transition, no blur/backdrop-filter, static orbs
+   (soft radial gradient instead of an expensive blur filter), flat shadows,
+   solid cards so text stays readable without backdrop blur */
+html.gfx-low{scroll-behavior:auto;--card:var(--card-solid);--glass:var(--card-solid);
+  --bubble-z:var(--card-solid);--shadow:0 2px 8px rgba(0,0,0,.18);
+  --glow:0 0 0 3px rgba(231,84,128,.18)}
+html.gfx-low body{background-attachment:scroll}
+html.gfx-low *,html.gfx-low *::before,html.gfx-low *::after{
+  animation:none!important;transition:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.gfx-low .orb{filter:none;opacity:.30}
+html.gfx-low .orb1{background:radial-gradient(circle,rgba(231,84,128,.55),transparent 70%)}
+html.gfx-low .orb2{background:radial-gradient(circle,rgba(122,60,255,.55),transparent 70%)}
+html.gfx-low .orb3{background:radial-gradient(circle,rgba(255,158,196,.55),transparent 70%)}
+html.gfx-low .btn.primary,html.gfx-low .badge,html.gfx-low .tab.active,
+html.gfx-low #bottomNav button.active,html.gfx-low .composer .send,
+html.gfx-low .skin img,html.gfx-low .skin.selected,html.gfx-low .mem-card,
+html.gfx-low #xpFill,html.gfx-low .bar-fill,html.gfx-low .online-dot{
+  box-shadow:0 2px 8px rgba(0,0,0,.18)}
+html.gfx-low .avatar-lg,html.gfx-low .avatar-md,html.gfx-low .avatar-sm,
+html.gfx-low #floatAvatar{box-shadow:var(--glow)}
+html.gfx-low .mode-emoji .ic svg{filter:none}

@@ -1,9 +1,42 @@
 "use strict";
+/* Graphics quality (Settings > Appearance): Low / Medium / High.
+   Saved choice (localStorage zella_graphics) always wins; until the user
+   picks one, low-RAM / few-core devices default to Low, others Medium.
+   Applied as gfx-low|gfx-medium|gfx-high on <html> and <body> (style.css).
+   "lite" is kept in sync with Low for the older low-RAM rules.
+   Face models already lazy-load only on Face Register/Verify. */
+const GFX_LEVELS = ["low", "medium", "high"];
+function gfxDefault() {
+  const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
+  return ((mem && mem <= 2) || (cores && cores <= 4)) ? "low" : "medium";
+}
+function gfxSaved() {
+  try { const v = localStorage.getItem("zella_graphics"); return GFX_LEVELS.includes(v) ? v : null; }
+  catch { return null; }
+}
+function currentGraphics() { return gfxSaved() || gfxDefault(); }
+function applyGraphics(level) {
+  if (!GFX_LEVELS.includes(level)) level = gfxDefault();
+  for (const el of [document.documentElement, document.body]) {
+    if (!el) continue;
+    el.classList.remove("gfx-low", "gfx-medium", "gfx-high");
+    el.classList.add("gfx-" + level);
+  }
+  document.documentElement.classList.toggle("lite", level === "low");
+  return level;
+}
+(function graphicsInit(){
+  applyGraphics(currentGraphics());
+  document.addEventListener("visibilitychange", () => {
+    document.documentElement.classList.toggle("paused", document.hidden);
+  });
+})();
+
 /* ZELLA rebuild — Created by Aabith. All personal state in localStorage. */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const KEY = "zella2_state";
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 const avatarSrc = () => window.ZELLA_AVATAR || (window.ZELLA_ANDROID ? "static/zella-avatar.jpg" : "/static/zella-avatar.jpg");
 const LEVELS = [
   { lv: 1, name: "New", xp: 0 }, { lv: 2, name: "Friend", xp: 150 },
@@ -253,7 +286,7 @@ clearChat:["Clear Chat","Clear Chat","ചാറ്റ് മായ്ക്ക�
 clearAllData:["Clear All Data","Clear All Data","എല്ലാ ഡാറ്റയും മായ്ക്കൂ","सारा डेटा साफ़ करें","எல்லா தரவையும் அழி"],
 dataNote:["Face, voice, profile, chat and memory stay only on this device.","Face, voice, profile, chat, memory ellaam ee device-il mathram.","മുഖം, ശബ്ദം, പ്രൊഫൈൽ, ചാറ്റ്, ഓർമ്മ എല്ലാം ഈ ഉപകരണത്തിൽ മാത്രം.","चेहरा, आवाज़, प्रोफ़ाइल, चैट और यादें केवल इस डिवाइस पर रहती हैं।","முகம், குரல், சுயவிவரம், சாட், நினைவு எல்லாம் இந்த சாதனத்தில் மட்டுமே."],
 aboutTitle:["Info / Credits / About","Info / Credits / About","വിവരങ്ങൾ / ക്രെഡിറ്റ്സ് / കുറിച്ച്","जानकारी / क्रेडिट / बारे में","தகவல் / கிரெடிட்ஸ் / பற்றி"],
-aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.1.0 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, CV മേക്കർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.1.0 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, CV मेकर, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.1.0 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, CV தயாரிப்பு, வானிலை, நினைவூட்டல்கள், நினைவு."],
+aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.1 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.1 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.1.1 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, CV മേക്കർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.1.1 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, CV मेकर, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.1.1 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, CV தயாரிப்பு, வானிலை, நினைவூட்டல்கள், நினைவு."],
 followCreator:["Follow Creator","Follow Creator","സ്രഷ്ടാവിനെ ഫോളോ ചെയ്യൂ","निर्माता को फॉलो करें","உருவாக்கியவரைப் பின்தொடர்"],
 viewLicense:["License","License","ലൈസൻസ്","लाइसेंस","உரிமம்"],
 creatorLine:["Creator @its.me_aabith_","Creator @its.me_aabith_","സ്രഷ്ടാവ് @its.me_aabith_","निर्माता @its.me_aabith_","உருவாக்கியவர் @its.me_aabith_"],
@@ -393,6 +426,11 @@ fontSize:["Font Size","Font Size","അക്ഷര വലുപ്പം","अ�
 fontSmall:["Small","Cheruthu","ചെറുത്","छोटा","சிறியது"],
 fontNormal:["Normal","Normal","സാധാരണം","सामान्य","சாதாரணம்"],
 fontLarge:["Large","Valuthu","വലുത്","बड़ा","பெரியது"],
+graphics:["Graphics","Graphics","ഗ്രാഫിക്സ്","ग्राफ़िक्स","கிராபிக்ஸ்"],
+gfxLow:["Low (saves RAM)","Low (RAM save cheyyum)","കുറവ് (RAM ലാഭിക്കും)","कम (RAM बचाए)","குறைவு (RAM சேமிக்கும்)"],
+gfxMedium:["Medium","Medium","ഇടത്തരം","मध्यम","நடுத்தரம்"],
+gfxHigh:["High (full glow)","High (full glow)","കൂടുതൽ (പൂർണ്ണ ഗ്ലോ)","उच्च (पूरा ग्लो)","அதிகம் (முழு ஒளிர்வு)"],
+gfxHint:["Low is best for low-RAM phones. High gives full glow and animation.","RAM kuranja phone-inu Low aanu best. High-il full glow-um animation-um kittum.","കുറഞ്ഞ RAM ഫോണിന് Low ആണ് നല്ലത്. High-ൽ പൂർണ്ണ ഗ്ലോയും ആനിമേഷനും കിട്ടും.","कम RAM वाले फ़ोन के लिए Low सबसे अच्छा है। High में पूरा ग्लो और एनिमेशन मिलेगा।","குறைந்த RAM போனுக்கு Low சிறந்தது. High-இல் முழு ஒளிர்வும் அனிமேஷனும் கிடைக்கும்."],
 deviceTitle:["Device & Security (Android)","Device & Security (Android)","ഉപകരണവും സുരക്ഷയും (Android)","डिवाइस और सुरक्षा (Android)","சாதனம் & பாதுகாப்பு (Android)"],
 fingerprintUnlock:["Fingerprint Unlock","Fingerprint Unlock","വിരലടയാള അൺലോക്ക്","फ़िंगरप्रिंट अनलॉक","கைரேகை திறப்பு"],
 nativeWake:["Wake Alarm (app closed)","Wake Alarm (app closed)","ഉണർത്തൽ അലാറം (ആപ്പ് അടച്ചാലും)","जगाने का अलार्म (ऐप बंद हो तो भी)","எழுப்பு அலாரம் (ஆப் மூடியிருந்தாலும்)"],
@@ -643,10 +681,121 @@ const ML = { hai:"ഹായ്", hello:"ഹലോ", njan:"ഞാൻ", aanu:"ആ�
   family:"കുടുംബം", emotion:"വികാരം", friendship:"സൗഹൃദം", comedy:"കോമഡി",
   theatre:"തിയേറ്റർ", survival:"അതിജീവനം", feel:"ഫീൽ",
 };
+/* English words inside Manglish replies: Malayalam-script phonetic spellings
+   so the ml voice pronounces them as English (water = വാട്ടർ, NOT വെതർ/weather).
+   Checked BEFORE the ML dictionary and syllable transliteration, whole-word,
+   case-insensitive. Manglish words still go through ML / transliteration. */
+const EN_TTS = {
+  water:"വാട്ടർ", weather:"വെതർ", food:"ഫുഡ്", sleep:"സ്ലീപ്പ്", play:"പ്ലേ",
+  chat:"ചാറ്റ്", voice:"വോയ്സ്", setting:"സെറ്റിംഗ്", settings:"സെറ്റിംഗ്സ്", online:"ഓൺലൈൻ",
+  offline:"ഓഫ്‌ലൈൻ", game:"ഗെയിം", games:"ഗെയിംസ്", level:"ലെവൽ", levels:"ലെവൽസ്",
+  claim:"ക്ലെയിം", mission:"മിഷൻ", missions:"മിഷൻസ്", reminder:"റിമൈൻഡർ", reminders:"റിമൈൻഡേഴ്സ്",
+  alarm:"അലാറം", wake:"വേക്ക്", wakeup:"വേക്കപ്പ്", up:"അപ്പ്", phone:"ഫോൺ",
+  camera:"ക്യാമറ", photo:"ഫോട്ടോ", photos:"ഫോട്ടോസ്", video:"വീഡിയോ", videos:"വീഡിയോസ്",
+  call:"കോൾ", calls:"കോൾസ്", music:"മ്യൂസിക്", song:"സോങ്", songs:"സോങ്സ്",
+  joke:"ജോക്ക്", jokes:"ജോക്സ്", story:"സ്റ്റോറി", stories:"സ്റ്റോറീസ്", movie:"മൂവി",
+  movies:"മൂവീസ്", calculator:"കാൽക്കുലേറ്റർ", email:"ഇമെയിൽ", emails:"ഇമെയിൽസ്", draft:"ഡ്രാഫ്റ്റ്",
+  drafts:"ഡ്രാഫ്റ്റ്സ്", send:"സെൻഡ്", download:"ഡൗൺലോഡ്", install:"ഇൻസ്റ്റാൾ", update:"അപ്ഡേറ്റ്",
+  updates:"അപ്ഡേറ്റ്സ്", backup:"ബാക്കപ്പ്", restore:"റിസ്റ്റോർ", language:"ലാംഗ്വേജ്", languages:"ലാംഗ്വേജസ്",
+  english:"ഇംഗ്ലീഷ്", hindi:"ഹിന്ദി", tamil:"തമിഴ്", malayalam:"മലയാളം", manglish:"മംഗ്ലീഷ്",
+  happy:"ഹാപ്പി", hungry:"ഹംഗ്രി", hunger:"ഹംഗർ", energy:"എനർജി", clean:"ക്ലീൻ",
+  bath:"ബാത്ത്", talk:"ടോക്ക്", friend:"ഫ്രണ്ട്", friends:"ഫ്രണ്ട്സ്", smart:"സ്മാർട്ട്",
+  max:"മാക്സ്", star:"സ്റ്റാർ", crown:"ക്രൗൺ", skin:"സ്കിൻ", skins:"സ്കിൻസ്",
+  profile:"പ്രൊഫൈൽ", name:"നെയിം", place:"പ്ലേസ്", age:"ഏജ്", hobby:"ഹോബി",
+  hobbies:"ഹോബീസ്", care:"കെയർ", happiness:"ഹാപ്പിനെസ്", cleanliness:"ക്ലീൻലിനെസ്", good:"ഗുഡ്",
+  morning:"മോർണിംഗ്", afternoon:"ആഫ്റ്റർനൂൺ", evening:"ഈവനിംഗ്", night:"നൈറ്റ്", welcome:"വെൽക്കം",
+  back:"ബാക്ക്", hai:"ഹായ്", hi:"ഹായ്", hello:"ഹലോ", bye:"ബൈ",
+  thank:"താങ്ക്", thanks:"താങ്ക്സ്", please:"പ്ലീസ്", sorry:"സോറി", ok:"ഓക്കേ",
+  okay:"ഓക്കേ", yes:"യെസ്", no:"നോ", stop:"സ്റ്റോപ്പ്", start:"സ്റ്റാർട്ട്",
+  open:"ഓപ്പൺ", close:"ക്ലോസ്", search:"സെർച്ച്", the:"ദ", is:"ഇസ്",
+  are:"ആർ", and:"ആൻഡ്", or:"ഓർ", to:"ടു", for:"ഫോർ",
+  with:"വിത്ത്", this:"ദിസ്", that:"ദാറ്റ്", what:"വാട്ട്", how:"ഹൗ",
+  who:"ഹൂ", when:"വെൻ", where:"വെയർ", why:"വൈ", can:"കാൻ",
+  will:"വിൽ", want:"വാണ്ട്", need:"നീഡ്", very:"വെരി", much:"മച്ച്",
+  you:"യൂ", your:"യുവർ", me:"മീ", my:"മൈ", i:"ഐ",
+  dont:"ഡോണ്ട്", cant:"കാന്റ്", wont:"വോണ്ട്", isnt:"ഇസന്റ്", plus:"പ്ലസ്",
+  equals:"ഈക്വൽസ്", check:"ചെക്ക്", normal:"നോർമൽ", live:"ലൈവ്", youtube:"യൂട്യൂബ്",
+  whatsapp:"വാട്സ്ആപ്പ്", instagram:"ഇൻസ്റ്റാഗ്രാം", google:"ഗൂഗിൾ", gmail:"ജിമെയിൽ", spotify:"സ്പോട്ടിഫൈ",
+  maps:"മാപ്സ്", map:"മാപ്പ്", github:"ഗിറ്റ്ഹബ്", gemini:"ജെമിനി", zella:"സെല്ല",
+  aabith:"ആബിത്", akhil:"അഖിൽ", ai:"എഐ", cv:"സിവി", pdf:"പിഡിഎഫ്",
+  ats:"എടിഎസ്", xp:"എക്സ്പി", template:"ടെംപ്ലേറ്റ്", templates:"ടെംപ്ലേറ്റ്സ്", feedback:"ഫീഡ്ബാക്ക്",
+  rating:"റേറ്റിംഗ്", ratings:"റേറ്റിംഗ്സ്", floating:"ഫ്ലോട്ടിംഗ്", avatar:"അവതാർ", screen:"സ്ക്രീൻ",
+  share:"ഷെയർ", fingerprint:"ഫിംഗർപ്രിന്റ്", lock:"ലോക്ക്", security:"സെക്യൂരിറ്റി", stranger:"സ്ട്രേഞ്ചർ",
+  register:"രജിസ്റ്റർ", verify:"വെരിഫൈ", tutorial:"ട്യൂട്ടോറിയൽ", font:"ഫോണ്ട്", size:"സൈസ്",
+  graphics:"ഗ്രാഫിക്സ്", graphic:"ഗ്രാഫിക്", low:"ലോ", medium:"മീഡിയം", high:"ഹൈ",
+  dark:"ഡാർക്ക്", light:"ലൈറ്റ്", wallpaper:"വാൾപേപ്പർ", colour:"കളർ", color:"കളർ",
+  colours:"കളേഴ്സ്", colors:"കളേഴ്സ്", pink:"പിങ്ക്", blue:"ബ്ലൂ", green:"ഗ്രീൻ",
+  purple:"പർപ്പിൾ", volume:"വോള്യം", speed:"സ്പീഡ്", slow:"സ്ലോ", fast:"ഫാസ്റ്റ്",
+  login:"ലോഗിൻ", logout:"ലോഗൗട്ട്", password:"പാസ്‌വേഡ്", account:"അക്കൗണ്ട്", button:"ബട്ടൺ",
+  tap:"ടാപ്പ്", click:"ക്ലിക്ക്", menu:"മെനു", home:"ഹോം", device:"ഡിവൈസ്",
+  tab:"ടാബ്", tabs:"ടാബ്സ്", sound:"സൗണ്ട്", sounds:"സൗണ്ട്സ്", maker:"മേക്കർ",
+  control:"കൺട്രോൾ", controls:"കൺട്രോൾസ്", suggestion:"സജഷൻ", suggestions:"സജഷൻസ്", command:"കമാൻഡ്",
+  commands:"കമാൻഡ്സ്", feature:"ഫീച്ചർ", features:"ഫീച്ചേഴ്സ്", comment:"കമന്റ്", comments:"കമന്റ്സ്",
+  follower:"ഫോളോവർ", followers:"ഫോളോവേഴ്സ്", assistant:"അസിസ്റ്റന്റ്", re:"റീ", time:"ടൈം",
+  date:"ഡേറ്റ്", today:"ടുഡേ", tomorrow:"ടുമോറോ", yesterday:"യെസ്റ്റർഡേ", minute:"മിനിറ്റ്",
+  minutes:"മിനിറ്റ്സ്", hour:"അവർ", hours:"അവേഴ്സ്", second:"സെക്കൻഡ്", seconds:"സെക്കൻഡ്സ്",
+  percent:"പെർസെന്റ്", point:"പോയിന്റ്", points:"പോയിന്റ്സ്", daily:"ഡെയ്ലി", weekly:"വീക്ലി",
+  hint:"ഹിന്റ്", hints:"ഹിന്റ്സ്", guess:"ഗെസ്", number:"നമ്പർ", numbers:"നമ്പേഴ്സ്",
+  reaction:"റിയാക്ഷൻ", memory:"മെമ്മറി", win:"വിൻ", lose:"ലൂസ്", score:"സ്കോർ",
+  free:"ഫ്രീ", premium:"പ്രീമിയം", safe:"സേഫ്", family:"ഫാമിലി", creator:"ക്രിയേറ്റർ",
+  follow:"ഫോളോ", credits:"ക്രെഡിറ്റ്സ്", credit:"ക്രെഡിറ്റ്", about:"എബൗട്ട്", info:"ഇൻഫോ",
+  license:"ലൈസൻസ്", version:"വേർഷൻ", app:"ആപ്പ്", apps:"ആപ്സ്", website:"വെബ്സൈറ്റ്",
+  mode:"മോഡ്", switch:"സ്വിച്ച്", connect:"കണക്ട്", connection:"കണക്ഷൻ", internet:"ഇന്റർനെറ്റ്",
+  data:"ഡാറ്റ", clear:"ക്ലിയർ", delete:"ഡിലീറ്റ്", save:"സേവ്", edit:"എഡിറ്റ്",
+  edits:"എഡിറ്റ്സ്", preview:"പ്രിവ്യൂ", upload:"അപ്‌ലോഡ്", gallery:"ഗാലറി", file:"ഫയൽ",
+  files:"ഫയൽസ്", attach:"അറ്റാച്ച്", message:"മെസേജ്", messages:"മെസേജസ്", type:"ടൈപ്പ്",
+  speak:"സ്പീക്ക്", listen:"ലിസൺ", hear:"ഹിയർ", read:"റീഡ്", write:"റൈറ്റ്",
+  learn:"ലേൺ", teach:"ടീച്ച്", remember:"റിമെമ്പർ", forget:"ഫോർഗെറ്റ്", question:"ക്വസ്റ്റ്യൻ",
+  questions:"ക്വസ്റ്റ്യൻസ്", answer:"ആൻസർ", answers:"ആൻസേഴ്സ്", help:"ഹെൽപ്പ്", problem:"പ്രോബ്ലം",
+  error:"എറർ", success:"സക്സസ്", done:"ഡൺ", ready:"റെഡി", wait:"വെയിറ്റ്",
+  try:"ട്രൈ", again:"എഗൈൻ", new:"ന്യൂ", old:"ഓൾഡ്", big:"ബിഗ്",
+  small:"സ്മോൾ", hot:"ഹോട്ട്", cold:"കോൾഡ്", rain:"റെയിൻ", sunny:"സണ്ണി",
+  cloudy:"ക്ലൗഡി", wind:"വിൻഡ്", degree:"ഡിഗ്രി", degrees:"ഡിഗ്രീസ്", city:"സിറ്റി",
+  temperature:"ടെമ്പറേച്ചർ", fresh:"ഫ്രഷ്", rest:"റെസ്റ്റ്", worry:"വറി", playing:"പ്ലേയിംഗ്", chatting:"ചാറ്റിംഗ്",
+  talking:"ടോക്കിംഗ്", sleeping:"സ്ലീപ്പിംഗ്", eating:"ഈറ്റിംഗ്", drinking:"ഡ്രിങ്കിംഗ്", listening:"ലിസണിംഗ്",
+  speaking:"സ്പീക്കിംഗ്", reading:"റീഡിംഗ്", writing:"റൈറ്റിംഗ്", learning:"ലേണിംഗ്", waiting:"വെയിറ്റിംഗ്",
+  loading:"ലോഡിംഗ്", connecting:"കണക്ടിംഗ്", downloading:"ഡൗൺലോഡിംഗ്", updating:"അപ്ഡേറ്റിംഗ്", installing:"ഇൻസ്റ്റാളിംഗ്",
+  calling:"കോളിംഗ്", kochi:"കൊച്ചി", kozhikode:"കോഴിക്കോട്", calicut:"കോഴിക്കോട്", thrissur:"തൃശ്ശൂർ",
+  thiruvananthapuram:"തിരുവനന്തപുരം", trivandrum:"ട്രിവാൻഡ്രം", kannur:"കണ്ണൂർ", palakkad:"പാലക്കാട്", malappuram:"മലപ്പുറം",
+  alappuzha:"ആലപ്പുഴ", kottayam:"കോട്ടയം", kollam:"കൊല്ലം", wayanad:"വയനാട്", idukki:"ഇടുക്കി",
+  kasaragod:"കാസർഗോഡ്", ernakulam:"എറണാകുളം", kerala:"കേരളം", india:"ഇന്ത്യ", bangalore:"ബാംഗ്ലൂർ",
+  bengaluru:"ബെംഗളൂരു", chennai:"ചെന്നൈ", mumbai:"മുംബൈ", delhi:"ഡൽഹി", hyderabad:"ഹൈദരാബാദ്",
+  dubai:"ദുബായ്",
+};
+const EN_PHRASES = [["level up", "ലെവൽ അപ്പ്"], ["memory game", "മെമ്മറി ഗെയിം"], ["wake up", "വേക്ക് അപ്പ്"]];
+/* Manglish words the syllable transliterator gets wrong */
+const ML_FIX = { vechu:"വെച്ച്", aakku:"ആക്കൂ", nallathaanu:"നല്ലതാണ്", nallathaayi:"നല്ലതായി",
+  sheriyaayi:"ശരിയായി", okke:"ഒക്കെ", alle:"അല്ലേ", ille:"ഇല്ലേ", undo:"ഉണ്ടോ", venda:"വേണ്ട",
+  venamo:"വേണമോ", pattumo:"പറ്റുമോ", ariyamo:"അറിയാമോ", cheyyan:"ചെയ്യാൻ", pokan:"പോകാൻ",
+  varan:"വരാൻ", parayan:"പറയാൻ", kelkkan:"കേൾക്കാൻ", nokkan:"നോക്കാൻ", kaanan:"കാണാൻ",
+  kalikkan:"കളിക്കാൻ", urangan:"ഉറങ്ങാൻ", kazhikkan:"കഴിക്കാൻ", kudikkan:"കുടിക്കാൻ",
+  kulikkan:"കുളിക്കാൻ", edukkan:"എടുക്കാൻ", kodukkan:"കൊടുക്കാൻ", tharan:"തരാൻ",
+  tharum:"തരും", aakam:"ആകും", thurakkam:"തുറക്കാം", amarthiyaal:"അമർത്തിയാൽ", pole:"പോലെ" };
+/* Manglish suffixes after a hyphen: Settings-il, games-um, Zella-kku */
+const ML_SUFFIX = { il:"ഇൽ", ile:"ഇലെ", ilum:"ഇലും", um:"ഉം", kku:"ക്ക്", kk:"ക്ക്",
+  yodu:"യോട്", odu:"ഓട്", ye:"യെ", la:"ല", aayi:"ആയി", aanu:"ആണ്", vechu:"വെച്ച്", pole:"പോലെ" };
+function ttsWord(bare) {
+  if (EN_TTS[bare]) return EN_TTS[bare];
+  if (ML_FIX[bare]) return ML_FIX[bare];
+  if (ML[bare]) return ML[bare];
+  /* plurals / verb forms of known English words: songs, boxes, playing, played */
+  if (bare.endsWith("ies") && EN_TTS[bare.slice(0, -3) + "y"]) return EN_TTS[bare.slice(0, -3) + "y"] + "സ്";
+  if (bare.endsWith("es") && EN_TTS[bare.slice(0, -2)]) return EN_TTS[bare.slice(0, -2)] + "സ്";
+  if (bare.endsWith("s") && EN_TTS[bare.slice(0, -1)]) return EN_TTS[bare.slice(0, -1)] + "സ്";
+  if (bare.endsWith("ing")) {
+    const stem = EN_TTS[bare.slice(0, -3)] || EN_TTS[bare.slice(0, -3) + "e"];
+    if (stem) return stem + "ഇംഗ്";
+  }
+  if (bare.endsWith("ed")) {
+    const stem = EN_TTS[bare.slice(0, -2)] || EN_TTS[bare.slice(0, -1)];
+    if (stem) return stem + "ഡ്";
+  }
+  return transliterateWord(bare);
+}
 function cleanForSpeech(text) {
   return String(text)
-    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, " ")
-    .replace(/[*_#>`~|•·★☆✓✔✕→←↑↓]/g, " ")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20D0}-\u{20FF}]/gu, " ")
+    .replace(/[*_#>`~|•·\\/@$^]/g, " ")
     .replace(/https?:\/\/\S+/g, " link ")
     .replace(/\s+/g, " ").trim();
 }
@@ -689,11 +838,30 @@ function transliterateWord(w) {
   return out.replace(/്$/, "്");
 }
 function manglishToMalayalam(text) {
-  return cleanForSpeech(text).split(" ").map((w) => {
-    const m = w.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/);
+  let s = String(text).replace(/%/g, " percent ").replace(/\+/g, " plus ")
+    .replace(/=/g, " equals ").replace(/&/g, " and ");
+  s = cleanForSpeech(s);
+  for (const [phrase, ml] of EN_PHRASES)
+    s = s.replace(new RegExp("\\b" + phrase.replace(/ /g, "\\s+") + "\\b", "gi"), ml);
+  return s.split(" ").map((w) => {
+    const m = w.match(/^([^A-Za-z]*)([A-Za-z][A-Za-z'-]*[A-Za-z]|[A-Za-z])([^A-Za-z]*)$/);
     if (!m) return w;
-    const bare = m[2].toLowerCase();
-    return m[1] + (ML[bare] || transliterateWord(bare)) + m[3];
+    /* hyphenated parts: English compounds (wake-up) get a space, Manglish
+       suffixes (Settings-il, games-um) join onto the word */
+    let out = "";
+    m[2].split("-").filter(Boolean).forEach((part, i) => {
+      const bare = part.toLowerCase().replace(/'/g, "");
+      const suffix = i > 0 && ML_SUFFIX[bare];
+      if (i === 0) out = ttsWord(bare);
+      else if (!suffix) out += " " + ttsWord(bare);
+      else {
+        const dep = { "അ":"", "ആ":"ാ", "ഇ":"ി", "ഈ":"ീ", "ഉ":"ു", "ഊ":"ൂ", "എ":"െ", "ഒ":"ൊ", "ഐ":"ൈ", "ഔ":"ൗ" }[suffix[0]];
+        if (dep !== undefined && out.endsWith("്")) out = out.slice(0, -1) + dep + suffix.slice(1);
+        else if (dep !== undefined && out.endsWith("ം")) out = out.slice(0, -1) + "മ" + dep + suffix.slice(1);
+        else out += suffix;
+      }
+    });
+    return m[1] + out + m[3];
   }).join(" ");
 }
 function langVoices() {
@@ -2196,6 +2364,7 @@ function applyLanguage() {
   const sel = $("#langSelect"); if (sel) sel.value = L;
   document.documentElement.dataset.font = S.settings.fontSize || "normal";
   const fs = $("#fontSizeSelect"); if (fs) fs.value = S.settings.fontSize || "normal";
+  const gs = $("#graphicsSelect"); if (gs) gs.value = currentGraphics();
   const vt = $("#versionText"); if (vt) vt.textContent = APP_VERSION;
   try { localStorage.setItem("zella_lang", L); } catch {}
   /* re-render dynamic, already-translated surfaces */
@@ -3118,6 +3287,15 @@ function init110() {
     S.settings.fontSize = e.target.value; save();
     document.documentElement.dataset.font = e.target.value;
   };
+  /* graphics quality: saved choice wins over the auto default */
+  const gfxSel = $("#graphicsSelect");
+  if (gfxSel) {
+    gfxSel.value = applyGraphics(currentGraphics());
+    gfxSel.onchange = (e) => {
+      try { localStorage.setItem("zella_graphics", e.target.value); } catch {}
+      applyGraphics(e.target.value);
+    };
+  }
   /* device/native toggles */
   initNativeToggles110();
   /* update / backup / feedback */
@@ -3152,4 +3330,5 @@ window.ZELLA_TEST = Object.assign(window.ZELLA_TEST || {}, {
   APP_VERSION, I18N, userName, detectLanguage110, brainReply110, variedFallback110,
   evalExpr110, voicePhraseMatch110, compareVersion110, appControl110,
   youtubeSearch110, manglishToMalayalam, COMMANDS_110, CV_TEMPLATES_110, LICENSE_TEXT_110,
+  applyGraphics, currentGraphics, gfxDefault,
 });
