@@ -14,7 +14,11 @@ en: {
   hero_tagline:'Your own friend, with memory.<br><span>She remembers you, talks in Malayalam, and levels up when you care for her.</span>',
   hero_created:"Created by <strong>Aabith</strong>",
   hero_chat_btn:"Chat with Zella", hero_install_btn:"Install from GitHub",
-  android_badge:"Android App — Coming Soon",
+  android_badge:"Android App — Now Available (Offline APK)",
+  apk_btn:"Download Android App (APK)",
+  apk_note:"Offline APK v1.0 (614 KB): care game, XP, skins, 5 languages, offline chat & voice, floating avatar, feedback & 5-star rating — no internet or key needed. For online Gemini features, use Website Mode + the GitHub steps with your own free key.",
+  apk_steps:"Install: download ZELLA.apk, open it, allow 'Install unknown apps' for your browser if Android asks, then Install. Updates are manual — download the new APK here.",
+  apk_wait:"Preparing download...",
   stay_connected:"Stay connected for more updates",
   follow_creator:"Follow Creator @its.me_aabith_",
   safe_line:"Safe & Family Friendly — 18+ content restricted",
@@ -65,7 +69,7 @@ en: {
   demo_sub:"demo · offline replies", demo_send:"Send", demo_placeholder:"Message Zella...",
   future_eyebrow:"// Coming Next", future_title:"The Future of Zella",
   fut1_t:"Android Floating Avatar",
-  fut1_d:"Zella floats over your home screen and other apps — tap to talk, long-press for controls, drag her to any corner. Needs a native Android app with overlay permission.",
+  fut1_d:"Zella floats over your home screen and other apps — tap to talk, long-press for controls, drag her to any corner. Now in the Android APK: turn it on in Settings and allow 'Display over other apps'.",
   fut2_t:"Wake-Up Voice Alarm",
   fut2_d:'Tell Zella "ravile 10:30-nu ezhunelppikku" — in the Android app she wakes you at the exact time in her Malayalam voice, even when the phone is locked, with snooze and cancel. On the web, reminders work only while the tab is open.',
   fut3_t:"Home-Screen Assist",
@@ -153,7 +157,11 @@ mg: {
   hero_tagline:'Ninte swantham friend, memory-odu koodi.<br><span>Aval ninne orkkum, Malayalam samsaarikkum, nee care cheythaal level up aakum.</span>',
   hero_created:"Undaakkiyathu <strong>Aabith</strong>",
   hero_chat_btn:"Zella-yodu Chat Cheyyu", hero_install_btn:"GitHub-il Ninnu Install Cheyyu",
-  android_badge:"Android App — Udane Varum (Coming Soon)",
+  android_badge:"Android App — Ippo Kittum (Offline APK)",
+  apk_btn:"Android App Download Cheyyu (APK)",
+  apk_note:"Offline APK v1.0 (614 KB): care game, XP, skins, 5 language, offline chat & voice, floating avatar, feedback & 5-star rating — internet-um key-um venda. Online Gemini feature-inu Website Mode + GitHub steps, swantham free key vechu.",
+  apk_steps:"Install: ZELLA.apk download cheyyu, open cheyyu, Android chodichaal browser-inu 'Install unknown apps' allow cheyyu, pinne Install. Update manual aanu — puthiya APK ivide ninnu download cheyyanam.",
+  apk_wait:"Download ready aakkunnu...",
   stay_connected:"Kooduthal updates-inu connected aayi irikku",
   follow_creator:"Creator-ne Follow Cheyyu @its.me_aabith_",
   safe_line:"Safe & Family Friendly — 18+ content restricted aanu",
@@ -292,7 +300,11 @@ ml: {
   hero_tagline:'ഓർമ്മയോട് കൂടി നിന്റെ സ്വന്തം ഫ്രണ്ട്.<br><span>അവൾ നിന്നെ ഓർക്കും, മലയാളം സംസാരിക്കും, നീ കെയർ ചെയ്താൽ ലെവൽ അപ്പ് ആകും.</span>',
   hero_created:"ഉണ്ടാക്കിയത് <strong>ആബിത്</strong>",
   hero_chat_btn:"സെല്ലയോട് ചാറ്റ് ചെയ്യൂ", hero_install_btn:"ഗിറ്റ്ഹബ്ബിൽ നിന്ന് ഇൻസ്റ്റാൾ ചെയ്യൂ",
-  android_badge:"ആൻഡ്രോയിഡ് ആപ്പ് — ഉടൻ വരുന്നു",
+  android_badge:"ആൻഡ്രോയിഡ് ആപ്പ് — ഇപ്പോൾ ലഭ്യം (ഓഫ്‌ലൈൻ APK)",
+  apk_btn:"ആൻഡ്രോയിഡ് ആപ്പ് ഡൗൺലോഡ് ചെയ്യൂ (APK)",
+  apk_note:"ഓഫ്‌ലൈൻ APK v1.0 (614 KB): കെയർ ഗെയിം, XP, സ്കിന്നുകൾ, 5 ഭാഷകൾ, ഓഫ്‌ലൈൻ ചാറ്റും വോയ്‌സും, ഫ്ലോട്ടിംഗ് അവതാർ, ഫീഡ്ബാക്കും 5-സ്റ്റാർ റേറ്റിംഗും — ഇന്റർനെറ്റും കീയും വേണ്ട. ഓൺലൈൻ Gemini ഫീച്ചറുകൾക്ക് വെബ്സൈറ്റ് മോഡും GitHub സ്റ്റെപ്പുകളും, സ്വന്തം ഫ്രീ കീ ഉപയോഗിച്ച്.",
+  apk_steps:"ഇൻസ്റ്റാൾ: ZELLA.apk ഡൗൺലോഡ് ചെയ്യൂ, തുറക്കൂ, Android ചോദിച്ചാൽ ബ്രൗസറിന് 'Install unknown apps' അനുവദിക്കൂ, പിന്നെ Install. അപ്‌ഡേറ്റ് മാനുവൽ ആണ് — പുതിയ APK ഇവിടെ നിന്ന് ഡൗൺലോഡ് ചെയ്യണം.",
+  apk_wait:"ഡൗൺലോഡ് തയ്യാറാക്കുന്നു...",
   stay_connected:"കൂടുതൽ അപ്ഡേറ്റുകൾക്കായി ബന്ധപ്പെട്ടിരിക്കൂ",
   follow_creator:"ക്രിയേറ്ററെ ഫോളോ ചെയ്യൂ @its.me_aabith_",
   safe_line:"സുരക്ഷിതവും കുടുംബസൗഹൃദവും — 18+ ഉള്ളടക്കം നിയന്ത്രിച്ചിരിക്കുന്നു",
@@ -624,3 +636,35 @@ function applyLang(next) {
 $("#langSelect").onchange = (e) => applyLang(e.target.value);
 applyLang(lang);
 }
+
+/* Android APK download: APK is hosted base64-encoded (ZELLA.apk.b64)
+   because GitHub Pages here is published from text files only.
+   The browser rebuilds the exact signed APK and downloads it. */
+document.querySelectorAll(".apk-download").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = (I18N[lang] && I18N[lang].apk_wait) || "Preparing download...";
+    try {
+      const res = await fetch("ZELLA.apk.b64");
+      if (!res.ok) throw new Error("fetch " + res.status);
+      const b64 = (await res.text()).replace(/\s+/g, "");
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: "application/vnd.android.package-archive" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ZELLA.apk";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) {
+      alert("Download failed. Please try again.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = old;
+    }
+  });
+});
