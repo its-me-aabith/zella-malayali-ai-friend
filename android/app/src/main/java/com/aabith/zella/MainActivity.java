@@ -444,8 +444,8 @@ public class MainActivity extends FragmentActivity {
 
                     @Override public void onAuthenticationFailed() {
                         // Single bad finger read; prompt stays open.
-                        js("window.onFingerprintFail && window.onFingerprintFail("
-                                + JSONObject.quote("not_recognized") + ")");
+                        // Do NOT notify JS: it would treat this as a stranger
+                        // and log out while the native prompt is still open.
                     }
                 });
         BiometricPrompt.PromptInfo.Builder b = new BiometricPrompt.PromptInfo.Builder()

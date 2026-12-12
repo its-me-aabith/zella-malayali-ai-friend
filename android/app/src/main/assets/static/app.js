@@ -36,7 +36,7 @@ function applyGraphics(level) {
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const KEY = "zella2_state";
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 const avatarSrc = () => window.ZELLA_AVATAR || (window.ZELLA_ANDROID ? "static/zella-avatar.jpg" : "/static/zella-avatar.jpg");
 const LEVELS = [
   { lv: 1, name: "New", xp: 0 }, { lv: 2, name: "Friend", xp: 150 },
@@ -162,7 +162,7 @@ const LANG_META = {
   hi:       { tagline: "आपकी हिंदी सहायक",               tts: "hi-IN", stt: "hi-IN", voiceName: "हिंदी",       html: "hi" },
   ta:       { tagline: "உங்கள் தமிழ் உதவியாளர்",          tts: "ta-IN", stt: "ta-IN", voiceName: "தமிழ்",       html: "ta" },
 };
-const lang = () => LANGS.includes(S.settings.lang) ? S.settings.lang : "manglish";
+const lang = () => ["en","manglish","ml"].includes(S.settings.lang) ? S.settings.lang : "manglish"; /* V1: Hindi/Tamil coming later */
 const I18N = {
 chat:["Chat","Chat","ചാറ്റ്","चैट","சாட்"], voice:["Voice","Voice","വോയ്‌സ്","वॉइस","குரல்"],
 image:["Image","Image","ചിത്രം","छवि","படம்"], home:["Home","Home","ഹോം","होम","முகப்பு"],
@@ -285,7 +285,7 @@ clearChat:["Clear Chat","Clear Chat","ചാറ്റ് മായ്ക്ക�
 clearAllData:["Clear All Data","Clear All Data","എല്ലാ ഡാറ്റയും മായ്ക്കൂ","सारा डेटा साफ़ करें","எல்லா தரவையும் அழி"],
 dataNote:["Face, voice, profile, chat and memory stay only on this device.","Face, voice, profile, chat, memory ellaam ee device-il mathram.","മുഖം, ശബ്ദം, പ്രൊഫൈൽ, ചാറ്റ്, ഓർമ്മ എല്ലാം ഈ ഉപകരണത്തിൽ മാത്രം.","चेहरा, आवाज़, प्रोफ़ाइल, चैट और यादें केवल इस डिवाइस पर रहती हैं।","முகம், குரல், சுயவிவரம், சாட், நினைவு எல்லாம் இந்த சாதனத்தில் மட்டுமே."],
 aboutTitle:["Info / Credits / About","Info / Credits / About","വിവരങ്ങൾ / ക്രെഡിറ്റ്സ് / കുറിച്ച്","जानकारी / क्रेडिट / बारे में","தகவல் / கிரெடிட்ஸ் / பற்றி"],
-aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.2.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, weather, reminders, memory.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.2.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, weather, reminders, memory.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.2.0 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.2.0 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.2.0 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, வானிலை, நினைவூட்டல்கள், நினைவு."],
+aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.3.0 First Version · Core Friend: care, levels, chat, Brain memory, voice, floating avatar, app controls, weather, reminders.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.3.0 First Version · Core Friend: care, levels, chat, Brain memory, voice, floating avatar, app controls, weather, reminders.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.3.0 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.2.0 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.2.0 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, வானிலை, நினைவூட்டல்கள், நினைவு."],
 followCreator:["Follow Creator","Follow Creator","സ്രഷ്ടാവിനെ ഫോളോ ചെയ്യൂ","निर्माता को फॉलो करें","உருவாக்கியவரைப் பின்தொடர்"],
 viewLicense:["License","License","ലൈസൻസ്","लाइसेंस","உரிமம்"],
 creatorLine:["Creator @its.me_aabith_","Creator @its.me_aabith_","സ്രഷ്ടാവ് @its.me_aabith_","निर्माता @its.me_aabith_","உருவாக்கியவர் @its.me_aabith_"],
@@ -1945,7 +1945,7 @@ const MOCK_EMAILS = [
   { from: "Instagram", email: "no-reply@instagram.com", subject: "Puthiya followers", body: "Ninte AEMP4 account-ilekku puthiya followers vannittundu. Cinema edits ellavarkkum ishtam aanu." },
   { from: "Zella Team", email: "hello@zella.app", subject: "Welcome to ZELLA", body: "Hai {name}, ZELLA ready aanu. Offline mode-il enne care cheythu level up aakku, online mode-il ennodu samsaarikkuka." },
 ];
-function openEmail() {
+function openEmailOrig130() {
   openModal("Email Inbox", `<p class="muted small" style="border:1px solid var(--border);border-radius:14px;padding:.6rem .8rem">${esc(t("emailMock"))}</p>` + MOCK_EMAILS.map((e, i) =>
     `<div class="email-item" data-i="${i}"><b>${esc(e.from)}</b> — ${esc(e.subject)}
      <div class="muted small">${esc(fillName(e.body).slice(0, 70))}...</div></div>`).join("") +
@@ -3270,8 +3270,8 @@ const FEATURE_LEVEL_120 = { brain: 2, reactions: 2, roleplay: 2, floatingSpeech:
   health: 3, musicLibrary: 3, personality: 4, liveFull: 4 };
 const UNLOCKS_120 = {
   1: "Chat, care, basic games, Commands, app controls",
-  2: "Brain of Zella, emoji reactions, roleplay",
-  3: "Floating avatar speech, Health, Music Library",
+  2: "Brain of Zella, emoji reactions",
+  3: "Floating avatar speech, care alerts",
   4: "Personality sliders, full Live Zella",
 };
 function migrate120() {
@@ -3555,7 +3555,7 @@ function startRoleplay120(kind) {
     " " + fillName(scene.lines[0]);
   pushMsg("zella", intro); speak(intro);
 }
-function openRoleplay120() {
+function openRoleplay120Orig130() {
   if (!requireLevel120(FEATURE_LEVEL_120.roleplay, t("roleplayItem"))) return;
   openModal(t("roleplayItem"), `<p class="muted small">${esc(tx120("roleplayNote"))}</p>
     <div class="more-grid">${Object.entries(ROLEPLAY_120).map(([k, s]) =>
@@ -3599,7 +3599,7 @@ const TRANSLATE_120 = {
   "nanni": "thank you", "vellam": "water", "sneham": "love", "veedu": "home",
   "sukham": "well / fine", "ishtam": "liking / love",
 };
-function openMore120() {
+function openMore120Orig130() {
   const lv = levelOf().lv;
   const item = (id, key, ic, need) =>
     `<button class="btn soft more-open" data-more="${id}">${icon(ic)} ${esc(t(key))}
@@ -3621,7 +3621,7 @@ function openTool120(id) {
      translate: openTranslate120, voicediary: openVoiceDiary120, expense: openExpense120,
      emergency: openEmergency120, word: openWord120, news: openNews120 }[id] || openMore120)();
 }
-function openHealth120() {
+function openHealth120Orig130() {
   if (!requireLevel120(FEATURE_LEVEL_120.health, t("healthItem"))) return;
   const v = V120();
   let native = "";
@@ -3650,7 +3650,7 @@ function openHealth120() {
   };
 }
 let musicLib120 = { files: [], idx: 0, audio: null };
-function openMusicLibrary120() {
+function openMusicLibrary120Orig130() {
   if (!requireLevel120(FEATURE_LEVEL_120.musicLibrary, t("musicLibrary"))) return;
   openModal(t("musicLibrary"), `
     <p class="muted small">${esc(say120("Pick audio files from your phone. Music keeps playing while you use Zella; minimize the app and use the floating avatar controls where Android allows it.",
@@ -3682,7 +3682,7 @@ function openMusicLibrary120() {
   };
   $("#musicNext120").onclick = () => musicLib120.files.length && playIdx((musicLib120.idx + 1) % musicLib120.files.length);
 }
-function openCalendar120() {
+function openCalendar120Orig130() {
   const v = V120(), todayStr = effToday();
   const todays = v.events.filter((e) => e.date === todayStr);
   openModal(t("calendarItem"), `
@@ -3707,7 +3707,7 @@ function openCalendar120() {
     v.events = v.events.filter((e) => String(e.id) !== b.dataset.id); save(); openCalendar120();
   });
 }
-function openHabits120() {
+function openHabits120Orig130() {
   const v = V120(), todayStr = effToday();
   openModal(t("habitsItem"), `
     <label>Habit<input id="habitText" placeholder="Walk, read, study..."></label>
@@ -3733,7 +3733,7 @@ function openHabits120() {
   });
 }
 let focusTimer120 = null;
-function openFocus120() {
+function openFocus120Orig130() {
   openModal(t("focusItem"), `<div style="text-align:center">
     <h2 id="focusClock120">25:00</h2>
     <p class="muted small">${esc(say120("Focus for 25 minutes, then rest 5. Zella will tell you when time is up.",
@@ -3816,7 +3816,7 @@ function expenseSummary120() {
   const v = V120(), total = v.expenses.reduce((s, e) => s + (+e.amount || 0), 0);
   return { total, count: v.expenses.length };
 }
-function openExpense120() {
+function openExpense120Orig130() {
   const v = V120(), sum = expenseSummary120();
   openModal(t("expenseItem"), `
     <p><b>${esc(say120("Total noted: ", "Aake note cheythathu: "))}₹${sum.total}</b>
@@ -3900,7 +3900,7 @@ function renderMessages() {
     <div class="msg ${m.role}" data-mi="${i}">
       ${m.quote ? `<span class="msg-quote">${esc(m.quote)}</span>` : ""}
       ${m.voice ? `<span class="msg-voice">${icon("mic")}${esc(t("voiceMessage"))}</span>` : ""}
-      ${m.img ? `<img src="${m.img}" alt="">` : esc(m.text)}
+      ${m.img ? `<img src="${m.img}" alt="">` : `<span class="msg-text">${esc(m.text)}</span>`}
       ${m.reactions && m.reactions.length ? `<span class="msg-reactions">${m.reactions.map((r) => `<span>${esc(r)}</span>`).join("")}</span>` : ""}
       ${m.role === "zella" && m.text ? `<span class="msg-actions">
         <button class="msg-copy" data-mi="${i}">${icon("file")}${esc(t("copyWord"))}</button>
@@ -4122,6 +4122,9 @@ function detectLanguage110(text) {
 }
 function languageGate110(raw) {
   const det = detectLanguage110(raw);
+  if (det.lang === "hi" || det.lang === "ta")
+    return { text: say120("Hindi/Tamil is coming in a future update. First Version speaks English, Manglish and Malayalam.",
+      "Hindi/Tamil future update-il varum. First Version English, Manglish, Malayalam mathram aanu.") };
   if (!det.lang) return null;
   if (det.lang === "unknown") return t("unknownLang");
   if (det.lang === lang()) return null;
@@ -4210,8 +4213,7 @@ function brain120(raw, m) {
       `Nanni, ${name}. "${r}"-ne kurichu — YouTube/Google search, joke/katha, weather, reminders, calculator enniva cheyyam. Ethu venam?`);
   }
   /* --- roleplay --- */
-  const rp = roleplayReply120(raw, m);
-  if (rp) return rp;
+  if (/\broleplay\b/.test(m)) return comingSoonReply130();
   if (/\broleplay\b/.test(m) || /^(movie|story|teacher|friend|game) roleplay/.test(m)) {
     if (!requireLevel120(FEATURE_LEVEL_120.roleplay, t("roleplayItem"))) return t("lockedLv", { lv: 2 });
     const kind = Object.keys(ROLEPLAY_120).find((k) => m.includes(k));
@@ -4349,15 +4351,15 @@ function brain120(raw, m) {
           "Athu offline ariyilla. More Tools-ile Translation-il Google Translate online undu.");
   }
   if (/\bcv\b/.test(m) && /(make|undakku|cheyyu|venam|maker)/.test(m))
-    return say120("CV Maker was removed in ZELLA v1.2.0. I can help with email drafts, Brain memory, roleplay and more — tap Commands.",
-      "CV Maker ZELLA v1.2.0-il remove cheythu. Email draft, Brain memory, roleplay thudangiyava cheyyam — Commands amarthu.");
+    return say120("CV Maker is not in ZELLA First Version. I can help with Brain memory, weather, reminders and more — tap Commands.",
+      "CV Maker ZELLA First Version-il illa. Brain memory, weather, reminders thudangiyava cheyyam — Commands amarthu.");
   if (/(brain of zella|brain thurakku|open brain)/.test(m)) {
     openBrain120();
     return levelOf().lv >= 2 ? say120("Brain of Zella opened.", "Brain of Zella thurannu.")
       : t("lockedLv", { lv: 2 });
   }
-  if (/(more tools|tools thurakku|open tools)/.test(m)) { openMore120(); return say120("More Tools opened.", "More Tools thurannu."); }
-  if (/\bhealth\b/.test(m) && /(open|thurakku|kaanikku|show)/.test(m)) { openHealth120(); return t("healthItem"); }
+  if (/(more tools|tools thurakku|open tools|health|music library|calendar|habit|focus timer|expense|screen share)/.test(m)) return comingSoonReply130();
+  
   /* --- calculator --- */
   const calc = calculatorReply120(r);
   if (calc) return calc;
@@ -4597,6 +4599,8 @@ function startGame(kind) {
 }
 /* ---------- Live Zella: proactive, care, check-ins ---------- */
 function floatBubble120(msg, speakIt) {
+  try { if (window.AndroidBridge && AndroidBridge.setFloatingState)
+    AndroidBridge.setFloatingState(String(msg || ""), mood120().key); } catch {}
   const bubble = $("#floatBubble"); if (!bubble) return;
   bubble.textContent = msg; bubble.classList.remove("hidden");
   bubble.onclick = () => { bubble.classList.add("hidden"); show("chat"); };
@@ -4745,23 +4749,15 @@ function explainScreen110() {
 function openCommands110() {
   const li = LANGS.indexOf(lang());
   const extra = [
-    { g: ["Brain & Roleplay", "Brain & Roleplay", "ബ്രെയിൻ & റോൾപ്ലേ", "ब्रेन और रोलप्ले", "பிரெய்ன் & ரோல்பிளே"], items: [
+    { g: ["Brain of Zella", "Brain of Zella", "Brain of Zella", "Brain of Zella", "Brain of Zella"], items: [
       [["Teach Zella", "Zella-ye padippikku", "സെല്ലയെ പഠിപ്പിക്കൂ", "ज़ेला को सिखाओ", "ஜெல்லாவுக்குக் கற்பி"],
        ["Ente hobby drawing aanu", "Ente hobby drawing aanu", "Ente hobby drawing aanu", "Ente hobby drawing aanu", "Ente hobby drawing aanu"]],
       [["Who am I?", "Njan aara?", "ഞാൻ ആരാണ്?", "मैं कौन हूँ?", "நான் யார்?"],
        ["Njan aara", "Njan aara", "Njan aara", "Njan aara", "Njan aara"]],
       [["Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)", "Brain of Zella (Lv.2)"],
        ["Brain of Zella", "Brain of Zella", "Brain of Zella", "Brain of Zella", "Brain of Zella"], "brain"],
-      [["Roleplay (Lv.2)", "Roleplay (Lv.2)", "Roleplay (Lv.2)", "Roleplay (Lv.2)", "Roleplay (Lv.2)"],
-       ["Roleplay", "Roleplay", "Roleplay", "Roleplay", "Roleplay"], "roleplay"],
     ]},
-    { g: ["More Tools", "More Tools", "കൂടുതൽ ടൂളുകൾ", "और टूल्स", "மேலும் கருவிகள்"], items: [
-      [["More Tools", "More Tools", "More Tools", "More Tools", "More Tools"],
-       ["More Tools", "More Tools", "More Tools", "More Tools", "More Tools"], "more"],
-      [["Expense note", "Expense note", "ചെലവ് കുറിപ്പ്", "खर्च नोट", "செலவு குறிப்பு"],
-       ["Expense 100 tea", "Expense 100 tea", "Expense 100 tea", "Expense 100 tea", "Expense 100 tea"]],
-      [["Malayalam word", "Malayalam vakku", "മലയാളം വാക്ക്", "मलयालम शब्द", "மலையாளச் சொல்"],
-       ["Malayalam word", "Malayalam word", "Malayalam word", "Malayalam word", "Malayalam word"]],
+    { g: ["Lock", "Lock", "ലോക്ക്", "Lock", "Lock"], items: [
       [["Lock the app", "App lock cheyyu", "ആപ്പ് ലോക്ക് ചെയ്യൂ", "ऐप लॉक करो", "ஆப்பைப் பூட்டு"],
        ["Lock", "Lock", "Lock", "Lock", "Lock"]],
     ]},
@@ -4865,8 +4861,37 @@ function init120() {
   /* live friend ticker */
   setInterval(liveTick120, 60000);
   setTimeout(liveTick120, 8000);
+
+  /* V1 native wiring: graphics, user name, floating expression */
+  try {
+    if (window.AndroidBridge) {
+      if (AndroidBridge.setGraphics) AndroidBridge.setGraphics(currentGraphics());
+      if (AndroidBridge.setUserName) AndroidBridge.setUserName(userName());
+    }
+  } catch {}
   renderMessages(); renderChatList(); renderGameChances(); updateLiveInfo120();
   window.__v120ready = true;
+}
+
+
+const openRoleplay120 = () => comingSoon130("Roleplay");
+const openMore120 = () => comingSoon130("More Tools");
+const openHealth120 = () => comingSoon130("Health Care");
+const openMusicLibrary120 = () => comingSoon130("Music Library");
+const openCalendar120 = () => comingSoon130("Calendar");
+const openHabits120 = () => comingSoon130("Habits");
+const openFocus120 = () => comingSoon130("Focus Timer");
+const openExpense120 = () => comingSoon130("Expense");
+const openEmail = () => comingSoon130("Email");
+/* ---------- First Version core gate: non-core = coming soon ---------- */
+function comingSoon130(label) {
+  openModal(label || "Coming Soon", `<p>${esc(say120(
+    "This is coming in a future update. First Version is Core Friend only: care, levels, chat, Brain memory, voice, floating avatar and app controls.",
+    "Ithu future update-il varum. First Version Core Friend mathram aanu: care, levels, chat, Brain memory, voice, floating avatar, app controls."))}</p>`);
+}
+function comingSoonReply130() {
+  return say120("That is coming in a future update. First Version is Core Friend only — tap Commands to see what I can do now.",
+    "Athu future update-il varum. First Version Core Friend mathram aanu — ippo cheyyan pattunnathu Commands-il kaanam.");
 }
 init120();
 window.ZELLA_TEST = Object.assign(window.ZELLA_TEST || {}, {

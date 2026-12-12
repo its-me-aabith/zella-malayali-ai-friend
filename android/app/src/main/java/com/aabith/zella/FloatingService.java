@@ -215,7 +215,7 @@ public class FloatingService extends Service {
             float bob = (float) Math.sin(phase * Math.PI) * dp(4);
             float pulse = 1f + (float) Math.sin(phase * Math.PI * 2) * 0.03f;
             // Singing-style bounce while music plays.
-            if (MusicService.playing) {
+            if (false) { /* V1: music library coming later */
                 bob = (float) Math.abs(Math.sin(t / 280.0 * Math.PI)) * dp(5);
                 pulse = 1f + (float) Math.abs(Math.sin(t / 280.0 * Math.PI)) * 0.05f;
             }
@@ -518,13 +518,6 @@ public class FloatingService extends Service {
 
         addBtn("Open ZELLA", v -> openApp(null, null));
         addBtn("Talk", v -> openApp("voice", null));
-        addBtn("Screen assist", v -> openApp(null, "screen_capture"));
-        if (!MusicService.currentUri.isEmpty()) {
-            addBtn(MusicService.playing ? "Pause music" : "Play music", v -> {
-                MusicService.toggle(this);
-                hideMenu();
-            });
-        }
         addBtn(isMuted() ? "Unmute" : "Mute", v -> {
             boolean m = !isMuted();
             ZellaPrefs.get(this).edit().putBoolean(ZellaPrefs.MUTED, m).apply();
