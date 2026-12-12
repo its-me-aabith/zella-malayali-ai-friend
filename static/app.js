@@ -3,6 +3,8 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const KEY = "zella2_state";
+const APP_VERSION = "1.1.0";
+const avatarSrc = () => window.ZELLA_AVATAR || (window.ZELLA_ANDROID ? "static/zella-avatar.jpg" : "/static/zella-avatar.jpg");
 const LEVELS = [
   { lv: 1, name: "New", xp: 0 }, { lv: 2, name: "Friend", xp: 150 },
   { lv: 3, name: "Smart", xp: 350 }, { lv: 4, name: "Max Zella", xp: 600 },
@@ -15,6 +17,7 @@ const SKINS = [
 ];
 /* standard SVG line icons (no emoji in UI chrome) */
 const ICON_PATHS = {
+  dots:'<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>',
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
  plus:'<path d="M12 5v14M5 12h14"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
@@ -82,7 +85,7 @@ const DEFAULT = {
   profile: { name: "", phone: "", place: "", age: "", hobby: "" },
   xp: 0, skin: "classic", theme: "dark", chatColour: "#E75480",
   wallpaper: { data: "", blur: 0, opacity: 100 },
-  settings: { security: true, click: true, float: true, musicVol: 40, voice: "auto", speed: 1, voiceOn: true, lang: "manglish" },
+  settings: { security: true, click: true, float: true, musicVol: 40, voice: "auto", speed: 1, voiceOn: true, lang: "manglish", fontSize: "normal", fingerprint: false, nativeWake: false, overlay: false },
   wake: null,
   customAvatar: "",
   care: { hunger: 70, happiness: 70, energy: 80, cleanliness: 80, last: Date.now() },
@@ -92,7 +95,7 @@ const DEFAULT = {
   xpDay: { date: today(), chat: 0, care: 0, game: 0, msgs: [] }, cooldowns: {}, lastMsg: "", gameWins: {},
   facts: {}, reminders: [], drafts: [], sent: [], cv: null,
   chats: [], activeChat: null, faceDesc: null, voiceReg: false,
-  home: { light: false, fan: false }, loggedIn: false,
+  home: { light: false, fan: false }, loggedIn: false, tutorialDone: false, lastSeenDate: "", errorLog: [], feedbackRating: 0,
 };
 let S;
 try { S = Object.assign(structuredClone(DEFAULT), JSON.parse(localStorage.getItem(KEY) || "{}")); }
@@ -101,8 +104,16 @@ S.profile = Object.assign({}, DEFAULT.profile, S.profile);
 S.settings = Object.assign({}, DEFAULT.settings, S.settings);
 S.care = Object.assign({}, DEFAULT.care, S.care);
 S.wallpaper = Object.assign({}, DEFAULT.wallpaper, S.wallpaper);
-if (S.daily.date !== today()) S.daily = { date: today(), counts: { food: 0, water: 0, play: 0, talk: 0 }, claimed: [] };
-if (S.xpDay.date !== today()) S.xpDay = { date: today(), chat: 0, care: 0, game: 0, msgs: [] };
+/* date-cheat mitigation: the app day never moves backwards, even if the
+   device clock is set back; daily caps/missions use this monotonic date. */
+const effToday = () => {
+  const t = today();
+  if (!S.lastSeenDate || t > S.lastSeenDate) S.lastSeenDate = t;
+  return S.lastSeenDate;
+};
+if (!Array.isArray(S.errorLog)) S.errorLog = [];
+if (S.daily.date !== effToday()) S.daily = { date: effToday(), counts: { food: 0, water: 0, play: 0, talk: 0 }, claimed: [] };
+if (S.xpDay.date !== effToday()) S.xpDay = { date: effToday(), chat: 0, care: 0, game: 0, msgs: [] };
 if (!Array.isArray(S.xpDay.msgs)) S.xpDay.msgs = [];
 if (!S.gameWins || typeof S.gameWins !== "object") S.gameWins = {};
 try { const _l = localStorage.getItem("zella_lang"); if (_l && !S.settings.lang) S.settings.lang = _l; } catch {}
@@ -204,12 +215,12 @@ snooze:["Snooze 5 min","Snooze 5 min","5 മിനിറ്റ് കൂടി",
 imUp:["I'm up","I'm up","ഞാൻ എഴുന്നേറ്റു","मैं उठ गया","நான் எழுந்துவிட்டேன்"],
 wakeNone:["No wake-up set.","Wake-up set cheythittilla.","ഉണർത്തൽ സെറ്റ് ചെയ്തിട്ടില്ല.","कोई जगाना सेट नहीं है।","எழுப்புதல் அமைக்கவில்லை."],
 wakeSetFor:["Wake-up set for {time}.","{time}-nu ezhunelppikkam set cheythu.","{time}-ന് ഉണർത്താൻ സെറ്റ് ചെയ്തു.","{time} बजे जगाना सेट किया।","{time} மணிக்கு எழுப்ப அமைத்தது."],
-wakeConfirm:["Okay Aabith, I will wake you at {time}. Please keep this tab open; if the app is closed, the Android version is needed to wake you.","Sheri Aabith, {time}-nu njan ninne ezhunelppikkam. Ee tab open vecholu; app closed aayal ezhunelppikkan Android version venam.","ശരി ആബിത്, {time}-ന് ഞാൻ നിങ്ങളെ ഉണർത്താം. ഈ ടാബ് തുറന്നു വെക്കൂ; ആപ്പ് അടച്ചാൽ ഉണർത്താൻ Android പതിപ്പ് വേണം.","ठीक है आबिथ, मैं आपको {time} बजे जगाऊँगी। यह टैब खुला रखें; ऐप बंद हो तो जगाने के लिए Android संस्करण चाहिए।","சரி ஆபித், {time} மணிக்கு நான் உங்களை எழுப்புவேன். இந்த டேபைத் திறந்து வைக்கவும்; ஆப் மூடியிருந்தால் எழுப்ப Android பதிப்பு தேவை."],
+wakeConfirm:["Okay {name}, I will wake you at {time}. Please keep this tab open; if the app is closed, the Android version is needed to wake you.","Sheri {name}, {time}-nu njan ninne ezhunelppikkam. Ee tab open vecholu; app closed aayal ezhunelppikkan Android version venam.","ശരി {name}, {time}-ന് ഞാൻ നിങ്ങളെ ഉണർത്താം. ഈ ടാബ് തുറന്നു വെക്കൂ; ആപ്പ് അടച്ചാൽ ഉണർത്താൻ Android പതിപ്പ് വേണം.","ठीक है {name}, मैं आपको {time} बजे जगाऊँगी। यह टैब खुला रखें; ऐप बंद हो तो जगाने के लिए Android संस्करण चाहिए।","சரி {name}, {time} மணிக்கு நான் உங்களை எழுப்புவேன். இந்த டேபைத் திறந்து வைக்கவும்; ஆப் மூடியிருந்தால் எழுப்ப Android பதிப்பு தேவை."],
 wakeAskTime:["What time should I wake you? Say like: wake me at 7.","Ethra manikku ezhunelppikkanam? Ingane parayu: ravile 10:30-nu ezhunelppikku.","എത്ര മണിക്ക് ഉണർത്തണം? ഇങ്ങനെ പറയൂ: രാവിലെ 10:30-ന് ഉണർത്തൂ.","कितने बजे जगाऊँ? ऐसे कहें: सुबह 7 बजे जगाओ।","எத்தனை மணிக்கு எழுப்ப வேண்டும்? இப்படிச் சொல்லுங்கள்: காலை 7 மணிக்கு எழுப்பு."],
 wakeCancelled:["Wake-up cancelled.","Wake-up cancel cheythu.","ഉണർത്തൽ റദ്ദാക്കി.","जगाना रद्द किया।","எழுப்புதல் ரத்து செய்யப்பட்டது."],
 wakeSnoozed:["Okay, I will wake you again in 5 minutes.","Sheri, 5 minute kazhinju veendum ezhunelppikkam.","ശരി, 5 മിനിറ്റ് കഴിഞ്ഞ് വീണ്ടും ഉണർത്താം.","ठीक है, 5 मिनट बाद फिर जगाऊँगी।","சரி, 5 நிமிடம் கழித்து மீண்டும் எழுப்புவேன்."],
-wakeGreeting:["Good morning Aabith! Time to wake up. Have a beautiful day!","Good morning Aabith! Ezhunelkku, samayam aayi. Nalla divasam aakatte!","സുപ്രഭാതം ആബിത്! എഴുന്നേൽക്കൂ, സമയമായി. നല്ല ദിവസം ആകട്ടെ!","सुप्रभात आबिथ! उठिए, समय हो गया। आपका दिन अच्छा हो!","காலை வணக்கம் ஆபித்! எழுந்திருங்கள், நேரம் ஆகிவிட்டது. நல்ல நாளாக அமையட்டும்!"],
-wakeMissed:["Good morning Aabith! I could not wake you at {time} because the app was closed, so I am greeting you now that you opened it.","Good morning Aabith! {time}-nu app closed aayathu kondu ezhunelppikkan pattiyilla, ippo open cheythappo parayunnu.","സുപ്രഭാതം ആബിത്! {time}-ന് ആപ്പ് അടച്ചിരുന്നതിനാൽ ഉണർത്താൻ കഴിഞ്ഞില്ല, ഇപ്പോൾ തുറന്നപ്പോൾ പറയുന്നു.","सुप्रभात आबिथ! {time} बजे ऐप बंद था इसलिए जगा नहीं पाई, अब खोलने पर बता रही हूँ।","காலை வணக்கம் ஆபித்! {time} மணிக்கு ஆப் மூடியிருந்ததால் எழுப்ப முடியவில்லை, இப்போது திறந்ததும் சொல்கிறேன்."],
+wakeGreeting:["Good morning {name}! Time to wake up. Have a beautiful day!","Good morning {name}! Ezhunelkku, samayam aayi. Nalla divasam aakatte!","സുപ്രഭാതം {name}! എഴുന്നേൽക്കൂ, സമയമായി. നല്ല ദിവസം ആകട്ടെ!","सुप्रभात {name}! उठिए, समय हो गया। आपका दिन अच्छा हो!","காலை வணக்கம் {name}! எழுந்திருங்கள், நேரம் ஆகிவிட்டது. நல்ல நாளாக அமையட்டும்!"],
+wakeMissed:["Good morning {name}! I could not wake you at {time} because the app was closed, so I am greeting you now that you opened it.","Good morning {name}! {time}-nu app closed aayathu kondu ezhunelppikkan pattiyilla, ippo open cheythappo parayunnu.","സുപ്രഭാതം {name}! {time}-ന് ആപ്പ് അടച്ചിരുന്നതിനാൽ ഉണർത്താൻ കഴിഞ്ഞില്ല, ഇപ്പോൾ തുറന്നപ്പോൾ പറയുന്നു.","सुप्रभात {name}! {time} बजे ऐप बंद था इसलिए जगा नहीं पाई, अब खोलने पर बता रही हूँ।","காலை வணக்கம் {name}! {time} மணிக்கு ஆப் மூடியிருந்ததால் எழுப்ப முடியவில்லை, இப்போது திறந்ததும் சொல்கிறேன்."],
 avatarPhoto:["Zella Avatar Photo","Zella Avatar Photo","സെല്ലയുടെ അവതാർ ഫോട്ടോ","ज़ेला अवतार फ़ोटो","ஜெல்லா அவதார் புகைப்படம்"],
 avatarPhotoNote:["Make a gallery / camera photo Zella's avatar. It changes on every screen.","Gallery / camera photo Zella avatar aakkam. Ella screen-ilum maarum.","ഗാലറി / ക്യാമറ ഫോട്ടോ സെല്ലയുടെ അവതാർ ആക്കാം. എല്ലാ സ്ക്രീനിലും മാറും.","गैलरी / कैमरा फ़ोटो को ज़ेला का अवतार बनाएँ। हर स्क्रीन पर बदलेगा।","கேலரி / கேமரா புகைப்படத்தை ஜெல்லாவின் அவதார் ஆக்கலாம். எல்லா திரையிலும் மாறும்."],
 resetDefault:["Reset Default","Reset Default","ഡിഫോൾട്ട് ആക്കൂ","डिफ़ॉल्ट करें","இயல்புநிலை"],
@@ -242,7 +253,7 @@ clearChat:["Clear Chat","Clear Chat","ചാറ്റ് മായ്ക്ക�
 clearAllData:["Clear All Data","Clear All Data","എല്ലാ ഡാറ്റയും മായ്ക്കൂ","सारा डेटा साफ़ करें","எல்லா தரவையும் அழி"],
 dataNote:["Face, voice, profile, chat and memory stay only on this device.","Face, voice, profile, chat, memory ellaam ee device-il mathram.","മുഖം, ശബ്ദം, പ്രൊഫൈൽ, ചാറ്റ്, ഓർമ്മ എല്ലാം ഈ ഉപകരണത്തിൽ മാത്രം.","चेहरा, आवाज़, प्रोफ़ाइल, चैट और यादें केवल इस डिवाइस पर रहती हैं।","முகம், குரல், சுயவிவரம், சாட், நினைவு எல்லாம் இந்த சாதனத்தில் மட்டுமே."],
 aboutTitle:["Info / Credits / About","Info / Credits / About","വിവരങ്ങൾ / ക്രെഡിറ്റ്സ് / കുറിച്ച്","जानकारी / क्रेडिट / बारे में","தகவல் / கிரெடிட்ஸ் / பற்றி"],
-aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.0 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, CV മേക്കർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.0 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, CV मेकर, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.0 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, CV தயாரிப்பு, வானிலை, நினைவூட்டல்கள், நினைவு."],
+aboutText:["ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — Malayali AI Friend · Created by Aabith · Version 1.1.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.","ZELLA — മലയാളി AI സുഹൃത്ത് · ആബിത് സൃഷ്ടിച്ചത് · പതിപ്പ് 1.1.0 · ഓഫ്‌ലൈൻ + ഓൺലൈൻ, പരിചരണ ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ്, ആപ്പ് നിയന്ത്രണം, ഇമെയിൽ ഡ്രാഫ്റ്റ്, CV മേക്കർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഓർമ്മ.","ZELLA — मलयाली AI मित्र · आबिथ द्वारा बनाया गया · संस्करण 1.1.0 · ऑफ़लाइन + ऑनलाइन, देखभाल मिशन, खेल, लाइव आवाज़, ऐप नियंत्रण, ईमेल ड्राफ्ट, CV मेकर, मौसम, रिमाइंडर, यादें।","ZELLA — மலையாளி AI நண்பர் · ஆபித் உருவாக்கியது · பதிப்பு 1.1.0 · ஆஃப்லைன் + ஆன்லைன், பராமரிப்பு பணிகள், விளையாட்டுகள், நேரடி குரல், ஆப் கட்டுப்பாடு, மின்னஞ்சல் வரைவு, CV தயாரிப்பு, வானிலை, நினைவூட்டல்கள், நினைவு."],
 followCreator:["Follow Creator","Follow Creator","സ്രഷ്ടാവിനെ ഫോളോ ചെയ്യൂ","निर्माता को फॉलो करें","உருவாக்கியவரைப் பின்தொடர்"],
 viewLicense:["License","License","ലൈസൻസ്","लाइसेंस","உரிமம்"],
 creatorLine:["Creator @its.me_aabith_","Creator @its.me_aabith_","സ്രഷ്ടാവ് @its.me_aabith_","निर्माता @its.me_aabith_","உருவாக்கியவர் @its.me_aabith_"],
@@ -275,7 +286,7 @@ d1:["Give food today","Innu food kodukku","ഇന്ന് ഭക്ഷണം �
 d2:["Give water today","Innu vellam kodukku","ഇന്ന് വെള്ളം കൊടുക്കൂ","आज पानी दो","இன்று தண்ணீர் கொடு"],
 d3:["Play today","Innu kalikku","ഇന്ന് കളിക്കൂ","आज खेलो","இன்று விளையாடு"],
 d4:["Talk with 3 messages today","Innu 3 message samsaarikkuka","ഇന്ന് 3 സന്ദേശങ്ങൾ സംസാരിക്കൂ","आज 3 संदेश बात करो","இன்று 3 செய்திகள் பேசு"],
-careSayFood:["Thank you Aabith, I ate the food. My tummy is full now.","Nanni Aabith, food kazhichu. Ippo vayar niranju.","നന്ദി ആബിത്, ഭക്ഷണം കഴിച്ചു. ഇപ്പോൾ വയർ നിറഞ്ഞു.","धन्यवाद आबिथ, खाना खा लिया। अब पेट भर गया।","நன்றி ஆபித், உணவு சாப்பிட்டேன். இப்போது வயிறு நிறைந்தது."],
+careSayFood:["Thank you {name}, I ate the food. My tummy is full now.","Nanni {name}, food kazhichu. Ippo vayar niranju.","നന്ദി {name}, ഭക്ഷണം കഴിച്ചു. ഇപ്പോൾ വയർ നിറഞ്ഞു.","धन्यवाद {name}, खाना खा लिया। अब पेट भर गया।","நன்றி {name}, உணவு சாப்பிட்டேன். இப்போது வயிறு நிறைந்தது."],
 careSayWater:["I drank water, feeling fresh.","Vellam kudichu, nalla fresh aayi.","വെള്ളം കുടിച്ചു, നല്ല ഫ്രഷ് ആയി.","पानी पी लिया, ताज़गी आ गई।","தண்ணீர் குடித்தேன், புத்துணர்ச்சி வந்தது."],
 careSaySleep:["I slept a little, now I have good energy.","Kurachu urangi, ippo nalla energy undu.","കുറച്ച് ഉറങ്ങി, ഇപ്പോൾ നല്ല ഊർജ്ജം ഉണ്ട്.","थोड़ी देर सोई, अब अच्छी ऊर्जा है।","சிறிது தூங்கினேன், இப்போது நல்ல ஆற்றல் உள்ளது."],
 careSayBath:["I had a bath, now I am clean.","Kulichu, ippo nalla clean aayi.","കുളിച്ചു, ഇപ്പോൾ നല്ല വൃത്തിയായി.","नहा लिया, अब साफ़ हूँ।","குளித்தேன், இப்போது சுத்தமாக இருக்கிறேன்."],
@@ -338,8 +349,8 @@ voiceOn:["Voice replies ON","Voice replies ON","ശബ്ദ മറുപടി�
 voiceOff:["Voice replies OFF","Voice replies OFF","ശബ്ദ മറുപടികൾ ഓഫ്","आवाज़ जवाब बंद","குரல் பதில்கள் நிறுத்தம்"],
 callEnded:["Call ended","Call end cheythu","കോൾ അവസാനിപ്പിച്ചു","कॉल खत्म हुई","அழைப்பு முடிந்தது"],
 storageFull:["Storage is full. Make the wallpaper smaller.","Storage full aanu. Wallpaper cheruthakku.","സ്റ്റോറേജ് നിറഞ്ഞു. വാൾപേപ്പർ ചെറുതാക്കൂ.","स्टोरेज भर गया है। वॉलपेपर छोटा करें।","சேமிப்பு நிறைந்தது. வால்பேப்பரைச் சிறியதாக்கு."],
-missionDone:["Mission complete. Thank you Aabith.","Mission complete aayi. Nanni Aabith.","ദൗത്യം പൂർത്തിയായി. നന്ദി ആബിത്.","मिशन पूरा हुआ। धन्यवाद आबिथ।","பணி முடிந்தது. நன்றி ஆபித்."],
-gameWonSay:["You won. Super Aabith.","Nee jayichu. Super Aabith.","നിങ്ങൾ ജയിച്ചു. സൂപ്പർ ആബിത്.","आप जीत गए। सुपर आबिथ।","நீங்கள் வென்றீர்கள். சூப்பர் ஆபித்."],
+missionDone:["Mission complete. Thank you {name}.","Mission complete aayi. Nanni {name}.","ദൗത്യം പൂർത്തിയായി. നന്ദി {name}.","मिशन पूरा हुआ। धन्यवाद {name}।","பணி முடிந்தது. நன்றி {name}."],
+gameWonSay:["You won. Super {name}.","Nee jayichu. Super {name}.","നിങ്ങൾ ജയിച്ചു. സൂപ്പർ {name}.","आप जीत गए। सुपर {name}।","நீங்கள் வென்றீர்கள். சூப்பர் {name}."],
 voiceMissing:["{voice} voice is not on this device. Install a {voice} ({code}) female voice in device Settings and Zella will speak in {voice}. Voice is paused now to avoid a wrong English accent.","Malayalam voice ee device-il illa. Settings-il Malayalam (ml-IN) female voice install cheythaal Zella Malayalathil samsaarikkum. English accent ozhivaakkan ippo voice nirthivechittundu.","{voice} ശബ്ദം ഈ ഉപകരണത്തിൽ ഇല്ല. ക്രമീകരണങ്ങളിൽ {voice} ({code}) സ്ത്രീ ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്താൽ സെല്ല ആ ഭാഷയിൽ സംസാരിക്കും. തെറ്റായ ഇംഗ്ലീഷ് ഉച്ചാരണം ഒഴിവാക്കാൻ ശബ്ദം ഇപ്പോൾ നിർത്തിവെച്ചിരിക്കുന്നു.","इस डिवाइस पर {voice} आवाज़ नहीं है। सेटिंग्स में {voice} ({code}) महिला आवाज़ इंस्टॉल करें, फिर ज़ेला उस भाषा में बोलेगी। गलत अंग्रेज़ी उच्चारण से बचने के लिए आवाज़ अभी रोकी गई है।","இந்த சாதனத்தில் {voice} குரல் இல்லை. அமைப்புகளில் {voice} ({code}) பெண் குரலை நிறுவினால் ஜெல்லா அந்த மொழியில் பேசுவாள். தவறான ஆங்கில உச்சரிப்பைத் தவிர்க்க குரல் இப்போது நிறுத்தப்பட்டுள்ளது."],
 voiceLabel:["Voice: {name} ({voice})","Voice: {name} (Malayalam)","ശബ്ദം: {name} ({voice})","आवाज़: {name} ({voice})","குரல்: {name} ({voice})"],
 voiceNone:["Voice: no {voice} voice","Voice: Malayalam voice illa","ശബ്ദം: {voice} ശബ്ദം ഇല്ല","आवाज़: {voice} आवाज़ नहीं","குரல்: {voice} குரல் இல்லை"],
@@ -371,49 +382,104 @@ googleFirst:["First enter your name and 10-digit phone, then tap Continue.","Aad
 verifyAgain:["Please verify again: tap Continue and the face/voice check will come.","Veendum verify cheyyanam: Continue amarthu, face/voice check varum.","വീണ്ടും പരിശോധിക്കണം: തുടരൂ അമർത്തൂ, മുഖം/ശബ്ദ പരിശോധന വരും.","फिर सत्यापित करें: जारी रखें दबाएँ, चेहरा/आवाज़ जाँच आएगी।","மீண்டும் சரிபார்க்கவும்: தொடர் அழுத்துங்கள், முகம்/குரல் சரிபார்ப்பு வரும்."],
 welcomeBackSay:["{wish} {name}, welcome back.","{wish} {name}, welcome back.","{wish} {name}, വീണ്ടും സ്വാഗതം.","{wish} {name}, फिर से स्वागत है।","{wish} {name}, மீண்டும் வரவேற்கிறோம்."],
 
+/* ---- v1.1.0 strings ---- */
+infoItem:["Info","Info","വിവരങ്ങൾ","जानकारी","தகவல்"],
+creditsItem:["Credits","Credits","ക്രെഡിറ്റ്സ്","क्रेडिट","கிரெடிட்ஸ்"],
+aboutItem:["About","About","കുറിച്ച്","बारे में","பற்றி"],
+commands:["Commands","Commands","കമാൻഡുകൾ","कमांड","கட்டளைகள்"],
+liveVoice:["Live Voice","Live Voice","ലൈവ് വോയ്‌സ്","लाइव आवाज़","நேரடி குரல்"],
+voiceMessage:["Voice message","Voice message","ശബ്ദ സന്ദേശം","आवाज़ संदेश","குரல் செய்தி"],
+fontSize:["Font Size","Font Size","അക്ഷര വലുപ്പം","अक्षर आकार","எழுத்து அளவு"],
+fontSmall:["Small","Cheruthu","ചെറുത്","छोटा","சிறியது"],
+fontNormal:["Normal","Normal","സാധാരണം","सामान्य","சாதாரணம்"],
+fontLarge:["Large","Valuthu","വലുത്","बड़ा","பெரியது"],
+deviceTitle:["Device & Security (Android)","Device & Security (Android)","ഉപകരണവും സുരക്ഷയും (Android)","डिवाइस और सुरक्षा (Android)","சாதனம் & பாதுகாப்பு (Android)"],
+fingerprintUnlock:["Fingerprint Unlock","Fingerprint Unlock","വിരലടയാള അൺലോക്ക്","फ़िंगरप्रिंट अनलॉक","கைரேகை திறப்பு"],
+nativeWake:["Wake Alarm (app closed)","Wake Alarm (app closed)","ഉണർത്തൽ അലാറം (ആപ്പ് അടച്ചാലും)","जगाने का अलार्म (ऐप बंद हो तो भी)","எழுப்பு அலாரம் (ஆப் மூடியிருந்தாலும்)"],
+overlayAvatar:["Floating Avatar over other apps","Floating Avatar (mattulla apps-inu mukalil)","മറ്റ് ആപ്പുകൾക്ക് മുകളിൽ ഫ്ലോട്ടിംഗ് അവതാർ","दूसरे ऐप्स के ऊपर फ़्लोटिंग अवतार","மற்ற ஆப்ஸின் மேல் மிதக்கும் அவதார்"],
+deviceNote:["These need the Android app. On web, Zella will tell you honestly if they are not available.","Ithu Android app-il mathram. Web-il pattillenkil Zella sheriyayi parayum.","ഇവയ്ക്ക് Android ആപ്പ് വേണം. വെബിൽ ലഭ്യമല്ലെങ്കിൽ സെല്ല സത്യസന്ധമായി പറയും.","इनके लिए Android ऐप चाहिए। वेब पर उपलब्ध न हो तो ज़ेला सच बता देगी।","இவற்றுக்கு Android ஆப் தேவை. வெபில் இல்லையெனில் ஜெல்லா உண்மையாகச் சொல்லும்."],
+nativeUnavailable:["This needs the Android app, so it cannot be turned on here.","Ithu Android app-il mathrame pattullu, ivide on aakkan pattilla.","ഇതിന് Android ആപ്പ് വേണം, ഇവിടെ ഓൺ ആക്കാൻ കഴിയില്ല.","इसके लिए Android ऐप चाहिए, यहाँ चालू नहीं हो सकता।","இதற்கு Android ஆப் தேவை, இங்கே இயக்க முடியாது."],
+updateTitle:["App Update","App Update","ആപ്പ് അപ്‌ഡേറ്റ്","ऐप अपडेट","ஆப் புதுப்பிப்பு"],
+versionLabel:["Version","Version","പതിപ്പ്","संस्करण","பதிப்பு"],
+checkUpdate:["Check for Update","Update undo nokku","അപ്‌ഡേറ്റ് ഉണ്ടോ നോക്കൂ","अपडेट देखें","புதுப்பிப்பு பார்"],
+updateLatest:["You are on the latest version ({v}).","Nee latest version-il aanu ({v}).","നിങ്ങൾ ഏറ്റവും പുതിയ പതിപ്പിലാണ് ({v}).","आप नवीनतम संस्करण पर हैं ({v})।","நீங்கள் சமீபத்திய பதிப்பில் உள்ளீர்கள் ({v})."],
+updateNew:["New version {v} is available.","Puthiya version {v} undu.","പുതിയ പതിപ്പ് {v} ലഭ്യമാണ്.","नया संस्करण {v} उपलब्ध है।","புதிய பதிப்பு {v} உள்ளது."],
+updateDownload:["Download Update","Update download cheyyu","അപ്‌ഡേറ്റ് ഡൗൺലോഡ് ചെയ്യൂ","अपडेट डाउनलोड करें","புதுப்பிப்பைப் பதிவிறக்கு"],
+updateOffline:["Could not check for updates. Check your internet and try again.","Update nokkan pattiyilla. Internet check cheythu veendum try cheyyu.","അപ്‌ഡേറ്റ് നോക്കാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കൂ.","अपडेट नहीं देख पाए। इंटरनेट जाँचकर फिर कोशिश करें।","புதுப்பிப்பைப் பார்க்க முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்."],
+backupTitle:["Backup & Restore","Backup & Restore","ബാക്കപ്പും പുനഃസ്ഥാപനവും","बैकअप और रिस्टोर","காப்புப்பிரதி & மீட்பு"],
+backupExport:["Export Backup","Backup export cheyyu","ബാക്കപ്പ് എക്സ്പോർട്ട് ചെയ്യൂ","बैकअप निर्यात करें","காப்புப்பிரதி ஏற்றுமதி"],
+backupImport:["Import Backup","Backup import cheyyu","ബാക്കപ്പ് ഇമ്പോർട്ട് ചെയ്യൂ","बैकअप आयात करें","காப்புப்பிரதி இறக்குமதி"],
+backupNote:["Backup is a JSON file. Face/voice registration is never included, for your security.","Backup oru JSON file aanu. Face/voice registration security-kku vendi ulppeduthilla.","ബാക്കപ്പ് ഒരു JSON ഫയലാണ്. സുരക്ഷയ്ക്കായി മുഖം/ശബ്ദ രജിസ്ട്രേഷൻ ഒരിക്കലും ഉൾപ്പെടുത്തില്ല.","बैकअप एक JSON फ़ाइल है। सुरक्षा के लिए चेहरा/आवाज़ पंजीकरण कभी शामिल नहीं होता।","காப்புப்பிரதி ஒரு JSON கோப்பு. பாதுகாப்பிற்காக முகம்/குரல் பதிவு சேர்க்கப்படாது."],
+backupDone:["Backup file downloaded.","Backup file download aayi.","ബാക്കപ്പ് ഫയൽ ഡൗൺലോഡ് ആയി.","बैकअप फ़ाइल डाउनलोड हुई।","காப்புப்பிரதி கோப்பு பதிவிறங்கியது."],
+restoreDone:["Backup restored. Zella will restart now.","Backup restore aayi. Zella restart aakum.","ബാക്കപ്പ് പുനഃസ്ഥാപിച്ചു. സെല്ല ഇപ്പോൾ പുനരാരംഭിക്കും.","बैकअप रिस्टोर हुआ। ज़ेला अब फिर शुरू होगी।","காப்புப்பிரதி மீட்கப்பட்டது. ஜெல்லா மீண்டும் தொடங்கும்."],
+restoreBad:["That file is not a valid ZELLA backup.","Aa file sheriyaya ZELLA backup alla.","ആ ഫയൽ ശരിയായ ZELLA ബാക്കപ്പ് അല്ല.","वह फ़ाइल सही ZELLA बैकअप नहीं है।","அந்தக் கோப்பு சரியான ZELLA காப்புப்பிரதி அல்ல."],
+feedbackTitle:["Feedback & Suggestions","Feedback & Suggestions","അഭിപ്രായവും നിർദ്ദേശങ്ങളും","प्रतिक्रिया और सुझाव","கருத்து & பரிந்துரைகள்"],
+feedbackType:["Type","Type","തരം","प्रकार","வகை"],
+feedbackWord:["Feedback","Feedback","അഭിപ്രായം","प्रतिक्रिया","கருத்து"],
+suggestionWord:["Suggestion","Suggestion","നിർദ്ദേശം","सुझाव","பரிந்துரை"],
+bugWord:["Bug report","Bug report","പിഴവ് റിപ്പോർട്ട്","बग रिपोर्ट","பிழை அறிக்கை"],
+feedbackMsg:["Your message","Ninte message","നിങ്ങളുടെ സന്ദേശം","आपका संदेश","உங்கள் செய்தி"],
+feedbackPh:["Write here...","Ivide ezhuthu...","ഇവിടെ എഴുതൂ...","यहाँ लिखें...","இங்கே எழுதுங்கள்..."],
+feedbackPublic:["This opens a public GitHub issue. Do not write your phone number or private details.","Ithu public GitHub issue aakum. Phone number-o private details-o ezhutharuthu.","ഇത് പൊതു GitHub ഇഷ്യൂ തുറക്കും. ഫോൺ നമ്പറോ സ്വകാര്യ വിവരങ്ങളോ എഴുതരുത്.","यह सार्वजनिक GitHub इश्यू खोलेगा। फ़ोन नंबर या निजी जानकारी न लिखें।","இது பொது GitHub இஷ்யூவைத் திறக்கும். தொலைபேசி எண் அல்லது தனிப்பட்ட விவரங்களை எழுதாதீர்கள்."],
+feedbackSend:["Send Feedback","Feedback ayakkuka","അഭിപ്രായം അയക്കൂ","प्रतिक्रिया भेजें","கருத்து அனுப்பு"],
+feedbackEmpty:["Please write a message first.","Aadyam oru message ezhuthu.","ആദ്യം ഒരു സന്ദേശം എഴുതൂ.","पहले संदेश लिखें।","முதலில் செய்தி எழுதுங்கள்."],
+skip:["Skip","Skip","ഒഴിവാക്കൂ","छोड़ें","தவிர்"],
+next:["Next","Next","അടുത്തത്","आगे","அடுத்து"],
+doneWord:["Done","Done","കഴിഞ്ഞു","हो गया","முடிந்தது"],
+attachHonest:["Photo received, {name}. I can preview it here, but I cannot analyse photos offline. You can set it as wallpaper from the Image tab.","Photo kitti, {name}. Ivide preview kaanam, pakshe offline-il photo analyse cheyyan pattilla. Image tab-il wallpaper aakkam.","ഫോട്ടോ കിട്ടി, {name}. ഇവിടെ പ്രിവ്യൂ കാണാം, പക്ഷേ ഓഫ്‌ലൈനിൽ ഫോട്ടോ വിശകലനം ചെയ്യാൻ കഴിയില്ല. Image ടാബിൽ വാൾപേപ്പർ ആക്കാം.","फ़ोटो मिला, {name}। यहाँ प्रीव्यू देख सकते हैं, लेकिन ऑफ़लाइन फ़ोटो का विश्लेषण नहीं कर सकती। Image टैब से वॉलपेपर बना सकते हैं।","புகைப்படம் கிடைத்தது, {name}. இங்கே முன்னோட்டம் பார்க்கலாம், ஆனால் ஆஃப்லைனில் புகைப்படத்தைப் பகுப்பாய்வு செய்ய முடியாது. Image டேபில் வால்பேப்பர் ஆக்கலாம்."],
+fileHonest:["File received: {name}. I cannot open this file type inside ZELLA yet.","File kitti: {name}. Ee file type ZELLA-kkullil thurakkan ippo pattilla.","ഫയൽ കിട്ടി: {name}. ഈ ഫയൽ തരം ZELLA-യ്ക്കുള്ളിൽ ഇപ്പോൾ തുറക്കാൻ കഴിയില്ല.","फ़ाइल मिली: {name}। इस फ़ाइल प्रकार को ZELLA में अभी नहीं खोल सकती।","கோப்பு கிடைத்தது: {name}. இந்தக் கோப்பு வகையை ZELLA-வில் இப்போது திறக்க முடியாது."],
+emailMock:["Demo inbox: these are sample emails, not your real mailbox. Drafts are saved only on this device; sending here does not deliver a real email.","Demo inbox: ithu sample emails aanu, ninte real mailbox alla. Drafts ee device-il mathram; ivide send cheythal real email pokilla.","ഡെമോ ഇൻബോക്സ്: ഇവ സാമ്പിൾ ഇമെയിലുകളാണ്, നിങ്ങളുടെ യഥാർത്ഥ മെയിൽബോക്സ് അല്ല. ഡ്രാഫ്റ്റുകൾ ഈ ഉപകരണത്തിൽ മാത്രം; ഇവിടെ അയച്ചാൽ യഥാർത്ഥ ഇമെയിൽ പോകില്ല.","डेमो इनबॉक्स: ये नमूना ईमेल हैं, आपका असली मेलबॉक्स नहीं। ड्राफ़्ट सिर्फ़ इस डिवाइस पर रहते हैं; यहाँ भेजने से असली ईमेल नहीं जाता।","டெமோ இன்பாக்ஸ்: இவை மாதிரி மின்னஞ்சல்கள், உங்கள் உண்மையான மெயில்பாக்ஸ் அல்ல. டிராஃப்ட்கள் இந்தச் சாதனத்தில் மட்டும்; இங்கே அனுப்பினால் உண்மையான மின்னஞ்சல் போகாது."],
+unknownLang:["Sorry {name}, I do not know that language yet. I can chat in English, Manglish, Malayalam, Hindi and Tamil. Tap Commands to see what I can do.","Sorry {name}, aa bhasha enikku ariyilla. English, Manglish, Malayalam, Hindi, Tamil ennivayil samsaarikkam. Enikku enthu cheyyan pattum ennu kaanan Commands amarthu.","ക്ഷമിക്കണം {name}, ആ ഭാഷ എനിക്ക് അറിയില്ല. ഇംഗ്ലീഷ്, മാംഗ്ലീഷ്, മലയാളം, ഹിന്ദി, തമിഴ് എന്നിവയിൽ സംസാരിക്കാം. എനിക്ക് എന്ത് ചെയ്യാൻ കഴിയുമെന്ന് കാണാൻ Commands അമർത്തൂ.","माफ़ करें {name}, वह भाषा मुझे नहीं आती। मैं English, Manglish, Malayalam, Hindi और Tamil में बात कर सकती हूँ। मैं क्या कर सकती हूँ, यह देखने के लिए Commands दबाएँ।","மன்னிக்கவும் {name}, அந்த மொழி எனக்குத் தெரியாது. English, Manglish, Malayalam, Hindi, Tamil ஆகியவற்றில் பேசலாம். நான் என்ன செய்ய முடியும் என்று பார்க்க Commands அழுத்துங்கள்."],
 };
+const userName = () => (S.profile.name || "").trim() ||
+  ({ en: "friend", manglish: "friend", ml: "സുഹൃത്തേ", hi: "दोस्त", ta: "நண்பரே" })[lang()] || "friend";
+function fillName(str) {
+  let n = userName();
+  if (lang() === "ml" && /^[A-Za-z ]+$/.test(n)) { try { n = manglishToMalayalam(n); } catch {} }
+  return String(str).split("{name}").join(n);
+}
 function t(key, vars) {
   const row = I18N[key];
   let s = row ? row[LANGS.indexOf(lang())] : key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split("{" + k + "}").join(v);
-  return s;
+  return fillName(s);
 }
 /* localized offline brain replies (main intents) */
 const BRAIN = {
-en: { hi:"Hi Aabith! How are you? Tell me something.", how:"I am fine. How are you?",
+en: { hi:"Hi {name}! How are you? Tell me something.", how:"I am fine. How are you?",
   name:"My name is Zella. I am your English assistant friend.",
   creator:"Aabith created me. Aabith is my creator, always.",
-  thanks:"You are welcome, Aabith. Tell me if you need anything else.",
+  thanks:"You are welcome, {name}. Tell me if you need anything else.",
   bored:"Feeling bored? Play a game in Offline Mode, or I can tell a joke.",
   tired:"Feeling tired? Drink some water and take rest. I am here with you.",
-  night:"Good night Aabith. Sleep well, see you tomorrow.",
-  morning:"Good morning Aabith! Have a wonderful day.",
+  night:"Good night {name}. Sleep well, see you tomorrow.",
+  morning:"Good morning {name}! Have a wonderful day.",
   jokes:["Teacher: Why is your homework blank? Student: Sir, the current went. Teacher: Then light a candle. Student: The matchbox is in the prayer room, sir!",
     "Doctor: You need rest. Patient: Then who will pay the bill, doctor? Doctor: Let your family take rest for that!",
     "Mom: Keep the phone and study. Me: Mom, I am studying on the phone itself. Mom: Then write the exam on the phone too!"],
   quotes:["Take a small step every day. That is the big change.","When you feel like giving up, remember that starting itself was a victory.","Do not watch others speed, make your own path."],
-  songs:["La la la, a little song for you, Aabith...","Twinkle twinkle little star, how I wonder what you are..."],
+  songs:["La la la, a little song for you, {name}...","Twinkle twinkle little star, how I wonder what you are..."],
   stories:["In a small village there was a cuckoo. It sang every morning. One day rain came and all birds hid, but the cuckoo sang from under the tree. When the rain stopped, the whole village was listening. Courage is the best song."],
   movies:["Premam, a feel-good Malayalam cinema about school, college and love.","Bangalore Days, cousins, friendship and fun in Bangalore.","Manjummel Boys, friendship and survival, a must-watch in theatre."],
-  moviePrefix:"A good Malayalam movie: ", fallback:"That is a nice thing, Aabith. Connect Gemini online and I will give a better reply. For now, try asking for a joke, song, story, weather or calculator." },
-manglish: { hi:"Hai Aabith! Entha vishesham? Ennodu enthenkilum parayu.", how:"Enikku sukham aanu. Ninakku sukham aano?",
+  moviePrefix:"A good Malayalam movie: ", fallback:"That is a nice thing, {name}. Connect Gemini online and I will give a better reply. For now, try asking for a joke, song, story, weather or calculator." },
+manglish: { hi:"Hai {name}! Entha vishesham? Ennodu enthenkilum parayu.", how:"Enikku sukham aanu. Ninakku sukham aano?",
   name:"Ente peru Zella. Njan ninte Malayali AI friend aanu.",
   creator:"Enne undakkiyathu Aabith aanu. Aabith aanu ente creator, eppozhum.",
-  thanks:"Welcome Aabith. Vere enthenkilum venamenkil parayu.",
+  thanks:"Welcome {name}. Vere enthenkilum venamenkil parayu.",
   bored:"Bored aano? Offline mode-il oru game kalikkam, allenkil joke parayam.",
   tired:"Kshenam aano? Kurachu vellam kudichu rest edukku. Njan ivide undu.",
-  night:"Good night Aabith. Nalla urakkam, nale kaanam.",
-  morning:"Good morning Aabith! Innathe divasam nannayi pokatte.",
+  night:"Good night {name}. Nalla urakkam, nale kaanam.",
+  morning:"Good morning {name}! Innathe divasam nannayi pokatte.",
   jokes:[], quotes:[], songs:[], stories:[], movies:[], moviePrefix:"Oru nalla Malayalam movie: ",
-  fallback:"Athu nalla karyam aanu Aabith. Online Gemini connect cheythal njan ithinu kooduthal nalla marupadi tharam. Ippo joke, song, katha, weather, calculator enniva chodichu nokku." },
-ml: { hi:"ഹായ് ആബിത്! എന്താ വിശേഷം? എന്നോട് എന്തെങ്കിലും പറയൂ.", how:"എനിക്ക് സുഖമാണ്. നിങ്ങൾക്ക് സുഖമാണോ?",
+  fallback:"Athu nalla karyam aanu {name}. Online Gemini connect cheythal njan ithinu kooduthal nalla marupadi tharam. Ippo joke, song, katha, weather, calculator enniva chodichu nokku." },
+ml: { hi:"ഹായ് {name}! എന്താ വിശേഷം? എന്നോട് എന്തെങ്കിലും പറയൂ.", how:"എനിക്ക് സുഖമാണ്. നിങ്ങൾക്ക് സുഖമാണോ?",
   name:"എന്റെ പേര് സെല്ല. ഞാൻ നിങ്ങളുടെ മലയാളി AI സുഹൃത്താണ്.",
   creator:"എന്നെ ഉണ്ടാക്കിയത് ആബിത് ആണ്. ആബിത് ആണ് എന്റെ സ്രഷ്ടാവ്, എപ്പോഴും.",
-  thanks:"സ്വാഗതം ആബിത്. വേറെ എന്തെങ്കിലും വേണമെങ്കിൽ പറയൂ.",
+  thanks:"സ്വാഗതം {name}. വേറെ എന്തെങ്കിലും വേണമെങ്കിൽ പറയൂ.",
   bored:"ബോറടിക്കുന്നുണ്ടോ? ഓഫ്‌ലൈൻ മോഡിൽ ഒരു ഗെയിം കളിക്കാം, അല്ലെങ്കിൽ ഒരു തമാശ പറയാം.",
   tired:"ക്ഷീണമാണോ? കുറച്ച് വെള്ളം കുടിച്ച് വിശ്രമിക്കൂ. ഞാൻ ഇവിടെ ഉണ്ട്.",
-  night:"ശുഭരാത്രി ആബിത്. നല്ല ഉറക്കം, നാളെ കാണാം.",
-  morning:"സുപ്രഭാതം ആബിത്! ഇന്നത്തെ ദിവസം നന്നായി പോകട്ടെ.",
+  night:"ശുഭരാത്രി {name}. നല്ല ഉറക്കം, നാളെ കാണാം.",
+  morning:"സുപ്രഭാതം {name}! ഇന്നത്തെ ദിവസം നന്നായി പോകട്ടെ.",
   jokes:["ടീച്ചർ: ഹോംവർക്ക് ചെയ്തില്ലേ? വിദ്യാർത്ഥി: സാർ, കറണ്ട് പോയിരുന്നു. ടീച്ചർ: അപ്പോൾ മെഴുകുതിരി കത്തിച്ച് ചെയ്യാമായിരുന്നില്ലേ? വിദ്യാർത്ഥി: തീപ്പെട്ടി പൂജാമുറിയിലാണ് സാർ!",
     "ഡോക്ടർ: നിങ്ങൾക്ക് വിശ്രമം വേണം. രോഗി: അപ്പോൾ ബിൽ ആര് അടയ്ക്കും ഡോക്ടർ? ഡോക്ടർ: അതിന് നിങ്ങളുടെ കുടുംബം വിശ്രമിക്കട്ടെ!",
     "അമ്മ: ഫോൺ വെച്ച് പഠിക്കൂ. ഞാൻ: അമ്മേ, ഫോണിൽ തന്നെയാണ് പഠിക്കുന്നത്. അമ്മ: അപ്പോൾ പരീക്ഷയും ഫോണിൽ എഴുതിക്കോ!"],
@@ -422,43 +488,48 @@ ml: { hi:"ഹായ് ആബിത്! എന്താ വിശേഷം? എ�
   stories:["ഒരു ചെറിയ ഗ്രാമത്തിൽ ഒരു കുയിൽ ഉണ്ടായിരുന്നു. അത് ദിവസവും രാവിലെ പാട്ട് പാടും. ഒരു ദിവസം മഴ വന്നപ്പോൾ എല്ലാ പക്ഷികളും ഒളിച്ചു, പക്ഷേ കുയിൽ മരത്തിന്റെ ചുവട്ടിൽ നിന്ന് പാടി. മഴ കഴിഞ്ഞപ്പോൾ ഗ്രാമം മുഴുവൻ ആ പാട്ട് കേട്ടിരുന്നു. ധൈര്യമാണ് ഏറ്റവും നല്ല പാട്ട്."],
   movies:["പ്രേമം — സ്കൂൾ, കോളേജ്, പ്രണയം എല്ലാം ഒരുമിച്ച ഒരു ഫീൽ-ഗുഡ് സിനിമ.","ബാംഗ്ലൂർ ഡേയ്സ് — കസിൻസ്, സൗഹൃദം, ബാംഗ്ലൂർ ജീവിതം, സൂപ്പർ ഫൺ.","മഞ്ഞുമ്മൽ ബോയ്സ് — സൗഹൃദവും അതിജീവനവും, തിയേറ്ററിൽ കാണേണ്ട സിനിമ."],
   moviePrefix:"ഒരു നല്ല മലയാള സിനിമ: ",
-  fallback:"അത് നല്ല കാര്യമാണ് ആബിത്. ഓൺലൈൻ Gemini കണക്ട് ചെയ്താൽ ഞാൻ ഇതിന് കൂടുതൽ നല്ല മറുപടി തരാം. ഇപ്പോൾ തമാശ, പാട്ട്, കഥ, കാലാവസ്ഥ, കാൽക്കുലേറ്റർ എന്നിവ ചോദിച്ച് നോക്കൂ." },
-hi: { hi:"हाय आबिथ! कैसे हो? मुझसे कुछ कहो।", how:"मैं ठीक हूँ। आप कैसे हैं?",
+  fallback:"അത് നല്ല കാര്യമാണ് {name}. ഓൺലൈൻ Gemini കണക്ട് ചെയ്താൽ ഞാൻ ഇതിന് കൂടുതൽ നല്ല മറുപടി തരാം. ഇപ്പോൾ തമാശ, പാട്ട്, കഥ, കാലാവസ്ഥ, കാൽക്കുലേറ്റർ എന്നിവ ചോദിച്ച് നോക്കൂ." },
+hi: { hi:"हाय {name}! कैसे हो? मुझसे कुछ कहो।", how:"मैं ठीक हूँ। आप कैसे हैं?",
   name:"मेरा नाम ज़ेला है। मैं आपकी हिंदी सहायक मित्र हूँ।",
   creator:"मुझे आबिथ ने बनाया है। आबिथ ही मेरे निर्माता हैं, हमेशा।",
-  thanks:"आपका स्वागत है आबिथ। कुछ और चाहिए तो बताइए।",
+  thanks:"आपका स्वागत है {name}। कुछ और चाहिए तो बताइए।",
   bored:"बोर हो रहे हो? ऑफ़लाइन मोड में एक खेल खेलो, या मैं चुटकुला सुनाऊँ।",
   tired:"थक गए हो? थोड़ा पानी पीकर आराम करो। मैं यहाँ हूँ।",
-  night:"शुभ रात्रि आबिथ। अच्छी नींद सोओ, कल मिलेंगे।",
-  morning:"सुप्रभात आबिथ! आपका दिन अच्छा जाए।",
+  night:"शुभ रात्रि {name}। अच्छी नींद सोओ, कल मिलेंगे।",
+  morning:"सुप्रभात {name}! आपका दिन अच्छा जाए।",
   jokes:["टीचर: होमवर्क क्यों नहीं किया? छात्र: सर, बिजली चली गई थी। टीचर: तो मोमबत्ती जलाकर कर लेते। छात्र: माचिस पूजा घर में है सर!",
     "डॉक्टर: आपको आराम चाहिए। मरीज़: तो बिल कौन देगा डॉक्टर? डॉक्टर: उसके लिए आपका परिवार आराम कर ले!",
     "माँ: फ़ोन रखकर पढ़ो। मैं: माँ, फ़ोन पर ही पढ़ रहा हूँ। माँ: तो परीक्षा भी फ़ोन पर लिख लो!"],
   quotes:["छोटा कदम हो, रोज़ लो। वही बड़ा बदलाव है।","जब हार मानने का मन करे, याद रखो कि शुरू करना ही जीत थी।","दूसरों की गति मत देखो, अपना रास्ता खुद बनाओ।"],
-  songs:["ला ला ला, आपके लिए एक छोटा गाना, आबिथ...","चंदा मामा दूर के, पुए पकाए बूर के..."],
+  songs:["ला ला ला, आपके लिए एक छोटा गाना, {name}...","चंदा मामा दूर के, पुए पकाए बूर के..."],
   stories:["एक छोटे गाँव में एक कोयल थी। वह रोज़ सुबह गाती थी। एक दिन बारिश आई और सारे पंछी छिप गए, लेकिन कोयल पेड़ के नीचे से गाती रही। बारिश रुकी तो पूरा गाँव उसका गाना सुन रहा था। साहस ही सबसे अच्छा गाना है।"],
   movies:["प्रेमम — स्कूल, कॉलेज और प्यार की फील-गुड मलयालम फ़िल्म।","बैंगलोर डेज़ — कज़िन, दोस्ती और बैंगलोर की मस्ती।","मंजुम्मेल बॉयज़ — दोस्ती और सर्वाइवल, थिएटर में देखने लायक फ़िल्म।"],
   moviePrefix:"एक अच्छी मलयालम फ़िल्म: ",
-  fallback:"यह अच्छी बात है आबिथ। ऑनलाइन Gemini जोड़ने पर मैं बेहतर जवाब दूँगी। अभी चुटकुला, गाना, कहानी, मौसम या कैलकुलेटर पूछकर देखिए।" },
-ta: { hi:"ஹாய் ஆபித்! எப்படி இருக்கிறீர்கள்? என்னிடம் ஏதாவது சொல்லுங்கள்.", how:"நான் நலமாக இருக்கிறேன். நீங்கள் நலமா?",
+  fallback:"यह अच्छी बात है {name}। ऑनलाइन Gemini जोड़ने पर मैं बेहतर जवाब दूँगी। अभी चुटकुला, गाना, कहानी, मौसम या कैलकुलेटर पूछकर देखिए।" },
+ta: { hi:"ஹாய் {name}! எப்படி இருக்கிறீர்கள்? என்னிடம் ஏதாவது சொல்லுங்கள்.", how:"நான் நலமாக இருக்கிறேன். நீங்கள் நலமா?",
   name:"என் பெயர் ஜெல்லா. நான் உங்கள் தமிழ் உதவியாளர் நண்பர்.",
   creator:"என்னை ஆபித் உருவாக்கினார். ஆபித் தான் என் உருவாக்கியவர், எப்போதும்.",
-  thanks:"வரவேற்கிறேன் ஆபித். வேறு ஏதாவது வேண்டுமானால் சொல்லுங்கள்.",
+  thanks:"வரவேற்கிறேன் {name}. வேறு ஏதாவது வேண்டுமானால் சொல்லுங்கள்.",
   bored:"சலிப்பாக இருக்கிறதா? ஆஃப்லைன் பயன்முறையில் ஒரு விளையாட்டு விளையாடலாம், அல்லது ஜோக் சொல்கிறேன்.",
   tired:"சோர்வாக இருக்கிறதா? சிறிது தண்ணீர் குடித்து ஓய்வெடுங்கள். நான் இங்கே இருக்கிறேன்.",
-  night:"இரவு வணக்கம் ஆபித். நல்ல தூக்கம், நாளை பார்க்கலாம்.",
-  morning:"காலை வணக்கம் ஆபித்! இன்றைய நாள் நன்றாக அமையட்டும்.",
+  night:"இரவு வணக்கம் {name}. நல்ல தூக்கம், நாளை பார்க்கலாம்.",
+  morning:"காலை வணக்கம் {name}! இன்றைய நாள் நன்றாக அமையட்டும்.",
   jokes:["ஆசிரியர்: வீட்டுப்பாடம் ஏன் செய்யவில்லை? மாணவன்: சார், மின்சாரம் போய்விட்டது. ஆசிரியர்: மெழுகுவர்த்தி ஏற்றிச் செய்திருக்கலாமே? மாணவன்: தீப்பெட்டி பூஜை அறையில் உள்ளது சார்!",
     "மருத்துவர்: உங்களுக்கு ஓய்வு தேவை. நோயாளி: அப்போது பில் யார் கட்டுவார் மருத்துவரே? மருத்துவர்: அதற்கு உங்கள் குடும்பம் ஓய்வெடுக்கட்டும்!",
     "அம்மா: போனை வைத்துவிட்டுப் படி. நான்: அம்மா, போனில்தான் படிக்கிறேன். அம்மா: அப்போது தேர்வையும் போனிலேயே எழுதிவிடு!"],
   quotes:["சிறிய அடியாக இருந்தாலும் தினமும் எடுங்கள். அதுதான் பெரிய மாற்றம்.","தோற்றுவிட்டதாகத் தோன்றும்போது நினைவில் கொள்ளுங்கள், தொடங்கியதே வெற்றி.","மற்றவர்களின் வேகத்தைப் பார்க்காதீர்கள், உங்கள் வழியை நீங்களே உருவாக்குங்கள்."],
-  songs:["லா லா லா, உங்களுக்காக ஒரு சிறு பாட்டு, ஆபித்...","நிலா நிலா ஓடி வா, நில்லாமல் ஓடி வா..."],
+  songs:["லா லா லா, உங்களுக்காக ஒரு சிறு பாட்டு, {name}...","நிலா நிலா ஓடி வா, நில்லாமல் ஓடி வா..."],
   stories:["ஒரு சிறிய கிராமத்தில் ஒரு குயில் இருந்தது. அது தினமும் காலையில் பாடும். ஒரு நாள் மழை வந்தபோது எல்லாப் பறவைகளும் ஒளிந்தன, ஆனால் குயில் மரத்தடியில் நின்று பாடியது. மழை நின்றதும் கிராமம் முழுவதும் அந்தப் பாட்டைக் கேட்டுக்கொண்டிருந்தது. தைரியமே சிறந்த பாட்டு."],
   movies:["பிரேமம் — பள்ளி, கல்லூரி, காதல் எல்லாம் சேர்ந்த ஃபீல்-குட் மலையாளப் படம்.","பெங்களூர் டேய்ஸ் — உறவினர்கள், நட்பு, பெங்களூர் வாழ்க்கை, சூப்பர் வேடிக்கை.","மஞ்சும்மல் பாய்ஸ் — நட்பும் உயிர்பிழைப்பும், திரையரங்கில் பார்க்க வேண்டிய படம்."],
   moviePrefix:"ஒரு நல்ல மலையாளப் படம்: ",
-  fallback:"அது நல்ல விஷயம் ஆபித். ஆன்லைன் Gemini இணைத்தால் இதற்கு இன்னும் நல்ல பதில் தருவேன். இப்போது ஜோக், பாட்டு, கதை, வானிலை, கால்குலேட்டர் கேட்டுப் பாருங்கள்." },
+  fallback:"அது நல்ல விஷயம் {name}. ஆன்லைன் Gemini இணைத்தால் இதற்கு இன்னும் நல்ல பதில் தருவேன். இப்போது ஜோக், பாட்டு, கதை, வானிலை, கால்குலேட்டர் கேட்டுப் பாருங்கள்." },
 };
-const brain = () => BRAIN[lang()] || BRAIN.manglish;
+const brain = () => {
+  const b = BRAIN[lang()] || BRAIN.manglish, out = {};
+  for (const [k, v] of Object.entries(b))
+    out[k] = Array.isArray(v) ? v.map(fillName) : fillName(v);
+  return out;
+};
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast(t("storageFull")); } };
 
@@ -717,7 +788,7 @@ function levelUpPopup() {
   const l = levelOf();
   const skin = SKINS.find((s) => s.xp === l.xp);
   openModal(t("levelUpTitle"), `<div style="text-align:center">
-    <img class="avatar-lg skin-avatar" src="${window.ZELLA_AVATAR || '/static/zella-avatar.jpg'}">
+    <img class="avatar-lg skin-avatar" src="${avatarSrc()}">
     <h3>Lv.${l.lv} ${l.name}</h3>
     <p>${skin ? t("newAvatar", { name: skin.name }) : t("zellaGrew")}</p>
     <button class="btn primary" onclick="closeModal()">${t("super")}</button></div>`);
@@ -758,6 +829,8 @@ function show(name) {
   if (name === "offline") { decayCare(); renderMeters(); renderMissions(); renderSkins(); fillProfile(); }
   if (name === "chat") { renderMessages(); renderChatList(); }
   if (name === "profile") { fillMenuProfile(); renderSkins(); }
+  const fa = $("#floatAvatar");
+  fa.style.left = ""; fa.style.top = ""; fa.style.right = ""; fa.style.bottom = "";
   window.scrollTo(0, 0);
 }
 $$("#bottomNav button").forEach((b) => b.onclick = () => show(b.dataset.nav));
@@ -815,7 +888,7 @@ function readImage(file, cb) {
 
 /* ---------- skins ---------- */
 function applyAvatar() {
-  const src = S.customAvatar || window.ZELLA_AVATAR || "/static/zella-avatar.jpg";
+  const src = S.customAvatar || avatarSrc();
   $$(".skin-avatar").forEach((img) => { if (img.getAttribute("src") !== src) img.src = src; });
 }
 function applySkin() {
@@ -829,7 +902,7 @@ function skinHTML() {
   return SKINS.map((s) => {
     const locked = S.xp < s.xp;
     return `<button class="skin ${locked ? "locked" : ""} ${S.skin === s.id ? "selected" : ""}" data-skin="${s.id}">
-      <img class="${s.id !== "classic" ? "skin-" + s.id : ""}" src="${S.customAvatar || window.ZELLA_AVATAR || "/static/zella-avatar.jpg"}">
+      <img class="${s.id !== "classic" ? "skin-" + s.id : ""}" src="${S.customAvatar || avatarSrc()}">
       <div>${icon(s.icon)}${s.name}</div><div class="muted small">${locked ? icon("lock") + s.xp + " XP" : t("unlocked")}</div></button>`;
   }).join("");
 }
@@ -845,7 +918,7 @@ function renderSkins() {
 
 /* ---------- home / profile ---------- */
 function renderHome() {
-  $("#greeting").textContent = wishNow().label + ", " + (S.profile.name || "Aabith");
+  $("#greeting").textContent = wishNow().label + ", " + userName();
   const chat = activeChat();
   const last = chat && chat.msgs.length ? chat.msgs[chat.msgs.length - 1] : null;
   $("#recentChat").textContent = last ? (last.role === "user" ? t("you") + ": " : "Zella: ") + last.text.slice(0, 90) : t("noChatYet");
@@ -991,6 +1064,9 @@ function renderMissions() {
   $("#missions").innerHTML = missionHTML(MISSIONS, S.missionsClaimed, 15, "main");
   $("#dailyMissions").innerHTML = missionHTML(DAILY, S.daily.claimed, 3, "daily");
   $$(".claim").forEach((b) => b.onclick = () => {
+    if (b.disabled) return; b.disabled = true; /* double-tap guard */
+    const claimed = b.dataset.kind === "main" ? S.missionsClaimed : S.daily.claimed;
+    if (claimed.includes(b.dataset.id)) { renderMissions(); return; }
     if (b.dataset.kind === "main") { S.missionsClaimed.push(b.dataset.id); S.tasksDone++; addXP(15); }
     else { S.daily.claimed.push(b.dataset.id); S.tasksDone++; addXP(3, "care"); }
     save(); renderMissions(); renderXP(); speak(t("missionDone"));
@@ -1000,7 +1076,7 @@ function renderMissions() {
 /* ---------- games ---------- */
 function gameWinsToday(name) {
   const g = S.gameWins[name];
-  return g && g.date === today() ? g.count : 0;
+  return g && g.date === effToday() ? g.count : 0;
 }
 function renderGameChances() {
   const el = $("#gameChances"); if (!el) return;
@@ -1015,7 +1091,7 @@ function gameWin(name) {
   const wins = gameWinsToday(name);
   const xpTable = [15, 10, 5];
   if (wins < 3) {
-    S.gameWins[name] = { date: today(), count: wins + 1 };
+    S.gameWins[name] = { date: effToday(), count: wins + 1 };
     addXP(xpTable[wins], "game");
     toast("Game XP: +" + xpTable[wins] + " (" + (2 - wins) + " chances left innu)");
   } else toast("Innu ee game-inu XP chances kazhinju. Naale veendum kalikkam.");
@@ -1194,6 +1270,14 @@ const APPS = {
   gemini: "https://gemini.google.com",
 };
 function openApp(name) {
+  const b = window.AndroidBridge;
+  if (b && typeof b.openApp === "function") {
+    try {
+      const r = b.openApp(name);
+      if (r === "opened") return t("appOpened", { name });
+      if (r === "not_installed") return t("nativeUnavailable");
+    } catch {}
+  }
   const w = window.open(APPS[name], "_blank");
   if (w) openedTabs[name] = w;
   return w ? t("appOpened", { name }) : t("popupBlocked");
@@ -1254,6 +1338,12 @@ async function handleCommand(raw) {
     if (wakeCmd.askTime) return t("wakeAskTime");
     return setWake(wakeCmd.time);
   }
+  const langReply = languageGate110(raw);
+  if (langReply) return langReply;
+  const brainReply = brainReply110(raw, m);
+  if (brainReply) return brainReply;
+  const appReply = appControl110(raw, m);
+  if (appReply) return appReply;
   if (lang() !== "manglish") {
     const b = brain(), r = String(raw || "").toLowerCase();
     if (/joke|चुटकुला|ஜோக்|തമാശ/.test(r) || /joke|thamasam/.test(m)) return pick(b.jokes);
@@ -1274,7 +1364,7 @@ async function handleCommand(raw) {
   const wishMatch = m.match(/good (morning|afternoon|evening|night)/);
   if (wishMatch) {
     const now = wishNow(), said = wishMatch[1];
-    const name = S.profile.name || "Aabith";
+    const name = userName();
     if (said === now.key) {
       return now.label + " " + name + "! " + (now.key === "night" ? "Nalla urakkam, nale kaanam." :
         now.key === "morning" ? "Innathe divasam nannayi pokatte." : "Entha vishesham?");
@@ -1291,8 +1381,8 @@ async function handleCommand(raw) {
     return "Confirmation chodichittundu, Yes amarthiyaal close cheyyam.";
   }
   for (const name of Object.keys(APPS)) {
-    if (m.includes(name) && /(close|adakku|nirthu)/.test(m)) return closeApp(name);
-    if (m.includes(name) && /(thurakku|open|thura)/.test(m)) return openApp(name);
+    if (m.includes(name) && /(close|adakku|nirthu|बंद|மூடு|അടയ്ക്ക|അടക്ക്)/.test(String(raw).toLowerCase()) || m.includes(name) && /(close|adakku|nirthu)/.test(m)) return closeApp(name);
+    if (m.includes(name) && (/(thurakku|open|thura)/.test(m) || /(खोलो|खोल|திற|തുറക്ക|തുറക്ക്)/.test(String(raw).toLowerCase()))) return openApp(name);
   }
   let x;
   if ((x = m.match(/^(?:search|google search) (.+)/)) || (x = m.match(/(.+) search cheyyu/))) {
@@ -1319,13 +1409,9 @@ async function handleCommand(raw) {
   }
   if ((x = m.match(/([\d\s+\-*/().%]+)/)) && /[+\-*/]/.test(m) && /\d/.test(m) &&
       (/(ethra|calculate|calculator|=|\?)/.test(m) || /^[\d\s+\-*/().%]+$/.test(m))) {
-    try {
-      const expr = x[1].trim();
-      if (/^[\d\s+\-*/().%]+$/.test(expr)) {
-        const val = Function('"use strict";return(' + expr + ")")();
-        if (isFinite(val)) return expr + " = " + Math.round(val * 1000) / 1000;
-      }
-    } catch {}
+    const expr = x[1].trim();
+    const val = evalExpr110(expr);
+    if (val !== null && isFinite(val)) return expr + " = " + Math.round(val * 1000) / 1000;
   }
   if ((x = raw.match(/padikku[, ]+(?:ente )?(.+?) (.+?) aanu/i))) {
     S.facts[x[1].trim().toLowerCase()] = x[2].trim(); save();
@@ -1389,10 +1475,10 @@ async function refreshGeminiStatus() {
 
 /* ---------- send flow ---------- */
 let liveLoop = false;
-async function sendMessage(text, speakReply = true) {
+async function sendMessage(text, speakReply = true, displayText = null) {
   text = (text || "").trim();
   if (!text) return;
-  pushMsg("user", text);
+  pushMsg("user", displayText || text);
   S.counts.talk++; S.daily.counts.talk++;
   const msgKey = normalizeTranscript(text);
   if (!S.xpDay.msgs.includes(msgKey)) { S.xpDay.msgs.push(msgKey); S.lastMsg = msgKey; addXP(1, "chat"); }
@@ -1408,16 +1494,19 @@ async function sendMessage(text, speakReply = true) {
       const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, history: c.msgs.slice(-9, -1), lang: lang() }) });
       const d = await r.json();
-      reply = d.reply || brain().fallback;
+      reply = d.reply || variedFallback110();
       if (d.gemini_error) { setGeminiStatus("error", d.gemini_error); toast("Gemini error: " + d.gemini_error + " — offline reply thannu"); }
       else if (d.source === "gemini") setGeminiStatus("connected");
       else refreshGeminiStatus();
-    } catch { reply = brain().fallback; }
+    } catch { reply = variedFallback110(); }
   }
   const wait = Math.max(0, 900 - (Date.now() - started));
   setTimeout(() => {
-    typing.remove(); pushMsg("zella", reply);
-    if (speakReply) speak(reply, () => { if (liveLoop) startListening(true); });
+    typing.remove();
+    const replyText = reply && typeof reply === "object" ? reply.text : reply;
+    pushMsg("zella", replyText);
+    if (reply && typeof reply === "object" && reply.langSwitch) renderLangChips110(reply.langSwitch);
+    if (speakReply) speak(replyText, () => { if (liveLoop) startListening(true); });
     else if (liveLoop) startListening(true);
   }, wait);
 }
@@ -1435,11 +1524,16 @@ function onAttach(file, input) {
   if (!file || input?.dataset.mode === "image") return;
   if (file.type.startsWith("image/")) readImage(file, (data) => {
     pushMsg("user", "", data);
-    setTimeout(() => { const r = "Photo kandu. Nalla photo aanu! Wallpaper aakkan Image tab-il pokam.";
-      pushMsg("zella", r); speak(r); }, 600);
+    setTimeout(() => { const r = t("attachHonest"); pushMsg("zella", r); speak(r); }, 600);
   });
+  else if (/\.txt$/i.test(file.name) && file.size < 200000) {
+    file.text().then((txt) => {
+      pushMsg("user", "File: " + file.name);
+      setTimeout(() => pushMsg("zella", txt.slice(0, 600) || t("fileHonest", { name: file.name })), 500);
+    }).catch(() => toast(t("fileHonest", { name: file.name })));
+  }
   else { pushMsg("user", "File: " + file.name);
-    setTimeout(() => pushMsg("zella", "File kitti: " + file.name), 500); }
+    setTimeout(() => { const r = t("fileHonest", { name: file.name }); pushMsg("zella", r); speak(r); }, 500); }
   $("#attachBar").classList.add("hidden");
 }
 $("#fileInput").onchange = (e) => onAttach(e.target.files[0], e.target);
@@ -1462,32 +1556,58 @@ $("#imgWallpaper").onclick = () => {
 $("#imgSendChat").onclick = () => {
   if (!pendingImage) { toast("Aadyam photo select cheyyu"); return; }
   show("chat"); pushMsg("user", "", pendingImage);
-  setTimeout(() => pushMsg("zella", "Photo chat-il ayachu. Nalla photo!"), 500);
+  setTimeout(() => pushMsg("zella", t("attachHonest")), 500);
 };
 $("#imgRemove").onclick = () => { pendingImage = ""; $("#imgPreview").classList.add("hidden"); };
 
 /* ---------- speech recognition ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognizer = null;
-function listenOnce(onResult, recLang) {
+function listenOnce(onResult, recLang, opts = {}) {
   if (!SR) { toast(t("voiceNone", { voice: LANG_META[lang()].voiceName })); onResult(""); return; }
-  const r = new SR(); recognizer = r;
-  r.lang = recLang || LANG_META[lang()].stt; r.interimResults = true; r.maxAlternatives = 5;
-  setVoiceUI(t("listening"));
-  let finalText = "", finished = false;
-  const finish = () => { if (finished) return; finished = true; setVoiceUI(""); onResult(finalText.trim()); };
-  r.onresult = (e) => {
-    let interim = "";
-    for (const res of e.results) {
-      if (res.isFinal) finalText += res[0].transcript;
-      else interim += res[0].transcript;
-    }
-    $("#voiceText").value = finalText || interim;
-    $("#msgInput").value = finalText || interim;
+  const maxMs = opts.maxMs || 12000, startedAt = Date.now();
+  let finalText = "", interimText = "", finished = false, restarts = 0;
+  const finish = () => {
+    if (finished) return; finished = true; setVoiceUI("");
+    onResult((finalText + " " + interimText).replace(/\s+/g, " ").trim());
   };
-  r.onerror = finish;
-  r.onend = finish;
-  try { r.start(); } catch { finish(); }
+  const startRec = () => {
+    if (finished) return;
+    const r = new SR(); recognizer = r;
+    r.lang = recLang || LANG_META[lang()].stt;
+    r.interimResults = true; r.maxAlternatives = 5;
+    r.continuous = !!opts.continuous;
+    setVoiceUI(t("listening"));
+    r.onresult = (e) => {
+      interimText = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) finalText = (finalText + " " + res[0].transcript).trim();
+        else interimText += res[0].transcript;
+      }
+      const shown = (finalText + " " + interimText).trim();
+      if (opts.onInterim) opts.onInterim(shown);
+      else { $("#voiceText").value = shown; $("#msgInput").value = shown; }
+      if (opts.until && opts.until(shown)) { try { r.stop(); } catch {} finish(); }
+    };
+    r.onerror = (e) => {
+      if (opts.continuous && e && e.error === "no-speech" &&
+          Date.now() - startedAt < maxMs && restarts < 6) { restarts++; setTimeout(startRec, 250); return; }
+      finish();
+    };
+    r.onend = () => {
+      if (finished) return;
+      /* keep listening for the full phrase (voice register / long speech) */
+      if (opts.continuous && Date.now() - startedAt < maxMs && restarts < 6 &&
+          !(opts.until && opts.until((finalText + " " + interimText).trim()))) {
+        restarts++; setTimeout(startRec, 200); return;
+      }
+      finish();
+    };
+    try { r.start(); } catch { finish(); }
+  };
+  startRec();
+  setTimeout(() => { try { recognizer && recognizer.stop(); } catch {} finish(); }, maxMs + 1500);
 }
 let emptyTries = 0;
 function startListening(autoSend) {
@@ -1505,7 +1625,17 @@ function startListening(autoSend) {
     if (autoSend) sendMessage(text);
   });
 }
-$("#micBtn").onclick = () => { show("voice"); startListening(false); };
+$("#micBtn").onclick = () => {
+  /* chat mic records a voice message inside the chat (speech-to-text bubble + reply) */
+  const btn = $("#micBtn"); btn.classList.add("recording"); toast(t("listening"));
+  listenOnce((text) => {
+    btn.classList.remove("recording");
+    if (text) sendMessage(text, true, t("voiceMessage") + ": " + text);
+    else toast(t("voiceNone", { voice: LANG_META[lang()].voiceName }));
+  }, null, { continuous: true, maxMs: 15000,
+    onInterim: (shown) => { $("#msgInput").value = shown; } });
+};
+$("#liveVoiceBtn").onclick = () => { show("voice"); if (!liveLoop) $("#liveBtn").click(); };
 $("#voiceMic").onclick = () => startListening(false);
 $("#voiceSend").onclick = () => { const v = $("#voiceText").value; $("#voiceText").value = ""; show("chat"); sendMessage(v); };
 function syncLiveBtn() { $("#liveBtn").innerHTML = icon(liveLoop ? "stop" : "repeat") + t(liveLoop ? "liveStop" : "liveLoop"); }
@@ -1548,30 +1678,35 @@ $("#geminiTestBtn").onclick = async () => {
 function callScreen(video) {
   const started = Date.now();
   openModal(video ? "Video Call" : "Voice Call", `<div style="text-align:center">
-    ${video ? `<video class="cam" id="callVideo" autoplay playsinline muted></video>` :
-      `<img class="avatar-lg skin-avatar" src="${window.ZELLA_AVATAR || '/static/zella-avatar.jpg'}">`}
+    <div class="call-stage">
+      <img class="avatar-lg skin-avatar" src="${avatarSrc()}" alt="Zella">
+      ${video ? `<video class="call-pip" id="callVideo" autoplay playsinline muted></video>` : ""}
+    </div>
     <h3>Zella</h3><p class="muted" id="callTime">00:00</p>
-    <p id="callCaption" class="muted">Samsaarikkuka...</p>
-    <div class="row"><button class="btn primary" id="callTalk">${icon("mic")}Samsaarikkuka</button>
+    <p id="callCaption" class="call-caption muted">...</p>
+    <div class="row"><button class="btn primary" id="callTalk">${icon("mic")}${t("listen")}</button>
     <button class="btn soft danger" id="callEnd">End Call</button></div></div>`);
   applySkin();
   const tick = setInterval(() => {
     const el = $("#callTime"); if (!el) { clearInterval(tick); return; }
-    const s = Math.floor((Date.now() - started) / 1000);
-    el.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    const sec = Math.floor((Date.now() - started) / 1000);
+    el.textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
   }, 500);
   if (video && navigator.mediaDevices) {
     navigator.mediaDevices.getUserMedia({ video: true })
       .then((st) => { camStream = st; const v = $("#callVideo"); if (v) v.srcObject = st; })
-      .catch(() => { const c = $("#callCaption"); if (c) c.textContent = "Camera permission illa, voice mathram."; });
+      .catch(() => { const c = $("#callCaption"); if (c) c.textContent = t("nativeUnavailable"); });
   }
-  speak("Hai Aabith, njan kelkkunnundu.");
+  const greet = brain().hi; $("#callCaption").textContent = "Zella: " + greet; speak(greet);
   $("#callTalk").onclick = () => listenOnce(async (text) => {
     if (!text) return;
-    $("#callCaption").textContent = "Nee: " + text;
-    const reply = (await handleCommand(text)) || "Sheri Aabith, njan kettirikkunnu.";
-    $("#callCaption").textContent = "Zella: " + reply; speak(reply);
-  });
+    $("#callCaption").textContent = userName() + ": " + text;
+    let reply = await handleCommand(text);
+    if (reply && typeof reply === "object") reply = reply.text;
+    if (!reply) reply = variedFallback110();
+    const cap = $("#callCaption"); if (cap) cap.textContent = "Zella: " + reply;
+    speak(reply);
+  }, null, { continuous: true, maxMs: 15000 });
   $("#callEnd").onclick = () => { clearInterval(tick); speechSynthesis.cancel(); closeModal(); toast(t("callEnded")); };
 }
 $("#callBtn").onclick = () => callScreen(false);
@@ -1593,31 +1728,31 @@ $("#videoBtn").onclick = () => callScreen(true);
     el.style.right = "auto"; el.style.bottom = "auto";
   });
   el.addEventListener("pointerup", () => {
-    if (drag && !moved) speak(wishNow().label + " " + (S.profile.name || "Aabith") + ". " + brain().hi);
+    if (drag && !moved) explainScreen110();
     drag = null;
   });
 })();
 
 /* ---------- tools: email / CV / weather / reminders ---------- */
 const MOCK_EMAILS = [
-  { from: "YouTube", email: "noreply@youtube.com", subject: "Ninte video-kku puthiya comments", body: "Hai Aabith, ninte puthiya cinema edit-inu aalukal nalla comments ittittundu. Kaanan YouTube thurakku." },
+  { from: "YouTube", email: "noreply@youtube.com", subject: "Ninte video-kku puthiya comments", body: "Hai {name}, ninte puthiya cinema edit-inu aalukal nalla comments ittittundu. Kaanan YouTube thurakku." },
   { from: "Instagram", email: "no-reply@instagram.com", subject: "Puthiya followers", body: "Ninte AEMP4 account-ilekku puthiya followers vannittundu. Cinema edits ellavarkkum ishtam aanu." },
-  { from: "Zella Team", email: "hello@zella.app", subject: "Welcome to ZELLA", body: "Hai Aabith, ZELLA ready aanu. Offline mode-il enne care cheythu level up aakku, online mode-il ennodu samsaarikkuka." },
+  { from: "Zella Team", email: "hello@zella.app", subject: "Welcome to ZELLA", body: "Hai {name}, ZELLA ready aanu. Offline mode-il enne care cheythu level up aakku, online mode-il ennodu samsaarikkuka." },
 ];
 function openEmail() {
-  openModal("Email Inbox", MOCK_EMAILS.map((e, i) =>
+  openModal("Email Inbox", `<p class="muted small" style="border:1px solid var(--border);border-radius:14px;padding:.6rem .8rem">${esc(t("emailMock"))}</p>` + MOCK_EMAILS.map((e, i) =>
     `<div class="email-item" data-i="${i}"><b>${esc(e.from)}</b> — ${esc(e.subject)}
-     <div class="muted small">${esc(e.body.slice(0, 70))}...</div></div>`).join("") +
+     <div class="muted small">${esc(fillName(e.body).slice(0, 70))}...</div></div>`).join("") +
     `<div class="row" style="margin-top:1rem"><button class="btn primary" id="newDraft">${icon("pen")}New Draft</button>
      <button class="btn soft" id="savedDrafts">Saved Drafts (${S.drafts.length})</button>
      <button class="btn soft" id="sentList">Sent (${S.sent.length})</button></div>
-     <p class="muted small">Ithu mock inbox aanu. Real Gmail pinnedu connect cheyyam.</p>`);
+     `);
   $$(".email-item").forEach((el) => el.onclick = () => {
     const e = MOCK_EMAILS[+el.dataset.i];
-    openModal(e.subject, `<p><b>From:</b> ${esc(e.from)}</p><p>${esc(e.body)}</p>
+    openModal(e.subject, `<p class="muted small">${esc(t("emailMock"))}</p><p><b>From:</b> ${esc(e.from)}</p><p>${esc(fillName(e.body))}</p>
       <div class="row"><button class="btn primary" id="readMail">${icon("volume")}Read Aloud</button>
       <button class="btn soft" id="replyMail">${icon("reply")}Reply Draft</button></div>`);
-    $("#readMail").onclick = () => speak(e.subject + ". " + e.body);
+    $("#readMail").onclick = () => speak(e.subject + ". " + fillName(e.body));
     $("#replyMail").onclick = () => openEmailDraft({ to: e.email, subject: "Re: " + e.subject, body: "" });
   });
   $("#newDraft").onclick = () => openEmailDraft();
@@ -1679,7 +1814,7 @@ function openEmailDraft(draft = {}, index = -1) {
     $("#sendYes").onclick = () => {
       S.sent.push({ ...d, time: new Date().toISOString() });
       if (index >= 0) S.drafts.splice(index, 1);
-      save(); closeModal(); toast("Email ayachu (mock)"); speak("Email ayachu.");
+      save(); closeModal(); toast(t("emailMock")); speak(t("emailMock"));
     };
   };
 }
@@ -1729,46 +1864,147 @@ setInterval(() => {
   if (changed) save();
 }, 20000);
 
+const CV_TEMPLATES_110 = [
+  ["rose", "Rose"], ["modern", "Modern Blue"], ["classic", "Classic"],
+  ["emerald", "Emerald"], ["violet", "Violet"], ["mono", "Mono"],
+  ["sidebar", "Sidebar Pink"], ["ats", "ATS (job portals)"],
+];
 function openCV() {
-  const cv = S.cv || { name: S.profile.name, job: "", place: S.profile.place,
-    phone: S.profile.phone, email: "", education: "", skills: "", experience: "", template: "rose" };
+  const cv = Object.assign({ name: S.profile.name, job: "", place: S.profile.place,
+    phone: S.profile.phone, email: "", summary: "", education: "", skills: "",
+    experience: "", template: "rose", photo: "", photoShape: "round" }, S.cv || {});
   openModal(t("cvMaker"), `
     <label>Full Name<input id="cvName" value="${esc(cv.name)}"></label>
     <label>Job / Role<input id="cvJob" value="${esc(cv.job)}" placeholder="Video Editor"></label>
     <label>Place<input id="cvPlace" value="${esc(cv.place)}"></label>
     <label>Phone<input id="cvPhone" value="${esc(cv.phone)}"></label>
     <label>Email<input id="cvEmail" value="${esc(cv.email)}"></label>
+    <label>Professional Summary<textarea id="cvSummary" rows="2">${esc(cv.summary)}</textarea></label>
     <label>Education<textarea id="cvEdu" rows="2">${esc(cv.education)}</textarea></label>
     <label>Skills / Tools<textarea id="cvSkills" rows="2">${esc(cv.skills)}</textarea></label>
-    <label>Experience<textarea id="cvExp" rows="3">${esc(cv.experience)}</textarea></label>
+    <label>Work Experience<textarea id="cvExp" rows="3">${esc(cv.experience)}</textarea></label>
     <label>Template<select id="cvTemplate">
-      <option value="rose" ${cv.template === "rose" ? "selected" : ""}>Rose</option>
-      <option value="modern" ${cv.template === "modern" ? "selected" : ""}>Modern Blue</option>
-      <option value="classic" ${cv.template === "classic" ? "selected" : ""}>Classic</option></select></label>
+      ${CV_TEMPLATES_110.map(([v, n]) => `<option value="${v}" ${cv.template === v ? "selected" : ""}>${n}</option>`).join("")}
+    </select></label>
+    <div id="cvPhotoBox">
+      <b>Photo</b>
+      <div class="row" style="margin:.5rem 0">
+        <button class="btn soft" id="cvPhotoBtn">${icon("image")}Upload Photo</button>
+        <button class="btn soft" id="cvPhotoShape">${cv.photoShape === "round" ? "Round" : "Square"}</button>
+        <button class="btn soft" id="cvPhotoRemove">Remove</button>
+      </div>
+      <input type="file" id="cvPhotoInput" class="hidden" accept="image/*">
+      <div class="cv-crop-wrap hidden" id="cvCropWrap"><img id="cvCropImg" alt="Crop"></div>
+      <label id="cvZoomLabel" class="hidden">Zoom<input type="range" id="cvZoom" min="100" max="300" value="100"></label>
+      <p class="muted small" id="cvPhotoNote">Drag the photo to position it, use Zoom, then Preview. ATS template turns the photo off automatically.</p>
+    </div>
     <div class="row"><button class="btn primary" id="cvPreviewBtn">Preview</button>
     <button class="btn soft" id="cvSaveBtn">Save Draft</button></div>
     <div id="cvOut" style="margin-top:1rem"></div>`);
+  let photo = cv.photo || "", shape = cv.photoShape || "round";
+  let crop = { scale: 1, x: 0, y: 0, natW: 0, natH: 0 };
   const get = () => ({ name: $("#cvName").value.trim(), job: $("#cvJob").value.trim(),
     place: $("#cvPlace").value.trim(), phone: $("#cvPhone").value.trim(), email: $("#cvEmail").value.trim(),
-    education: $("#cvEdu").value.trim(), skills: $("#cvSkills").value.trim(),
-    experience: $("#cvExp").value.trim(), template: $("#cvTemplate").value });
+    summary: $("#cvSummary").value.trim(), education: $("#cvEdu").value.trim(),
+    skills: $("#cvSkills").value.trim(), experience: $("#cvExp").value.trim(),
+    template: $("#cvTemplate").value, photo, photoShape: shape });
+  const syncPhotoBox = () => {
+    const ats = $("#cvTemplate").value === "ats";
+    $("#cvPhotoBtn").disabled = ats; $("#cvPhotoShape").disabled = ats;
+    $("#cvPhotoNote").textContent = ats
+      ? "ATS template: photo is off (job portals prefer plain text, no photo or icons)."
+      : "Drag the photo to position it, use Zoom, then Preview. ATS template turns the photo off automatically.";
+  };
+  $("#cvTemplate").onchange = syncPhotoBox; syncPhotoBox();
+  $("#cvPhotoShape").onclick = () => {
+    shape = shape === "round" ? "square" : "round";
+    $("#cvPhotoShape").textContent = shape === "round" ? "Round" : "Square";
+  };
+  $("#cvPhotoRemove").onclick = () => {
+    photo = ""; $("#cvCropWrap").classList.add("hidden"); $("#cvZoomLabel").classList.add("hidden");
+  };
+  $("#cvPhotoBtn").onclick = () => $("#cvPhotoInput").click();
+  $("#cvPhotoInput").onchange = (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    const url = URL.createObjectURL(f), img = $("#cvCropImg");
+    img.onload = () => {
+      crop = { scale: 1, x: 0, y: 0, natW: img.naturalWidth, natH: img.naturalHeight };
+      const base = 180 / Math.min(img.naturalWidth, img.naturalHeight);
+      crop.base = base;
+      img.style.width = img.naturalWidth * base + "px";
+      img.style.height = img.naturalHeight * base + "px";
+      img.style.left = (180 - img.naturalWidth * base) / 2 + "px";
+      img.style.top = (180 - img.naturalHeight * base) / 2 + "px";
+      $("#cvCropWrap").classList.remove("hidden");
+      $("#cvZoomLabel").classList.remove("hidden");
+      $("#cvZoom").value = 100;
+      applyCrop110();
+    };
+    img.src = url;
+  };
+  function applyCrop110() {
+    const img = $("#cvCropImg");
+    if (!crop.natW) return;
+    const dispW = img.offsetWidth, dispH = img.offsetHeight;
+    const left = parseFloat(img.style.left) || 0, top = parseFloat(img.style.top) || 0;
+    const sx = Math.max(0, -left / dispW * crop.natW);
+    const sy = Math.max(0, -top / dispH * crop.natH);
+    const sSize = Math.min(crop.natW - sx, crop.natH - sy, 180 / dispW * crop.natW);
+    const c = document.createElement("canvas"); c.width = c.height = 400;
+    c.getContext("2d").drawImage(img, sx, sy, sSize, sSize, 0, 0, 400, 400);
+    photo = c.toDataURL("image/jpeg", 0.85);
+  }
+  $("#cvZoom").oninput = (e) => {
+    const img = $("#cvCropImg"); if (!crop.natW) return;
+    const z = +e.target.value / 100;
+    const w = crop.natW * crop.base * z, h = crop.natH * crop.base * z;
+    img.style.left = (parseFloat(img.style.left) + (img.offsetWidth - w) / 2) + "px";
+    img.style.top = (parseFloat(img.style.top) + (img.offsetHeight - h) / 2) + "px";
+    img.style.width = w + "px"; img.style.height = h + "px";
+    applyCrop110();
+  };
+  (function () {
+    const wrap = $("#cvCropWrap"), img = $("#cvCropImg");
+    let drag = null;
+    wrap.addEventListener("pointerdown", (e) => {
+      drag = { x: e.clientX - (parseFloat(img.style.left) || 0), y: e.clientY - (parseFloat(img.style.top) || 0) };
+      wrap.setPointerCapture(e.pointerId);
+    });
+    wrap.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      img.style.left = Math.min(0, Math.max(180 - img.offsetWidth, e.clientX - drag.x)) + "px";
+      img.style.top = Math.min(0, Math.max(180 - img.offsetHeight, e.clientY - drag.y)) + "px";
+    });
+    wrap.addEventListener("pointerup", () => { drag = null; applyCrop110(); });
+  })();
   $("#cvSaveBtn").onclick = () => { S.cv = get(); save(); toast("CV draft save cheythu"); };
   $("#cvPreviewBtn").onclick = () => {
     const d = get(); S.cv = d; save();
     if (!d.name) { toast("Name venam"); return; }
-    const sec = (t, v) => v ? `<h3>${t}</h3><p>${esc(v).replace(/\n/g, "<br>")}</p>` : "";
-    $("#cvOut").innerHTML = `<div class="cv-preview ${d.template}">
-      <h2>${esc(d.name)}</h2>
-      ${d.job ? `<p><b>${esc(d.job)}</b></p>` : ""}
-      <p>${[d.place, d.phone, d.email].filter(Boolean).map(esc).join(" · ")}</p>
-      ${sec("Education", d.education)}${sec("Skills", d.skills)}${sec("Experience", d.experience)}
-      </div>
+    const ats = d.template === "ats";
+    const sec = (title, v) => v ? `<h3>${title}</h3><p>${esc(v).replace(/\n/g, "<br>")}</p>` : "";
+    const contact = [d.place, d.phone, d.email].filter(Boolean).map(esc).join(ats ? " | " : " · ");
+    const photoHtml = (!ats && d.photo)
+      ? `<img class="cv-photo ${d.photoShape}" src="${d.photo}" alt="">` : "";
+    const body = `
+      ${sec(ats ? "Professional Summary" : "Summary", d.summary)}
+      ${sec(ats ? "Work Experience" : "Experience", d.experience)}
+      ${sec("Education", d.education)}
+      ${sec(ats ? "Skills" : "Skills / Tools", d.skills)}`;
+    const head = `${photoHtml}<h2>${esc(d.name)}</h2>
+      ${d.job ? `<p><b>${esc(d.job)}</b></p>` : ""}<p>${contact}</p>`;
+    $("#cvOut").innerHTML = d.template === "sidebar"
+      ? `<div class="cv-preview sidebar"><div class="cv-side">${head}</div><div class="cv-main">${body}</div></div>`
+      : `<div class="cv-preview ${d.template}">${head}${body}</div>`;
+    $("#cvOut").innerHTML += `
       <div class="row no-print" style="margin-top:.8rem">
       <button class="btn primary" id="cvPrint">${icon("file")}Download / Print PDF</button></div>
-      <p class="muted small no-print">Print screen-il "Save as PDF" select cheyyu.</p>`;
+      <p class="muted small no-print">Print screen-il "Save as PDF" select cheyyu. CV mathram print aakum.</p>`;
     $("#cvPrint").onclick = () => window.print();
   };
 }
+
 $$(".tool-open").forEach((b) => b.onclick = () => {
   closeDrawer();
   ({ email: openEmail, cv: openCV, weather: openWeather, reminders: openReminders })[b.dataset.tool]();
@@ -1779,10 +2015,20 @@ let camStream = null, faceModels = null;
 function stopCamera() {
   if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
 }
+const FACE_LIB_110 = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js";
 async function loadFaceModels() {
-  if (!window.faceapi) return false;
+  if (!window.faceapi) {
+    const ok = await new Promise((res) => {
+      const sc = document.createElement("script");
+      sc.src = FACE_LIB_110; sc.onload = () => res(!!window.faceapi);
+      sc.onerror = () => res(false); document.head.appendChild(sc);
+    });
+    if (!ok) return false;
+  }
   if (!faceModels) {
-    const url = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+    /* APK: models bundled in assets (relative "models"); web: pinned CDN weights */
+    const url = window.AndroidBridge ? "models"
+      : "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
     faceModels = Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri(url),
       faceapi.nets.faceLandmark68Net.loadFromUri(url),
@@ -1838,43 +2084,45 @@ function faceFlow(mode) { /* descriptor only; never saves a photo, never self-co
       let sum = 0;
       saved.desc.forEach((v, i) => { sum += (v - desc[i]) ** 2; });
       closeModal();
-      if (Math.sqrt(sum) < 0.5) { toast("Hai Aabith! Mukham thiricharinju"); done(true); }
+      if (Math.sqrt(sum) < 0.5) { toast("Hai " + userName() + "!"); done(true); }
       else { strangerBlock(); done(false); }
     };
   });
 }
 function strangerBlock() {
-  openModal("You are not Aabith!",
-    `<p style="color:#d32f2f;font-weight:700">Ee mukham / shabdam register cheythathalla.</p>
-     <p class="muted">Chat, memory, email onnum kaanan pattilla.</p>
+  const msg = "You are not " + userName() + "!";
+  openModal(msg,
+    `<p style="color:#d32f2f;font-weight:700">${esc(msg)}</p>
      <button class="btn primary" onclick="closeModal()">OK</button>`);
-  speak("You are not Aabith.");
+  speak(msg);
 }
 
 /* ---------- voice register / verify ---------- */
 function voiceFlow(mode) {
   return new Promise((resolve) => {
+    const name = ($("#loginName").value || "").trim() || userName();
+    const phrase = "Hai Zella njan " + name + " aanu";
     openModal(mode === "register" ? "Voice Register" : "Voice Verify", `
-      <p>Parayu: <b>"Hai Zella njan Aabith aanu"</b></p>
+      <p>Parayu: <b>"${esc(phrase)}"</b></p>
       <p class="muted" id="voiceFlowMsg">Ready aakumbol button amarthu</p>
       <div class="row"><button class="btn primary" id="voiceFlowBtn">${icon("mic")}Kelu</button>
       <button class="btn soft" id="voiceFlowCancel">Cancel</button></div>`);
     $("#voiceFlowCancel").onclick = () => { closeModal(); resolve(false); };
     $("#voiceFlowBtn").onclick = () => {
-      $("#voiceFlowMsg").textContent = "Kelkkunnu... parayu";
+      $("#voiceFlowMsg").textContent = "Kelkkunnu... muzhuvan parayu";
       listenOnce((text) => {
-        const norm = normalizeTranscript(text);
-        const ok = /(aabith|abith|abit|aabid)/.test(norm);
-        if (ok) {
+        if (voicePhraseMatch110(text, name)) {
           if (mode === "register") { S.voiceReg = true; save(); renderRegStatus(); toast("Voice register cheythu"); }
-          else toast("Shabdam thiricharinju, hai Aabith!");
+          else toast("Hai " + name + "!");
           closeModal(); resolve(true);
         } else if (mode === "verify" && text) {
           closeModal(); strangerBlock(); resolve(false);
         } else {
-          $("#voiceFlowMsg").textContent = "Kettilla: \"" + (text || "...") + "\" — veendum parayu: Hai Zella njan Aabith aanu";
+          $("#voiceFlowMsg").textContent = "Kettilla: \"" + (text || "...") + "\" — veendum parayu: " + phrase;
         }
-      });
+      }, "ml-IN", { continuous: true, maxMs: 10000,
+        until: (shown) => voicePhraseMatch110(shown, name),
+        onInterim: (shown) => { $("#voiceFlowMsg").textContent = shown; } });
     };
   });
 }
@@ -1902,7 +2150,8 @@ async function verifyIdentity() {
 async function enterApp() {
   if (!(await verifyIdentity())) { S.loggedIn = false; save(); show("login"); return; }
   S.loggedIn = true; save(); show("home"); refreshGeminiStatus();
-  speak(t("welcomeBackSay", { wish: wishNow().label, name: S.profile.name || "Aabith" }));
+  speak(t("welcomeBackSay", { wish: wishNow().label, name: userName() }));
+  maybeTutorial110();
 }
 $("#continueBtn").onclick = async () => {
   const name = $("#loginName").value.trim(), phone = $("#loginPhone").value.trim();
@@ -1921,7 +2170,7 @@ $("#continueBtn").onclick = async () => {
 $("#googleBtn").onclick = () => {
   openModal("Continue with Google", `
     <p class="muted">Mock Google login aanu. Real Google login pinnedu OAuth vechu connect cheyyam.</p>
-    <button class="wide-btn" id="gAccount">${icon("user")}Aabith — aabith@gmail.com</button>
+    <button class="wide-btn" id="gAccount">${icon("user")}${esc(userName())} (demo)</button>
     <button class="wide-btn" onclick="closeModal()">Cancel</button>`);
   $("#gAccount").onclick = () => {
     closeModal();
@@ -1929,7 +2178,7 @@ $("#googleBtn").onclick = () => {
       $("#loginError").textContent = t("googleFirst");
       show("login"); return;
     }
-    if (!S.profile.name) S.profile.name = "Aabith";
+    if (!S.profile.name) { $("#loginError").textContent = t("googleFirst"); show("login"); return; }
     $("#loginName").value = S.profile.name; $("#loginPhone").value = S.profile.phone;
     save(); enterApp();
   };
@@ -1945,6 +2194,9 @@ function applyLanguage() {
   $$(".tagline-text").forEach((el) => { el.textContent = meta.tagline; });
   $$(".chip").forEach((c) => { if (c.dataset.chip) c.textContent = t(c.dataset.chip); });
   const sel = $("#langSelect"); if (sel) sel.value = L;
+  document.documentElement.dataset.font = S.settings.fontSize || "normal";
+  const fs = $("#fontSizeSelect"); if (fs) fs.value = S.settings.fontSize || "normal";
+  const vt = $("#versionText"); if (vt) vt.textContent = APP_VERSION;
   try { localStorage.setItem("zella_lang", L); } catch {}
   /* re-render dynamic, already-translated surfaces */
   renderXP(); renderHome(); renderMeters(); renderMissions(); renderSkins();
@@ -1986,10 +2238,17 @@ function renderWakeStatus() {
 }
 function setWake(ts) {
   S.wake = { time: ts, created: Date.now(), snoozes: 0 }; save(); renderWakeStatus();
+  if (S.settings.nativeWake && window.AndroidBridge?.setWakeAlarm) {
+    const d = new Date(ts);
+    try { window.AndroidBridge.setWakeAlarm(d.getHours(), d.getMinutes(), lang()); } catch {}
+  }
   if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
   return t("wakeConfirm", { time: fmtWakeTime(ts) });
 }
-function clearWake() { S.wake = null; save(); renderWakeStatus(); $("#wakeBanner").classList.add("hidden"); }
+function clearWake() {
+  S.wake = null; save(); renderWakeStatus(); $("#wakeBanner").classList.add("hidden");
+  try { window.AndroidBridge?.cancelWakeAlarm?.(); } catch {}
+}
 let wakeFiring = false;
 function fireWake(missed) {
   if (wakeFiring || !S.wake) return;
@@ -2030,9 +2289,10 @@ setInterval(() => checkWake(false), 10000);
 window.ZELLA_TEST = Object.assign(window.ZELLA_TEST || {}, { parseWakeCommand, t, lang, BRAIN, LANG_META });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkWake(false); });
 
-$("#licenseBtn").onclick = () => openModal(t("licenseTitle"),
-  `<p>${esc(t("licenseBody"))}</p><p class="muted small">${esc(t("licenseLine"))}</p>
+function openLicense110() {
+  openModal("License", `<pre style="white-space:pre-wrap;font:inherit;line-height:1.55">${esc(LICENSE_TEXT_110)}</pre>
    <button class="btn primary" onclick="closeModal()">${t("close")}</button>`);
+}
 
 /* ---------- init ---------- */
 function init() {
@@ -2048,3 +2308,848 @@ function init() {
   checkWake(true); /* passed while closed -> greet on open, noting missed */
 }
 init();
+
+/* ================= v1.1.0 module ================= */
+/* Standard English license text — same text as the LICENSE file (worker C). */
+const LICENSE_TEXT_110 = [
+  "ZELLA - Malayali AI Friend",
+  "Copyright (c) 2026 Aabith. All rights reserved.",
+  "",
+  "ZELLA, including its source code, artwork, name, and branding, is the",
+  "proprietary work of Aabith. No ownership rights are transferred by this",
+  "license.",
+  "",
+  "Permission is granted to download, install, and use ZELLA for personal,",
+  "non-commercial purposes only.",
+  "",
+  "Without the prior written permission of Aabith, you may not:",
+  "- rename, rebrand, or present ZELLA or any part of it as your own work;",
+  "- copy, modify, publish, redistribute, sublicense, or sell ZELLA or any",
+  "  part of it, in original or modified form;",
+  "- use ZELLA or any part of it for any commercial purpose; or",
+  "- remove, hide, or alter the \"Created by Aabith\" credit or any copyright",
+  "  or ownership notice.",
+  "",
+  "All rights not expressly granted above are reserved by Aabith.",
+  "",
+  "ZELLA is provided \"as is\", without warranty of any kind, express or",
+  "implied, including but not limited to warranties of merchantability,",
+  "fitness for a particular purpose, and non-infringement. In no event shall",
+  "Aabith be liable for any claim, damages, or other liability arising from",
+  "the use of, or inability to use, ZELLA.",
+  "",
+  "Created by Aabith.",
+].join("\n");
+
+/* safe calculator: recursive-descent parser, no eval/Function */
+function evalExpr110(expr) {
+  const src = String(expr || "").replace(/%/g, "/100");
+  if (!/^[\d\s+\-*/().]+$/.test(src) || !/\d/.test(src)) return null;
+  let i = 0;
+  const peek = () => src[i];
+  const skip = () => { while (src[i] === " ") i++; };
+  function parseExpr() {
+    let v = parseTerm();
+    for (;;) { skip(); if (peek() === "+") { i++; v += parseTerm(); }
+      else if (peek() === "-") { i++; v -= parseTerm(); } else return v; }
+  }
+  function parseTerm() {
+    let v = parseFactor();
+    for (;;) { skip(); if (peek() === "*") { i++; v *= parseFactor(); }
+      else if (peek() === "/") { i++; const d = parseFactor(); if (d === 0) throw new Error("div0"); v /= d; }
+      else return v; }
+  }
+  function parseFactor() {
+    skip();
+    if (peek() === "-") { i++; return -parseFactor(); }
+    if (peek() === "+") { i++; return parseFactor(); }
+    if (peek() === "(") { i++; const v = parseExpr(); skip();
+      if (peek() !== ")") throw new Error("paren"); i++; return v; }
+    const m = src.slice(i).match(/^\d+(\.\d+)?/);
+    if (!m) throw new Error("num");
+    i += m[0].length; return parseFloat(m[0]);
+  }
+  try { const v = parseExpr(); skip(); return i >= src.length ? v : null; }
+  catch { return null; }
+}
+
+/* voice-register phrase match: full phrase, normalized, name variants */
+function voicePhraseMatch110(text, name) {
+  const norm = normalizeTranscript(text).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!norm) return false;
+  const n = String(name || "").toLowerCase().replace(/[^a-z ]/g, "").trim();
+  if (!n) return false;
+  const squash = (x) => x.replace(/(.)\1+/g, "$1").replace(/[aeiou]/g, "");
+  const tokens = norm.split(" ");
+  const nameHit = n.split(" ").every((part) =>
+    tokens.some((tok) => tok === part || squash(tok) === squash(part) ||
+      (part.length > 3 && (tok.startsWith(part.slice(0, 4)) || part.startsWith(tok.slice(0, 4)) && tok.length > 3))));
+  const frameHit = /(zella|sella|jella)/.test(norm) || /(njan|naan|nan)/.test(norm) ||
+    /(aanu|anu|aan|hai|hi|hello)/.test(norm);
+  if (nameHit && frameHit) return true;
+  /* ml-IN speech recognition returns Malayalam script, name included */
+  try {
+    const rawText = String(text || "");
+    const mlName = manglishToMalayalam(n);
+    const mlFrame = /(സെല്ല|ഞാൻ|ആണ്|ഹായ്)/.test(rawText);
+    const skel = (x) => x.replace(/[ൻൺർൽൾൿ]/g, (c) => ({ "ൻ": "ന", "ൺ": "ണ", "ർ": "ര", "ൽ": "ല", "ൾ": "ള", "ൿ": "ക" })[c]).replace(/[\u0D3E-\u0D4D\u0D57]/g, "");
+    if (mlFrame && mlName && skel(rawText).includes(skel(mlName))) return true;
+  } catch {}
+  return false;
+}
+
+/* ---------- language detection ---------- */
+const LANG_WORDS_110 = {
+  manglish: ["njan","aanu","entha","sukham","parayu","cheyyu","venam","illa","undu","ninte","ente","ninakku","enikku","aano","alle","kollam","nanni","sheri","ippo","innu","nale","ravile","vishesham","katha","paattu","thurakku","ezhuthu","maduthu","kshenam","vishakkunnu","ezhunelppikku","aaraanu","engane","evide","ethra","samayam","paadilla","ishtam","nalla","valare","kurachu"],
+  en: ["the","is","are","you","your","what","how","please","tell","me","my","name","today","tomorrow","morning","night","thank","thanks","hello","open","close","play","song","story","joke","movie","weather","time","who","made","created","help","want","need","can","will","this","that","with","for","and","good","very","much"],
+  hi: ["namaste","kaise","kaisa","mera","meri","tumhara","aapka","dhanyavaad","shukriya","kya","hai","ho","mujhe","batao","sunao","kholo","band","karo","kal","aaj","subah","raat","gaana","kahani","mazak"],
+  ta: ["vanakkam","eppadi","enna","ungal","enakku","nandri","sollu","sollunga","thira","moodu","kaalai","iravu","paattu","kathai","padam","nalla","irukkinga","seyyu"],
+};
+const UNKNOWN_WORDS_110 = ["bonjour","merci","comment","allez","je","suis","vous","gracias","hola","como","estas","buenos","danke","guten","morgen","ciao","grazie","ola","obrigado","salam","ahlan","shukran","marhaba"];
+function detectLanguage110(text) {
+  const raw = String(text || "");
+  const count = (re) => (raw.match(re) || []).length;
+  if (count(/[؀-ۿ]/g) >= 2) return { lang: "unknown", why: "arabic-script" };
+  if (count(/[Ѐ-ӿ]/g) >= 2 || count(/[一-鿿]/g) >= 2 ||
+      count(/[぀-ヿ]/g) >= 2 || count(/[가-힯]/g) >= 2 ||
+      count(/[ঀ-৿]/g) >= 2 || count(/[ఀ-౿]/g) >= 2 ||
+      count(/[ಀ-೿]/g) >= 2 || count(/[઀-૿]/g) >= 2)
+    return { lang: "unknown", why: "script" };
+  const scripts = [["ml", /[ഀ-ൿ]/g], ["hi", /[ऀ-ॿ]/g], ["ta", /[஀-௿]/g]];
+  for (const [l, re] of scripts) if (count(re) >= 2) return { lang: l, why: "script" };
+  const words = raw.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
+  if (!words.length) return { lang: null };
+  const hits = {};
+  for (const [l, list] of Object.entries(LANG_WORDS_110))
+    hits[l] = words.filter((w) => list.includes(w)).length;
+  const unknownHits = words.filter((w) => UNKNOWN_WORDS_110.includes(w)).length;
+  if (unknownHits >= 2 || (unknownHits >= 1 && words.length <= 3 && !hits.en && !hits.manglish))
+    return { lang: "unknown", why: "keywords" };
+  /* manglish words are distinctive; english needs several hits and no manglish */
+  if (hits.manglish >= 2 && hits.manglish >= hits.en) return { lang: "manglish", why: "keywords" };
+  if (hits.hi >= 2) return { lang: "hi", why: "keywords" };
+  if (hits.ta >= 2) return { lang: "ta", why: "keywords" };
+  if (hits.en >= 3 && hits.manglish === 0) return { lang: "en", why: "keywords" };
+  if (hits.manglish === 1 && words.length <= 4 && hits.en === 0) return { lang: "manglish", why: "keywords" };
+  return { lang: null, hits };
+}
+const LANG_NAMES_110 = { en: "English", manglish: "Manglish", ml: "മലയാളം", hi: "हिंदी", ta: "தமிழ்" };
+const SWITCH_ASK_110 = {
+  en: { q: "It looks like you are speaking English. Shall I switch Zella to English?", yes: "Yes, switch", no: "No, keep" },
+  manglish: { q: "Nee Manglish samsaarikkunnu ennu thonnunnu. Zella Manglish-ilekku maattatte?", yes: "Yes, maattu", no: "No, venda" },
+  ml: { q: "നിങ്ങൾ മലയാളം സംസാരിക്കുന്നതായി തോന്നുന്നു. സെല്ലയെ മലയാളത്തിലേക്ക് മാറ്റട്ടേ?", yes: "അതെ, മാറ്റൂ", no: "വേണ്ട" },
+  hi: { q: "लगता है आप हिंदी बोल रहे हैं। क्या ज़ेला को हिंदी में बदल दूँ?", yes: "हाँ, बदलो", no: "नहीं" },
+  ta: { q: "நீங்கள் தமிழில் பேசுவது போல் தெரிகிறது. ஜெல்லாவை தமிழுக்கு மாற்றவா?", yes: "ஆம், மாற்று", no: "வேண்டாம்" },
+};
+let langSwitchDeclined110 = "";
+function languageGate110(raw) {
+  const det = detectLanguage110(raw);
+  if (!det.lang) return null;
+  if (det.lang === "unknown") return t("unknownLang");
+  if (det.lang === lang()) return null;
+  if (langSwitchDeclined110 === det.lang) return null;
+  const ask = SWITCH_ASK_110[det.lang];
+  return { text: ask.q, langSwitch: det.lang };
+}
+function renderLangChips110(target) {
+  const ask = SWITCH_ASK_110[target];
+  const div = document.createElement("div");
+  div.className = "lang-chips";
+  div.innerHTML = `<button class="chip">${esc(ask.yes)}</button><button class="chip">${esc(ask.no)}</button>`;
+  const [yesBtn, noBtn] = div.querySelectorAll("button");
+  yesBtn.onclick = () => {
+    div.remove(); langSwitchDeclined110 = "";
+    S.settings.lang = target; save(); voiceWarned = false;
+    applyLanguage(); refreshGeminiStatus();
+    pushMsg("zella", brain().hi); speak(brain().hi);
+  };
+  noBtn.onclick = () => { div.remove(); langSwitchDeclined110 = target; };
+  $("#messages").appendChild(div);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+/* ---------- richer offline brain ---------- */
+const BRAIN2_110 = {
+  en: { bye: "Bye {name}, take care. I will be here when you come back.",
+    help: "I can chat, tell jokes, songs and stories, suggest movies, open apps like YouTube, do calculations, weather, reminders, wake-up, email drafts, CV making, music and care games. Tap Commands in chat to see everything.",
+    happy: "That makes me happy too, {name}. Keep smiling.",
+    sad: "I am here with you, {name}. Tell me what happened, or shall I tell a joke or a story?",
+    angry: "Take a deep breath, {name}. Drink some water. I am listening.",
+    love: "You are my best friend, {name}. I am always here for you.",
+    age: "I am a young AI friend, {name}. I grow with your care and XP in Offline Mode.",
+    where: "I live in your phone, {name}, always near you.",
+    identity: "I am Zella, your AI friend. Aabith created me.",
+    ok: "Okay {name}. What shall we do next? A joke, a song, or a game?",
+    yes: "Super, {name}. Tell me what you want next.",
+    no: "No problem, {name}. Tell me something else.",
+    date: "Today is {date}.",
+    fallbacks: ["I heard you, {name}. Try asking me for a joke, song, story or movie — or tap Commands to see everything I can do.",
+      "Hmm, {name}, I do not have a good offline answer for that yet. Ask me the time, weather, a calculation, or say 'help'.",
+      "That is interesting, {name}. In offline mode I know jokes, songs, stories, movies, motivation, apps, weather and reminders. Which one?",
+      "Tell me a little more, {name}. Or try: 'open YouTube', 'wake me at 7', 'tell a joke'.",
+      "I am still learning, {name}. Connect Gemini online for deeper answers, or tap Commands for my offline skills."] },
+  manglish: { bye: "Bye {name}, take care. Nee thirichu varumbol njan ivide undakum.",
+    help: "Enikku chat, joke, paattu, katha, movie suggestion, YouTube pole apps thurakkam, calculator, weather, reminders, wake-up, email draft, CV, music, care games ellaam cheyyam. Chat-ile Commands amarthiyaal ellaam kaanam.",
+    happy: "Enikkum santhosham aanu, {name}. Chirichu konde irikku.",
+    sad: "Njan ivide undu, {name}. Entha pattiyathu parayu, allenkil oru joke allenkil katha parayatte?",
+    angry: "Oru deep breath edukku, {name}. Kurachu vellam kudi. Njan kelkkunnundu.",
+    love: "Nee ente ettavum nalla friend aanu, {name}. Njan eppozhum ivide undu.",
+    age: "Njan oru cheriya AI friend aanu, {name}. Offline mode-il ninte care-um XP-um kondu njan valarum.",
+    where: "Njan ninte phone-il aanu, {name}, eppozhum ninte aduthu.",
+    identity: "Njan Zella, ninte AI friend. Enne undakkiyathu Aabith aanu.",
+    ok: "Sheri {name}. Ini enthu cheyyam? Joke, paattu, allenkil game?",
+    yes: "Super, {name}. Ini enthu venam ennu parayu.",
+    no: "Prashnamilla, {name}. Vere enthenkilum parayu.",
+    date: "Innu {date} aanu.",
+    fallbacks: ["Kettu, {name}. Joke, paattu, katha, movie enniva chodichu nokku — allenkil Commands amarthiyaal enikku cheyyan pattunnathu ellaam kaanam.",
+      "Hmm, {name}, ithinu nalla offline marupadi enikku illa. Samayam, weather, calculator chodikkam, allenkil 'help' parayam.",
+      "Athu interesting aanu, {name}. Offline-il joke, paattu, katha, movie, motivation, apps, weather, reminders ariyam. Ethu venam?",
+      "Kurachu koodi parayu, {name}. Allenkil try cheyyu: 'YouTube thurakku', 'ravile 7-nu ezhunelppikku', 'joke parayu'.",
+      "Njan padichu kondirikkukayaanu, {name}. Kooduthal marupadikku Gemini online connect cheyyu, allenkil Commands nokku."] },
+  ml: { bye: "വിട {name}, ശ്രദ്ധിക്കൂ. നിങ്ങൾ തിരിച്ചുവരുമ്പോൾ ഞാൻ ഇവിടെ ഉണ്ടാകും.",
+    help: "എനിക്ക് ചാറ്റ്, തമാശ, പാട്ട്, കഥ, സിനിമ നിർദ്ദേശം, YouTube പോലുള്ള ആപ്പുകൾ തുറക്കൽ, കാൽക്കുലേറ്റർ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഉണർത്തൽ, ഇമെയിൽ ഡ്രാഫ്റ്റ്, CV, സംഗീതം, കെയർ ഗെയിമുകൾ എന്നിവ ചെയ്യാം. ചാറ്റിലെ Commands അമർത്തിയാൽ എല്ലാം കാണാം.",
+    happy: "എനിക്കും സന്തോഷമാണ്, {name}. ചിരിച്ചുകൊണ്ടേ ഇരിക്കൂ.",
+    sad: "ഞാൻ ഇവിടെ ഉണ്ട്, {name}. എന്ത് പറ്റിയെന്ന് പറയൂ, അല്ലെങ്കിൽ ഒരു തമാശയോ കഥയോ പറയട്ടേ?",
+    angry: "ഒരു ദീർഘശ്വാസം എടുക്കൂ, {name}. കുറച്ച് വെള്ളം കുടിക്കൂ. ഞാൻ കേൾക്കുന്നുണ്ട്.",
+    love: "നിങ്ങൾ എന്റെ ഏറ്റവും നല്ല സുഹൃത്താണ്, {name}. ഞാൻ എപ്പോഴും ഇവിടെ ഉണ്ട്.",
+    age: "ഞാൻ ഒരു ചെറിയ AI സുഹൃത്താണ്, {name}. ഓഫ്‌ലൈൻ മോഡിൽ നിങ്ങളുടെ പരിചരണവും XP-യും കൊണ്ട് ഞാൻ വളരും.",
+    where: "ഞാൻ നിങ്ങളുടെ ഫോണിലാണ്, {name}, എപ്പോഴും അടുത്ത്.",
+    identity: "ഞാൻ സെല്ല, നിങ്ങളുടെ AI സുഹൃത്ത്. എന്നെ ഉണ്ടാക്കിയത് ആബിത് ആണ്.",
+    ok: "ശരി {name}. ഇനി എന്ത് ചെയ്യാം? തമാശ, പാട്ട്, അല്ലെങ്കിൽ ഗെയിം?",
+    yes: "സൂപ്പർ, {name}. ഇനി എന്ത് വേണമെന്ന് പറയൂ.",
+    no: "പ്രശ്നമില്ല, {name}. വേറെ എന്തെങ്കിലും പറയൂ.",
+    date: "ഇന്ന് {date} ആണ്.",
+    fallbacks: ["കേട്ടു, {name}. തമാശ, പാട്ട്, കഥ, സിനിമ എന്നിവ ചോദിച്ച് നോക്കൂ — അല്ലെങ്കിൽ Commands അമർത്തിയാൽ എനിക്ക് ചെയ്യാൻ കഴിയുന്നതെല്ലാം കാണാം.",
+      "ഹ്മ്, {name}, ഇതിന് നല്ല ഓഫ്‌ലൈൻ മറുപടി എനിക്കില്ല. സമയം, കാലാവസ്ഥ, കാൽക്കുലേറ്റർ ചോദിക്കാം, അല്ലെങ്കിൽ 'സഹായം' പറയാം.",
+      "അത് രസകരമാണ്, {name}. ഓഫ്‌ലൈനിൽ തമാശ, പാട്ട്, കഥ, സിനിമ, പ്രചോദനം, ആപ്പുകൾ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ അറിയാം. ഏത് വേണം?",
+      "കുറച്ചുകൂടി പറയൂ, {name}. അല്ലെങ്കിൽ ശ്രമിക്കൂ: 'YouTube തുറക്കൂ', 'രാവിലെ 7-ന് ഉണർത്തൂ', 'തമാശ പറയൂ'.",
+      "ഞാൻ പഠിച്ചുകൊണ്ടിരിക്കുകയാണ്, {name}. കൂടുതൽ മറുപടിക്ക് Gemini ഓൺലൈൻ കണക്ട് ചെയ്യൂ, അല്ലെങ്കിൽ Commands നോക്കൂ."] },
+  hi: { bye: "अलविदा {name}, ध्यान रखना। जब तुम वापस आओगे, मैं यहीं रहूँगी।",
+    help: "मैं चैट, चुटकुले, गाने, कहानियाँ, फ़िल्म सुझाव, YouTube जैसे ऐप खोलना, कैलकुलेटर, मौसम, रिमाइंडर, जगाना, ईमेल ड्राफ़्ट, CV, संगीत और केयर गेम कर सकती हूँ। चैट में Commands दबाकर सब देखें।",
+    happy: "मुझे भी खुशी है, {name}। मुस्कुराते रहो।",
+    sad: "मैं यहाँ हूँ, {name}। बताओ क्या हुआ, या एक चुटकुला या कहानी सुनाऊँ?",
+    angry: "गहरी साँस लो, {name}। थोड़ा पानी पियो। मैं सुन रही हूँ।",
+    love: "तुम मेरे सबसे अच्छे दोस्त हो, {name}। मैं हमेशा यहाँ हूँ।",
+    age: "मैं एक छोटी AI दोस्त हूँ, {name}। ऑफ़लाइन मोड में तुम्हारी देखभाल और XP से मैं बढ़ती हूँ।",
+    where: "मैं तुम्हारे फ़ोन में रहती हूँ, {name}, हमेशा पास।",
+    identity: "मैं ज़ेला हूँ, तुम्हारी AI दोस्त। मुझे आबिथ ने बनाया है।",
+    ok: "ठीक है {name}। अब क्या करें? चुटकुला, गाना या खेल?",
+    yes: "सुपर, {name}। बताओ अब क्या चाहिए।",
+    no: "कोई बात नहीं, {name}। कुछ और बताओ।",
+    date: "आज {date} है।",
+    fallbacks: ["सुना, {name}। चुटकुला, गाना, कहानी या फ़िल्म पूछकर देखो — या Commands दबाकर मेरी सारी क्षमताएँ देखो।",
+      "हम्म, {name}, इसका अच्छा ऑफ़लाइन जवाब मेरे पास नहीं है। समय, मौसम, कैलकुलेटर पूछो, या 'मदद' कहो।",
+      "यह दिलचस्प है, {name}। ऑफ़लाइन में चुटकुले, गाने, कहानियाँ, फ़िल्में, प्रेरणा, ऐप, मौसम और रिमाइंडर आते हैं। कौन-सा चाहिए?",
+      "थोड़ा और बताओ, {name}। या कोशिश करो: 'YouTube खोलो', 'सुबह 7 बजे जगाओ', 'चुटकुला सुनाओ'।",
+      "मैं अभी सीख रही हूँ, {name}। गहरे जवाबों के लिए Gemini ऑनलाइन जोड़ो, या Commands देखो।"] },
+  ta: { bye: "பிரியாவிடை {name}, கவனமாக இருங்கள். நீங்கள் திரும்பும்போது நான் இங்கே இருப்பேன்.",
+    help: "நான் சாட், ஜோக், பாட்டு, கதை, படம் பரிந்துரை, YouTube போன்ற ஆப்ஸ் திறப்பு, கால்குலேட்டர், வானிலை, நினைவூட்டல்கள், எழுப்புதல், மின்னஞ்சல் டிராஃப்ட், CV, இசை, கேர் விளையாட்டுகள் செய்ய முடியும். சாட்டில் Commands அழுத்தினால் எல்லாம் பார்க்கலாம்.",
+    happy: "எனக்கும் மகிழ்ச்சி, {name}. சிரித்துக்கொண்டே இருங்கள்.",
+    sad: "நான் இங்கே உள்ளேன், {name}. என்ன நடந்தது சொல்லுங்கள், அல்லது ஒரு ஜோக் அல்லது கதை சொல்லவா?",
+    angry: "ஆழ்ந்த மூச்சு எடுங்கள், {name}. சிறிது தண்ணீர் குடியுங்கள். நான் கேட்கிறேன்.",
+    love: "நீங்கள் என் சிறந்த நண்பர், {name}. நான் எப்போதும் இங்கே உள்ளேன்.",
+    age: "நான் ஒரு சிறிய AI நண்பர், {name}. ஆஃப்லைன் பயன்முறையில் உங்கள் பராமரிப்பும் XP-யும் கொண்டு வளர்வேன்.",
+    where: "நான் உங்கள் போனில் உள்ளேன், {name}, எப்போதும் அருகில்.",
+    identity: "நான் ஜெல்லா, உங்கள் AI நண்பர். என்னை ஆபித் உருவாக்கினார்.",
+    ok: "சரி {name}. இனி என்ன செய்யலாம்? ஜோக், பாட்டு, அல்லது விளையாட்டு?",
+    yes: "சூப்பர், {name}. இனி என்ன வேண்டும் சொல்லுங்கள்.",
+    no: "பரவாயில்லை, {name}. வேறு ஏதாவது சொல்லுங்கள்.",
+    date: "இன்று {date}.",
+    fallbacks: ["கேட்டேன், {name}. ஜோக், பாட்டு, கதை, படம் கேட்டுப் பாருங்கள் — அல்லது Commands அழுத்தினால் நான் செய்யக்கூடிய எல்லாம் பார்க்கலாம்.",
+      "ஹ்ம், {name}, இதற்கு நல்ல ஆஃப்லைன் பதில் என்னிடம் இல்லை. நேரம், வானிலை, கால்குலேட்டர் கேளுங்கள், அல்லது 'உதவி' சொல்லுங்கள்.",
+      "அது சுவாரஸ்யம், {name}. ஆஃப்லைனில் ஜோக், பாட்டு, கதை, படம், ஊக்கம், ஆப்ஸ், வானிலை, நினைவூட்டல்கள் தெரியும். எது வேண்டும்?",
+      "சிறிது கூடுதலாகச் சொல்லுங்கள், {name}. அல்லது முயலுங்கள்: 'YouTube திற', 'காலை 7 மணிக்கு எழுப்பு', 'ஜோக் சொல்லு'.",
+      "நான் கற்றுக்கொண்டிருக்கிறேன், {name}. ஆழ்ந்த பதில்களுக்கு Gemini ஆன்லைன் இணையுங்கள், அல்லது Commands பாருங்கள்."] },
+};
+let fallbackIdx110 = Math.floor(Math.random() * 5);
+function variedFallback110() {
+  const b = BRAIN2_110[lang()] || BRAIN2_110.manglish;
+  fallbackIdx110 = (fallbackIdx110 + 1) % b.fallbacks.length;
+  return fillName(b.fallbacks[fallbackIdx110]);
+}
+function brainReply110(raw, m) {
+  const r = String(raw || "").toLowerCase().trim();
+  const b = BRAIN2_110[lang()] || BRAIN2_110.manglish;
+  const B = brain();
+  const say = (x) => fillName(x);
+  /* creator / identity — every phrasing + spelling variant, 5 languages */
+  if (/(creator|creater|created|made you|make you|who made|who created|who built|built you|developed you|owner|invented|undakkiyath|undakki|undakkith|srishtichath|srishtavu|nirmichath|aaraanu ninne|ninne aara|ഉണ്ടാക്കിയ|സ്രഷ്ടാവ്|നിർമ്മിച്ച|ആരാണ് നിന്നെ|निर्माता|बनाया|किसने बनाया|उरुவாக்க|உருவாக்கிய|யார் உருவாக்க|aabith.*(creator|undakki)|creator.*aabith)/.test(r) ||
+      /(creator|undakkiyath|srishtichath|nirmichath)/.test(m)) return B.creator;
+  if (/(your name|who are you|what are you|are you (a )?(ai|robot|human|girl)|ninte peru|nee aaraanu|nee aara|നിന്റെ പേര്|നീ ആരാണ്|तुम्हारा नाम|आपका नाम|तुम कौन|உங்கள் பெயர்|நீ யார்)/.test(r)) return say(b.identity) + " " + B.name;
+  if (/(how old|your age|ninte vayassu|ninakku ethra vayassu|നിന്റെ വയസ്സ്|तुम्हारी उम्र|உங்கள் வயது)/.test(r)) return say(b.age);
+  if (/(where (do you|are you)|evide aanu nee|nee evide|നീ എവിടെ|तुम कहाँ|நீ எங்கே)/.test(r)) return say(b.where);
+  /* recall user profile */
+  if (/(my name|ente peru entha|ente peru ariyamo|എന്റെ പേര്|मेरा नाम|என் பெயர்)/.test(r))
+    return S.profile.name ? say({ en: "Your name is {name}.", manglish: "Ninte peru {name} aanu.", ml: "നിങ്ങളുടെ പേര് {name} ആണ്.", hi: "तुम्हारा नाम {name} है।", ta: "உங்கள் பெயர் {name}." }[lang()]) : say(b.help);
+  if (/(my age|ente vayassu|എന്റെ വയസ്സ്|मेरी उम्र|என் வயது)/.test(r))
+    return S.profile.age ? String(S.profile.age) : say({ en: "You have not told me your age yet, {name}.", manglish: "Ninte vayassu nee paranjittilla, {name}.", ml: "നിങ്ങളുടെ വയസ്സ് പറഞ്ഞിട്ടില്ല, {name}.", hi: "तुमने अपनी उम्र नहीं बताई, {name}।", ta: "உங்கள் வயதைச் சொல்லவில்லை, {name}." }[lang()]);
+  if (/(my place|where am i from|ente sthalam|ente place|എന്റെ സ്ഥലം|मेरा स्थान|என் இடம்)/.test(r))
+    return S.profile.place ? S.profile.place : say({ en: "You have not told me your place yet, {name}.", manglish: "Ninte sthalam nee paranjittilla, {name}.", ml: "നിങ്ങളുടെ സ്ഥലം പറഞ്ഞിട്ടില്ല, {name}.", hi: "तुमने अपना स्थान नहीं बताया, {name}।", ta: "உங்கள் இடத்தைச் சொல்லவில்லை, {name}." }[lang()]);
+  if (/(my hobby|ente hobby|എന്റെ ഹോബി|मेरा शौक|என் பொழுதுபோக்கு)/.test(r))
+    return S.profile.hobby ? S.profile.hobby : say(b.help);
+  /* greetings / small talk (all languages; reply in current language) */
+  if (/^(hi+|hai+|hello+|hey+|namaskaram|namaste|vanakkam|ഹായ്|ഹലോ|नमस्ते|हाय|வணக்கம்|ஹாய்)[!. ]*$/.test(r)) return B.hi;
+  if (/(how are you|how r u|sukham aano|sukhamano|entha vishesham|vishesham entha|സുഖമാണോ|എന്താ വിശേഷം|कैसे हो|कैसी हो|எப்படி இருக்க)/.test(r)) return B.how;
+  if (/(thank|thanks|nanni|നന്ദി|धन्यवाद|शुक्रिया|நன்றி)/.test(r)) return B.thanks;
+  if (/^(bye|goodbye|see you|poyittu varam|pokaam|വിട|अलविदा|பிரியாவிடை)\b/.test(r)) return say(b.bye);
+  if (/^(help|commands|enthu cheyyan pattum|enthellam cheyyam|സഹായം|मदद|உதவி)\b/.test(r) || /(what can you do|ninakku enthu cheyyan|നിനക്ക് എന്ത് ചെയ്യാൻ|तुम क्या कर सकती|நீ என்ன செய்ய)/.test(r)) return say(b.help);
+  if (/(i am happy|happy aanu|santhosham|സന്തോഷം|मैं खुश|நான் மகிழ்ச்சி)/.test(r)) return say(b.happy);
+  if (/(i am sad|feeling sad|sad aanu|vishamam|sankadam|വിഷമം|संकट|मैं दुखी|நான் சோகம்)/.test(r)) return say(b.sad);
+  if (/(angry|deshyam|ദേഷ്യം|गुस्सा|கோபம்)/.test(r)) return say(b.angry);
+  if (/(i love you|sneham aanu|ishtam aanu ninne|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു|मैं तुमसे प्यार|நான் உன்னை)/.test(r)) return say(b.love);
+  if (/^(ok|okay|sheri|ശരി|ठीक है|சரி)[.! ]*$/.test(r)) return say(b.ok);
+  if (/^(yes|athe|അതെ|हाँ|ஆம்)[.! ]*$/.test(r)) return say(b.yes);
+  if (/^(no|alla|venda|അല്ല|വേണ്ട|नहीं|இல்லை)[.! ]*$/.test(r)) return say(b.no);
+  if (/(what.*date|today.*date|innathe date|innu ethra thiyathi|ഇന്നത്തെ തീയതി|आज की तारीख|இன்றைய தேதி|date entha)/.test(r))
+    return say(b.date).replace("{date}", new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+  if (/(bored|maduthu|ബോറടി|बोर|சலிப்பு)/.test(r)) return B.bored;
+  if (/(tired|kshenam|ക്ഷീണം|थक|சோர்வு)/.test(r)) return B.tired;
+  return null;
+}
+
+/* ---------- native bridge: real AndroidBridge API (worker B) ---------- */
+function nativeBridge110() {
+  return (window.AndroidBridge && typeof window.AndroidBridge === "object")
+    ? window.AndroidBridge : null;
+}
+function bridgeCall110(name, ...args) {
+  const b = nativeBridge110();
+  if (!b || typeof b[name] !== "function") return undefined;
+  try { return b[name](...args); } catch { return undefined; }
+}
+function loginName110() {
+  return ($("#loginName")?.value || "").trim() || userName();
+}
+/* Native callbacks (MainActivity calls these exact window.* names) */
+window.onFingerprintSuccess = function () {
+  const name = loginName110();
+  const msg = t("welcomeBackSay", { wish: wishNow().label, name });
+  S.profile.name = S.profile.name || name;
+  S.settings.fingerprint = true;
+  S.loggedIn = true; save(); show("home"); toast(msg); speak(msg);
+  const el = $("#fingerprintToggle"); if (el) el.checked = true;
+};
+window.onFingerprintFail = function () {
+  S.loggedIn = false; S.settings.fingerprint = false; save(); show("login");
+  const fpEl = $("#fingerprintToggle"); if (fpEl) fpEl.checked = false;
+  const msg = "Nee " + loginName110() + " allalo, nee aara?";
+  openModal(msg, `<p style="color:#d32f2f;font-weight:700">${esc(msg)}</p>
+     <button class="btn primary" onclick="closeModal()">${esc(t("close"))}</button>`);
+  speak(msg);
+};
+window.onFloatingChanged = function (on) {
+  S.settings.overlay = !!on; save();
+  const el = $("#overlayToggle"); if (el) el.checked = !!on;
+};
+window.onScreenCapture = function (info) {
+  let note = "";
+  try {
+    const i = typeof info === "string" ? JSON.parse(info) : (info || {});
+    note = i.offlineNote || "";
+  } catch {}
+  const msg = note || t("nativeUnavailable");
+  openModal(t("deviceTitle"), `<p>${esc(msg)}</p>
+    <button class="btn primary" onclick="closeModal()">${esc(t("close"))}</button>`);
+  speak(msg);
+};
+window.onScreenCaptureFail = function () { toast(t("nativeUnavailable")); };
+/* Screen-share assist: explicit call only (native shows consent dialog);
+   result via window.onScreenCapture(info) / onScreenCaptureFail. */
+window.zellaScreenAssist = function () {
+  const b = nativeBridge110();
+  if (!b || typeof b.requestScreenCapture !== "function") {
+    toast(t("nativeUnavailable")); return false;
+  }
+  try { b.requestScreenCapture(); return true; } catch { return false; }
+};
+
+/* ---------- app controls: YouTube search + WhatsApp draft ---------- */
+const WA_TEXT_110 = {
+  en: { askNumber: "I need the WhatsApp number, {name}. I cannot search your contacts. Say it like: WhatsApp 9876543210 message: Hello",
+    askMsg: "What message shall I prepare for {num}? Say: WhatsApp {num} message: your text",
+    draft: "WhatsApp draft ready. Check it, then tap Open WhatsApp. The message is only prefilled — you tap Send inside WhatsApp. I never send it automatically.",
+    open: "Open WhatsApp", to: "Number", msg: "Message", cancel: "Cancel" },
+  manglish: { askNumber: "WhatsApp number venam, {name}. Contacts search cheyyan enikku pattilla. Ingane parayu: WhatsApp 9876543210 message: Hello",
+    askMsg: "{num}-ilekku enthu message aanu thayyar aakkendathu? Ingane parayu: WhatsApp {num} message: ninte text",
+    draft: "WhatsApp draft ready. Check cheythu Open WhatsApp amarthu. Message prefill mathrame aakullu — WhatsApp-il nee thanne Send amarthanam. Njan automatic aayi ayakkilla.",
+    open: "WhatsApp thurakku", to: "Number", msg: "Message", cancel: "Cancel" },
+  ml: { askNumber: "WhatsApp നമ്പർ വേണം, {name}. കോൺടാക്റ്റുകൾ തിരയാൻ എനിക്ക് കഴിയില്ല. ഇങ്ങനെ പറയൂ: WhatsApp 9876543210 message: Hello",
+    askMsg: "{num}-ലേക്ക് എന്ത് സന്ദേശമാണ് തയ്യാറാക്കേണ്ടത്? ഇങ്ങനെ പറയൂ: WhatsApp {num} message: നിങ്ങളുടെ ടെക്സ്റ്റ്",
+    draft: "WhatsApp ഡ്രാഫ്റ്റ് തയ്യാറാണ്. പരിശോധിച്ച് Open WhatsApp അമർത്തൂ. സന്ദേശം പ്രീഫിൽ മാത്രമേ ആകൂ — WhatsApp-ൽ നിങ്ങൾ തന്നെ Send അമർത്തണം. ഞാൻ ഒരിക്കലും സ്വയം അയക്കില്ല.",
+    open: "WhatsApp തുറക്കൂ", to: "നമ്പർ", msg: "സന്ദേശം", cancel: "റദ്ദാക്കൂ" },
+  hi: { askNumber: "WhatsApp नंबर चाहिए, {name}। मैं तुम्हारे contacts नहीं खोज सकती। ऐसे कहो: WhatsApp 9876543210 message: Hello",
+    askMsg: "{num} के लिए क्या संदेश तैयार करूँ? ऐसे कहो: WhatsApp {num} message: तुम्हारा text",
+    draft: "WhatsApp ड्राफ़्ट तैयार है। जाँचकर Open WhatsApp दबाओ। संदेश सिर्फ़ prefill होगा — WhatsApp में Send तुम्हें खुद दबाना है। मैं अपने आप कभी नहीं भेजती।",
+    open: "WhatsApp खोलो", to: "नंबर", msg: "संदेश", cancel: "रद्द करो" },
+  ta: { askNumber: "WhatsApp எண் வேண்டும், {name}. உங்கள் contacts-ஐத் தேட முடியாது. இப்படிச் சொல்லுங்கள்: WhatsApp 9876543210 message: Hello",
+    askMsg: "{num}-க்கு என்ன செய்தி தயாரிக்க வேண்டும்? இப்படிச் சொல்லுங்கள்: WhatsApp {num} message: உங்கள் text",
+    draft: "WhatsApp டிராஃப்ட் தயார். சரிபார்த்து Open WhatsApp அழுத்துங்கள். செய்தி prefill மட்டுமே ஆகும் — WhatsApp-இல் Send நீங்களே அழுத்த வேண்டும். நான் தானாக அனுப்ப மாட்டேன்.",
+    open: "WhatsApp திற", to: "எண்", msg: "செய்தி", cancel: "ரத்து" },
+};
+function openWhatsAppDraft110(number, message) {
+  const w = WA_TEXT_110[lang()] || WA_TEXT_110.manglish;
+  openModal("WhatsApp", `
+    <p class="muted small">${esc(w.draft)}</p>
+    <label>${esc(w.to)}<input id="waNum" inputmode="tel" value="${esc(number)}"></label>
+    <label>${esc(w.msg)}<textarea id="waMsg" rows="4" maxlength="1000">${esc(message)}</textarea></label>
+    <div class="row"><button class="btn primary" id="waOpen">${esc(w.open)}</button>
+    <button class="btn soft" onclick="closeModal()">${esc(w.cancel)}</button></div>`);
+  $("#waOpen").onclick = () => {
+    const num = $("#waNum").value.replace(/\D/g, "");
+    const msg = $("#waMsg").value.trim();
+    if (num.length < 10) { toast(fillName(w.askNumber)); return; }
+    const url = "https://wa.me/" + num + (msg ? "?text=" + encodeURIComponent(msg) : "");
+    const r = bridgeCall110("openWhatsApp", num, msg);
+    if (r !== "app" && r !== "browser") window.open(url, "_blank");
+    closeModal();
+  };
+  return w.draft;
+}
+function youtubeSearch110(query) {
+  const q = String(query || "").trim();
+  if (!q) return null;
+  const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  const r = bridgeCall110("openYouTubeSearch", q);
+  if (r !== "app" && r !== "browser") window.open(url, "_blank");
+  return t("searchDone", { q: "YouTube: " + q });
+}
+function appControl110(raw, m) {
+  const r = String(raw || "").trim();
+  const low = r.toLowerCase();
+  /* --- WhatsApp --- */
+  if (/whatsapp|വാട്സ്ആപ്പ്|व्हाट्सएप|வாட்ஸ்அப்/.test(low)) {
+    const w = WA_TEXT_110[lang()] || WA_TEXT_110.manglish;
+    const numMatch = r.replace(/[\s()-]/g, "").match(/(\+?\d{10,15})/);
+    const number = numMatch ? numMatch[1].replace(/\D/g, "") : "";
+    let message = "";
+    const msgMatch = r.match(/(?:message|msg|text|സന്ദേശം|संदेश|செய்தி)\s*[:\-]\s*(.+)$/i) ||
+      r.match(/["“](.+?)["”]/);
+    if (msgMatch) message = msgMatch[1].trim();
+    const wantsSend = /(message|msg|ayakk|send|bhejo|bhej|anuppu|അയക്ക|भेज|அனுப்ப)/.test(low);
+    if (wantsSend && !number) return fillName(w.askNumber);
+    if (wantsSend && number && !message) return w.askMsg.split("{num}").join(number);
+    if (number && message) return openWhatsAppDraft110(number, message);
+    if (/(open|thurakku|thura|खोलो|திற|തുറക്ക)/.test(low)) return openApp("whatsapp");
+    if (number) return openWhatsAppDraft110(number, message);
+    return null; /* plain "whatsapp" falls through to app-open handling */
+  }
+  /* --- YouTube search by subject --- */
+  if (/youtube|യൂട്യൂബ്|यूट्यूब|யூடியூப்/.test(low)) {
+    const patterns = [
+      /youtube\s+(?:open aaki|open aakki|open cheythu|open|thurakku|thurannu|खोलकर|खोलो|திறந்து|திற|തുറന്ന്|തുറക്കൂ)\s+(.+?)\s+(?:search cheyyu|search karo|search|thedu|തിരയൂ|खोजो|தேடு)\b/i,
+      /youtube(?:-il|-ilekku|-la|-mein|-par| il| mein| la)?\s+(.+?)\s+(?:search cheyyu|search cheyy|search karo|search kar|search|thedu|thedi|തിരയൂ|खोजो|தேடு)\b/i,
+      /(?:search|thedu|खोजो|தேடு|തിരയൂ)\s+(?:for\s+)?(.+?)\s+(?:on|in|il|mein|la)\s+youtube/i,
+      /(?:യൂട്യൂബിൽ|यूट्यूब में|யூடியூப்பில்)\s+(.+?)\s+(?:തിരയൂ|खोजो|தேடு|search)/i,
+      /youtube\s*[:\-]\s*(.+)$/i,
+    ];
+    for (const re of patterns) {
+      const x = r.match(re);
+      if (x && x[1] && x[1].trim().length > 1) {
+        const q = x[1].trim().replace(/\b(search|cheyyu|karo)\b/gi, "").trim();
+        if (q) return youtubeSearch110(q);
+      }
+    }
+    if (/(search|thedu|തിരയൂ|खोजो|தேடு)/.test(low))
+      return fillName({ en: "What shall I search on YouTube, {name}? Say: YouTube search Malayalam songs",
+        manglish: "YouTube-il entha search cheyyendathu, {name}? Parayu: YouTube-il Malayalam paattu search cheyyu",
+        ml: "YouTube-ൽ എന്താണ് തിരയേണ്ടത്, {name}? പറയൂ: യൂട്യൂബിൽ മലയാളം പാട്ട് തിരയൂ",
+        hi: "YouTube पर क्या खोजूँ, {name}? कहो: YouTube mein Malayalam gaana search karo",
+        ta: "YouTube-இல் என்ன தேட வேண்டும், {name}? சொல்லுங்கள்: YouTube-la Malayalam paattu thedu" }[lang()]);
+  }
+  return null;
+}
+
+/* ---------- Commands panel (fully translated, tap to run) ---------- */
+/* item: [label[5], example[5], action?]  order en/manglish/ml/hi/ta */
+const COMMANDS_110 = [
+  { g: ["Apps", "Apps", "ആപ്പുകൾ", "ऐप्स", "ஆப்ஸ்"], items: [
+    [["Open YouTube", "YouTube thurakku", "YouTube തുറക്കൂ", "YouTube खोलो", "YouTube திற"],
+     ["Open YouTube", "YouTube thurakku", "YouTube തുറക്കൂ", "YouTube खोलो", "YouTube திற"]],
+    [["Search on YouTube", "YouTube-il search cheyyu", "YouTube-ൽ തിരയൂ", "YouTube पर खोजो", "YouTube-இல் தேடு"],
+     ["YouTube search Malayalam songs", "YouTube-il Malayalam paattu search cheyyu", "യൂട്യൂബിൽ മലയാളം പാട്ട് തിരയൂ", "YouTube mein Malayalam gaana search karo", "YouTube-la Malayalam paattu thedu"]],
+    [["WhatsApp message (draft)", "WhatsApp message (draft)", "WhatsApp സന്ദേശം (ഡ്രാഫ്റ്റ്)", "WhatsApp संदेश (ड्राफ़्ट)", "WhatsApp செய்தி (டிராஃப்ட்)"],
+     ["WhatsApp message ayakkuka", "WhatsApp-il message ayakkuka", "WhatsApp-ൽ സന്ദേശം അയക്കൂ", "WhatsApp par message bhejo", "WhatsApp-la message anuppu"]],
+    [["Close an app", "App close cheyyu", "ആപ്പ് അടയ്ക്കൂ", "ऐप बंद करो", "ஆப் மூடு"],
+     ["Close YouTube", "YouTube close cheyyu", "YouTube അടയ്ക്കൂ", "YouTube बंद करो", "YouTube மூடு"]],
+  ]},
+  { g: ["Chat & Fun", "Chat & Fun", "ചാറ്റും രസവും", "चैट और मज़ा", "சாட் & வேடிக்கை"], items: [
+    [["Tell a joke", "Joke parayu", "തമാശ പറയൂ", "चुटकुला सुनाओ", "ஜோக் சொல்லு"],
+     ["Tell a joke", "Joke parayu", "തമാശ പറയൂ", "चुटकुला सुनाओ", "ஜோக் சொல்லு"]],
+    [["Sing a song", "Paattu parayu", "പാട്ട് പറയൂ", "गाना सुनाओ", "பாட்டு சொல்லு"],
+     ["Sing a song", "Paattu parayu", "പാട്ട് പറയൂ", "गाना सुनाओ", "பாட்டு சொல்லு"]],
+    [["Tell a story", "Katha parayu", "കഥ പറയൂ", "कहानी सुनाओ", "கதை சொல்லு"],
+     ["Tell a story", "Katha parayu", "കഥ പറയൂ", "कहानी सुनाओ", "கதை சொல்லு"]],
+    [["Suggest a movie", "Movie suggest cheyyu", "സിനിമ നിർദ്ദേശിക്കൂ", "फ़िल्म सुझाओ", "படம் பரிந்துரை"],
+     ["Suggest a movie", "Movie suggest cheyyu", "സിനിമ നിർദ്ദേശിക്കൂ", "फ़िल्म सुझाओ", "படம் பரிந்துரை"]],
+    [["Motivation", "Motivation", "പ്രചോദനം", "प्रेरणा", "ஊக்கம்"],
+     ["Motivation", "Motivation", "പ്രചോദനം", "प्रेरणा", "ஊக்கம்"]],
+  ]},
+  { g: ["Voice", "Voice", "ശബ്ദം", "आवाज़", "குரல்"], items: [
+    [["Live Voice talk", "Live Voice samsaaram", "ലൈവ് വോയ്‌സ് സംസാരം", "लाइव आवाज़ बातचीत", "நேரடி குரல் பேச்சு"],
+     ["Live Voice", "Live Voice", "ലൈവ് വോയ്‌സ്", "लाइव आवाज़", "நேரடி குரல்"], "liveVoice"],
+    [["Voice message in chat", "Chat-il voice message", "ചാറ്റിൽ ശബ്ദ സന്ദേശം", "चैट में आवाज़ संदेश", "சாட்டில் குரல் செய்தி"],
+     ["Tap the mic in chat and speak", "Chat-ile mic amarthi samsaarikkuka", "ചാറ്റിലെ മൈക്ക് അമർത്തി സംസാരിക്കൂ", "चैट में माइक दबाकर बोलो", "சாட்டில் மைக் அழுத்திப் பேசுங்கள்"], "voiceMsg"],
+  ]},
+  { g: ["Tools", "Tools", "ടൂളുകൾ", "टूल्स", "கருவிகள்"], items: [
+    [["Calculator", "Calculator", "കാൽക്കുലേറ്റർ", "कैलकुलेटर", "கால்குலேட்டர்"],
+     ["25 * 4 + 10 ethra?", "25 * 4 + 10 ethra?", "25 * 4 + 10 എത്ര?", "25 * 4 + 10 कितना?", "25 * 4 + 10 எவ்வளவு?"]],
+    [["Weather", "Weather", "കാലാവസ്ഥ", "मौसम", "வானிலை"],
+     ["Weather in Kochi", "Kochi weather entha", "കൊച്ചിയിലെ കാലാവസ്ഥ", "Kochi ka mausam", "Kochi vaanilai"], "weather"],
+    [["Time & date", "Samayam & date", "സമയവും തീയതിയും", "समय और तारीख", "நேரம் & தேதி"],
+     ["What is the time?", "Samayam entha?", "സമയം എന്താ?", "समय क्या है?", "நேரம் என்ன?"]],
+  ]},
+  { g: ["Care & Games", "Care & Games", "പരിചരണവും ഗെയിമുകളും", "देखभाल और खेल", "பராமரிப்பு & விளையாட்டுகள்"], items: [
+    [["Care for Zella (Offline)", "Zella-ye care cheyyu (Offline)", "സെല്ലയെ പരിചരിക്കൂ (ഓഫ്‌ലൈൻ)", "ज़ेला की देखभाल (ऑफ़लाइन)", "ஜெல்லாவைப் பராமரி (ஆஃப்லைன்)"],
+     ["Offline Mode", "Offline Mode", "ഓഫ്‌ലൈൻ മോഡ്", "ऑफ़लाइन मोड", "ஆஃப்லைன் பயன்முறை"], "offline"],
+    [["Give food", "Food kodukku", "ഭക്ഷണം കൊടുക്കൂ", "खाना दो", "உணவு கொடு"],
+     ["Food tharu", "Food tharu", "ഭക്ഷണം തരൂ", "खाना दो", "உணவு கொடு"]],
+    [["Play games for XP", "XP-kku games kalikkuka", "XP-യ്ക്ക് ഗെയിം കളിക്കൂ", "XP के लिए खेल खेलो", "XP-க்கு விளையாடு"],
+     ["Offline Mode", "Offline Mode", "ഓഫ്‌ലൈൻ മോഡ്", "ऑफ़लाइन मोड", "ஆஃப்லைன் பயன்முறை"], "offline"],
+  ]},
+  { g: ["CV & Email", "CV & Email", "CV-യും ഇമെയിലും", "CV और ईमेल", "CV & மின்னஞ்சல்"], items: [
+    [["Make a CV", "CV undakku", "CV ഉണ്ടാക്കൂ", "CV बनाओ", "CV உருவாக்கு"],
+     ["CV undakku", "CV undakku", "CV ഉണ്ടാക്കൂ", "CV बनाओ", "CV உருவாக்கு"], "cv"],
+    [["Email inbox (demo)", "Email inbox (demo)", "ഇമെയിൽ ഇൻബോക്സ് (ഡെമോ)", "ईमेल इनबॉक्स (डेमो)", "மின்னஞ்சல் இன்பாக்ஸ் (டெமோ)"],
+     ["Email", "Email", "ഇമെയിൽ", "ईमेल", "மின்னஞ்சல்"], "email"],
+  ]},
+  { g: ["Reminders & Wake-up", "Reminders & Wake-up", "ഓർമ്മപ്പെടുത്തലും ഉണർത്തലും", "रिमाइंडर और जगाना", "நினைவூட்டல் & எழுப்புதல்"], items: [
+    [["Wake me up", "Enne ezhunelppikku", "എന്നെ ഉണർത്തൂ", "मुझे जगाओ", "என்னை எழுப்பு"],
+     ["Wake me at 7", "Ravile 7-nu ezhunelppikku", "രാവിലെ 7-ന് ഉണർത്തൂ", "Subah 7 baje jagao", "Kaalai 7 manikku ezhuppu"]],
+    [["Reminders", "Reminders", "ഓർമ്മപ്പെടുത്തലുകൾ", "रिमाइंडर", "நினைவூட்டல்கள்"],
+     ["Reminder", "Reminder", "ഓർമ്മപ്പെടുത്തൽ", "रिमाइंडर", "நினைவூட்டல்"], "reminders"],
+  ]},
+  { g: ["Music & Memory", "Music & Memory", "സംഗീതവും ഓർമ്മയും", "संगीत और यादें", "இசை & நினைவு"], items: [
+    [["Play music", "Music idu", "സംഗീതം ഇടൂ", "संगीत बजाओ", "இசை போடு"],
+     ["Music play", "Music play", "സംഗീതം ഇടൂ", "संगीत बजाओ", "இசை போடு"]],
+    [["Teach Zella a fact", "Zella-ye padippikku", "സെല്ലയെ പഠിപ്പിക്കൂ", "ज़ेला को सिखाओ", "ஜெல்லாவுக்குக் கற்றுக்கொடு"],
+     ["Padikku, ente favourite colour pink aanu", "Padikku, ente favourite colour pink aanu", "പഠിക്കൂ, എന്റെ favourite colour pink ആണ്", "Padikku, ente favourite colour pink aanu", "Padikku, ente favourite colour pink aanu"]],
+    [["Ask what Zella remembers", "Zella orthathu chodikkuka", "സെല്ല ഓർത്തത് ചോദിക്കൂ", "ज़ेला को क्या याद है पूछो", "ஜெல்லாவுக்கு நினைவிருப்பதைக் கேள்"],
+     ["Ente favourite colour entha?", "Ente favourite colour entha?", "എന്റെ favourite colour എന്താ?", "Ente favourite colour entha?", "Ente favourite colour entha?"]],
+  ]},
+];
+function openCommands110() {
+  const li = LANGS.indexOf(lang());
+  openModal(t("commands"), COMMANDS_110.map((grp, gi) => `
+    <div class="cmd-group"><h4>${esc(grp.g[li])}</h4>
+    ${grp.items.map((it, ii) => `<button class="cmd-item" data-g="${gi}" data-i="${ii}">
+      <span class="grow"><b>${esc(it[0][li])}</b><span class="ex">${esc(it[1][li])}</span></span>
+      <span>${icon("send")}</span></button>`).join("")}</div>`).join(""));
+  $$(".cmd-item").forEach((b) => b.onclick = () => {
+    const it = COMMANDS_110[+b.dataset.g].items[+b.dataset.i];
+    const action = it[2], example = it[1][LANGS.indexOf(lang())];
+    closeModal();
+    if (action === "liveVoice") { show("voice"); if (!liveLoop) $("#liveBtn").click(); return; }
+    if (action === "voiceMsg") { show("chat"); $("#micBtn").click(); return; }
+    if (action === "offline") { show("offline"); return; }
+    if (action === "cv") { openCV(); return; }
+    if (action === "email") { openEmail(); return; }
+    if (action === "weather") { openWeather(); return; }
+    if (action === "reminders") { openReminders(); return; }
+    show("chat"); sendMessage(example);
+  });
+}
+
+/* ---------- Info / Credits / About (Home 3-dots, separate items) ---------- */
+function openInfo110(kind) {
+  if (kind === "license") { openLicense110(); return; }
+  const L = lang();
+  const info = {
+    en: "ZELLA is your AI friend: offline care, missions and games to level her up, live voice chat, app controls, CV maker, email drafts, weather, reminders and wake-up. Version " + APP_VERSION + ".",
+    manglish: "ZELLA ninte AI friend aanu: offline care, missions, games vechu level up, live voice chat, app controls, CV maker, email drafts, weather, reminders, wake-up. Version " + APP_VERSION + ".",
+    ml: "സെല്ല നിങ്ങളുടെ AI സുഹൃത്താണ്: ഓഫ്‌ലൈൻ പരിചരണം, ദൗത്യങ്ങൾ, ഗെയിമുകൾ, ലൈവ് വോയ്‌സ് ചാറ്റ്, ആപ്പ് നിയന്ത്രണം, CV മേക്കർ, ഇമെയിൽ ഡ്രാഫ്റ്റുകൾ, കാലാവസ്ഥ, ഓർമ്മപ്പെടുത്തലുകൾ, ഉണർത്തൽ. പതിപ്പ് " + APP_VERSION + ".",
+    hi: "ज़ेला तुम्हारी AI दोस्त है: ऑफ़लाइन देखभाल, मिशन और खेल, लाइव आवाज़ चैट, ऐप नियंत्रण, CV मेकर, ईमेल ड्राफ़्ट, मौसम, रिमाइंडर और जगाना। संस्करण " + APP_VERSION + "।",
+    ta: "ஜெல்லா உங்கள் AI நண்பர்: ஆஃப்லைன் பராமரிப்பு, பணிகள், விளையாட்டுகள், நேரடி குரல் சாட், ஆப் கட்டுப்பாடு, CV மேக்கர், மின்னஞ்சல் டிராஃப்ட்கள், வானிலை, நினைவூட்டல்கள், எழுப்புதல். பதிப்பு " + APP_VERSION + ".",
+  }[L];
+  if (kind === "info") {
+    openModal(t("infoItem"), `<p>${esc(info)}</p>
+      <p class="muted small">${esc(t("versionLabel"))} ${APP_VERSION}</p>
+      <div class="row"><button class="btn soft" id="infoCommands">${esc(t("commands"))}</button>
+      <button class="btn soft" id="infoUpdate">${esc(t("checkUpdate"))}</button></div>
+      <p class="muted small" id="infoUpdateOut"></p>`);
+    $("#infoCommands").onclick = openCommands110;
+    $("#infoUpdate").onclick = () => checkUpdate110($("#infoUpdateOut"));
+    return;
+  }
+  if (kind === "credits") {
+    openModal(t("creditsItem"), `<div style="text-align:center">
+      <img class="avatar-lg skin-avatar" src="${avatarSrc()}" alt="Zella">
+      <h3>ZELLA</h3><p>${esc(t("createdBy"))}</p>
+      <p class="muted">${esc(t("creatorLine"))}</p>
+      <div class="row"><a class="btn primary follow-btn" href="https://www.instagram.com/its.me_aabith_" target="_blank" rel="noopener">${esc(t("followCreator"))}</a>
+      <button class="btn soft" id="creditsLicense">${esc(t("viewLicense"))}</button></div></div>`);
+    applySkin();
+    $("#creditsLicense").onclick = openLicense110;
+    return;
+  }
+  openModal(t("aboutItem"), `<p>${esc(t("aboutText"))}</p><p>${esc(info)}</p>
+    <p class="muted small">${esc(t("licenseLine"))}</p>
+    <div class="row"><button class="btn soft" id="aboutLicense">${esc(t("viewLicense"))}</button>
+    <button class="btn primary" onclick="closeModal()">${esc(t("close"))}</button></div>`);
+  $("#aboutLicense").onclick = openLicense110;
+}
+
+/* ---------- floating avatar: tap-only screen explanation + tip ---------- */
+const SCREEN_HELP_110 = {
+  home: { en: "This is Home. Offline Mode is for care and games, Online Mode is for chatting with me.", manglish: "Ithu Home aanu. Offline Mode care-um games-um, Online Mode ennodu chat cheyyan.", ml: "ഇത് ഹോം ആണ്. ഓഫ്‌ലൈൻ മോഡ് പരിചരണത്തിനും ഗെയിമുകൾക്കും, ഓൺലൈൻ മോഡ് എന്നോട് ചാറ്റ് ചെയ്യാൻ.", hi: "यह होम है। ऑफ़लाइन मोड देखभाल और खेल के लिए, ऑनलाइन मोड मुझसे चैट के लिए।", ta: "இது முகப்பு. ஆஃப்லைன் பயன்முறை பராமரிப்பு மற்றும் விளையாட்டுகளுக்கு, ஆன்லைன் பயன்முறை என்னுடன் சாட் செய்ய." },
+  offline: { en: "Offline Mode: feed, water, sleep, bath, play and talk to care for me. Missions and games give XP to level up.", manglish: "Offline Mode: food, water, sleep, bath, play, talk vechu enne care cheyyu. Missions-um games-um XP tharum, level up aakam.", ml: "ഓഫ്‌ലൈൻ മോഡ്: ഭക്ഷണം, വെള്ളം, ഉറക്കം, കുളി, കളി, സംസാരം എന്നിവയാൽ എന്നെ പരിചരിക്കൂ. ദൗത്യങ്ങളും ഗെയിമുകളും XP തരും.", hi: "ऑफ़लाइन मोड: खाना, पानी, नींद, नहाना, खेल और बात से मेरी देखभाल करो। मिशन और खेल XP देते हैं।", ta: "ஆஃப்லைன் பயன்முறை: உணவு, தண்ணீர், தூக்கம், குளியல், விளையாட்டு, பேச்சு மூலம் என்னைப் பராமரியுங்கள். பணிகளும் விளையாட்டுகளும் XP தரும்." },
+  chat: { en: "Chat with me here. Tap Commands to see everything I can do, the mic for a voice message, or Live Voice to talk continuously.", manglish: "Ivde ennodu chat cheyyam. Enikku cheyyan pattunnathu kaanan Commands, voice message-inu mic, continuous samsaarathinu Live Voice amarthu.", ml: "ഇവിടെ എന്നോട് ചാറ്റ് ചെയ്യാം. എനിക്ക് ചെയ്യാൻ കഴിയുന്നതെല്ലാം കാണാൻ Commands, ശബ്ദ സന്ദേശത്തിന് മൈക്ക്, തുടർച്ചയായി സംസാരിക്കാൻ Live Voice അമർത്തൂ.", hi: "यहाँ मुझसे चैट करो। मैं क्या कर सकती हूँ देखने के लिए Commands, आवाज़ संदेश के लिए माइक, लगातार बात के लिए Live Voice दबाओ।", ta: "இங்கே என்னுடன் சாட் செய்யுங்கள். நான் செய்யக்கூடியவற்றைப் பார்க்க Commands, குரல் செய்திக்கு மைக், தொடர்ந்து பேச Live Voice அழுத்துங்கள்." },
+  voice: { en: "Live Voice: tap Listen and speak, or Live Loop for continuous conversation. I reply in your language.", manglish: "Live Voice: Kelu amarthi samsaarikkuka, allenkil continuous samsaarathinu Live Loop. Njan ninte bhashayil marupadi tharam.", ml: "ലൈവ് വോയ്‌സ്: കേൾക്കൂ അമർത്തി സംസാരിക്കൂ, അല്ലെങ്കിൽ തുടർച്ചയായ സംഭാഷണത്തിന് Live Loop. ഞാൻ നിങ്ങളുടെ ഭാഷയിൽ മറുപടി തരും.", hi: "लाइव आवाज़: सुनो दबाकर बोलो, या लगातार बातचीत के लिए Live Loop। मैं तुम्हारी भाषा में जवाब दूँगी।", ta: "நேரடி குரல்: கேள் அழுத்திப் பேசுங்கள், அல்லது தொடர் உரையாடலுக்கு Live Loop. உங்கள் மொழியில் பதில் தருவேன்." },
+  image: { en: "Image tab: preview a photo and set it as wallpaper. I cannot analyse photos offline.", manglish: "Image tab: photo preview kaanam, wallpaper aakkam. Offline-il photo analyse cheyyan pattilla.", ml: "Image ടാബ്: ഫോട്ടോ പ്രിവ്യൂ കാണാം, വാൾപേപ്പർ ആക്കാം. ഓഫ്‌ലൈനിൽ ഫോട്ടോ വിശകലനം ചെയ്യാൻ കഴിയില്ല.", hi: "Image टैब: फ़ोटो प्रीव्यू देखो और वॉलपेपर बनाओ। ऑफ़लाइन फ़ोटो का विश्लेषण नहीं कर सकती।", ta: "Image டேப்: புகைப்பட முன்னோட்டம் பார்த்து வால்பேப்பர் ஆக்குங்கள். ஆஃப்லைனில் புகைப்படத்தைப் பகுப்பாய்வு செய்ய முடியாது." },
+  profile: { en: "Settings: language, font size, voice, wallpaper, music, backup, feedback and updates are here.", manglish: "Settings: language, font size, voice, wallpaper, music, backup, feedback, updates ellaam ivide undu.", ml: "ക്രമീകരണങ്ങൾ: ഭാഷ, അക്ഷര വലുപ്പം, ശബ്ദം, വാൾപേപ്പർ, സംഗീതം, ബാക്കപ്പ്, അഭിപ്രായം, അപ്‌ഡേറ്റുകൾ ഇവിടെയുണ്ട്.", hi: "सेटिंग्स: भाषा, अक्षर आकार, आवाज़, वॉलपेपर, संगीत, बैकअप, प्रतिक्रिया और अपडेट यहाँ हैं।", ta: "அமைப்புகள்: மொழி, எழுத்து அளவு, குரல், வால்பேப்பர், இசை, காப்புப்பிரதி, கருத்து, புதுப்பிப்புகள் இங்கே உள்ளன." },
+  login: { en: "Login screen: enter your name and phone, register face or voice if you like, then Continue.", manglish: "Login screen: name-um phone-um adikku, venamenkil face/voice register cheyyu, pinne Continue.", ml: "ലോഗിൻ സ്ക്രീൻ: പേരും ഫോണും അടിക്കൂ, വേണമെങ്കിൽ മുഖം/ശബ്ദം രജിസ്റ്റർ ചെയ്യൂ, പിന്നെ തുടരൂ.", hi: "लॉगिन स्क्रीन: नाम और फ़ोन लिखो, चाहो तो चेहरा/आवाज़ पंजीकृत करो, फिर जारी रखो।", ta: "உள்நுழைவு திரை: பெயரும் தொலைபேசியும் எழுதுங்கள், விரும்பினால் முகம்/குரல் பதிவு செய்யுங்கள், பின் தொடருங்கள்." },
+};
+function explainScreen110() {
+  const L = lang();
+  let msg = (SCREEN_HELP_110[currentScreen] || SCREEN_HELP_110.home)[L];
+  decayCare();
+  const tips = {
+    hunger: { en: "I am hungry — Food in Offline Mode would help.", manglish: "Enikku vishakkunnu — Offline Mode-il Food thannaal nannayirikkum.", ml: "എനിക്ക് വിശക്കുന്നു — ഓഫ്‌ലൈൻ മോഡിൽ ഭക്ഷണം തന്നാൽ നന്നായിരിക്കും.", hi: "मुझे भूख लगी है — ऑफ़लाइन मोड में खाना मदद करेगा।", ta: "எனக்குப் பசிக்கிறது — ஆஃப்லைன் பயன்முறையில் உணவு உதவும்." },
+    claim: { en: "A mission is ready to claim for XP in Offline Mode.", manglish: "Oru mission XP-kku claim cheyyan ready aanu Offline Mode-il.", ml: "ഒരു ദൗത്യം XP-യ്ക്ക് ക്ലെയിം ചെയ്യാൻ തയ്യാറാണ് ഓഫ്‌ലൈൻ മോഡിൽ.", hi: "एक मिशन XP के लिए क्लेम करने को तैयार है ऑफ़लाइन मोड में।", ta: "ஒரு பணி XP-க்கு கிளைம் செய்யத் தயார் ஆஃப்லைன் பயன்முறையில்." },
+    game: { en: "Games give XP three times a day each — Memory, Guess and Reaction in Offline Mode.", manglish: "Games daily 3 pravashyam veetham XP tharum — Memory, Guess, Reaction Offline Mode-il.", ml: "ഗെയിമുകൾ ദിവസവും 3 തവണ വീതം XP തരും — Memory, Guess, Reaction ഓഫ്‌ലൈൻ മോഡിൽ.", hi: "खेल रोज़ तीन बार XP देते हैं — Memory, Guess, Reaction ऑफ़लाइन मोड में।", ta: "விளையாட்டுகள் தினமும் மூன்று முறை XP தரும் — Memory, Guess, Reaction ஆஃப்லைன் பயன்முறையில்." },
+  };
+  const claimable = MISSIONS.some((mm) => mm.get() >= mm.target && !S.missionsClaimed.includes(mm.id)) ||
+    DAILY.some((mm) => mm.get() >= mm.target && !S.daily.claimed.includes(mm.id));
+  if (S.care.hunger < 35) msg += " " + tips.hunger[L];
+  else if (claimable) msg += " " + tips.claim[L];
+  else if (currentScreen === "offline") msg += " " + tips.game[L];
+  const tip = $("#floatTip");
+  tip.textContent = msg; tip.classList.remove("hidden");
+  clearTimeout(explainScreen110._t);
+  explainScreen110._t = setTimeout(() => tip.classList.add("hidden"), 9000);
+  speak(msg);
+}
+
+/* ---------- update checker (GitHub releases) ---------- */
+function compareVersion110(a, b) {
+  const pa = String(a).replace(/^v/i, "").split(".").map(Number);
+  const pb = String(b).replace(/^v/i, "").split(".").map(Number);
+  for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
+  return 0;
+}
+async function checkUpdate110(outEl) {
+  const out = outEl || $("#updateOut");
+  if (out) out.textContent = "...";
+  try {
+    const r = await fetch("https://api.github.com/repos/its-me-aabith/zella-malayali-ai-friend/releases/latest",
+      { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error("http " + r.status);
+    const d = await r.json();
+    const latest = String(d.tag_name || "").replace(/^v/i, "");
+    if (latest && compareVersion110(latest, APP_VERSION) > 0) {
+      const asset = (d.assets || []).find((a) => /\.apk$/i.test(a.name)) || (d.assets || [])[0];
+      const url = (asset && asset.browser_download_url) || d.html_url;
+      if (out) out.innerHTML = esc(t("updateNew", { v: latest })) +
+        ` <a class="btn primary small-btn" href="${esc(url)}" target="_blank" rel="noopener">${esc(t("updateDownload"))}</a>`;
+    } else if (out) out.textContent = t("updateLatest", { v: APP_VERSION });
+  } catch { if (out) out.textContent = t("updateOffline"); }
+}
+
+/* ---------- backup / restore ---------- */
+function exportBackup110() {
+  const data = JSON.parse(JSON.stringify(S));
+  delete data.faceDesc; data.voiceReg = false; /* biometrics never leave the device */
+  const blob = new Blob([JSON.stringify({ app: "ZELLA", version: APP_VERSION, exportedAt: new Date().toISOString(), state: data }, null, 2)],
+    { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "zella-backup-" + effToday() + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(t("backupDone"));
+}
+function importBackup110(file) {
+  if (!file) return;
+  file.text().then((txt) => {
+    try {
+      const d = JSON.parse(txt);
+      const state = d && d.app === "ZELLA" && d.state ? d.state : null;
+      if (!state || typeof state !== "object" || !state.profile || !state.settings)
+        throw new Error("bad backup");
+      delete state.faceDesc; state.voiceReg = false;
+      const merged = Object.assign(structuredClone(DEFAULT), state);
+      merged.profile = Object.assign({}, DEFAULT.profile, state.profile);
+      merged.settings = Object.assign({}, DEFAULT.settings, state.settings);
+      localStorage.setItem(KEY, JSON.stringify(merged));
+      toast(t("restoreDone"));
+      setTimeout(() => location.reload(), 900);
+    } catch { toast(t("restoreBad")); }
+  }).catch(() => toast(t("restoreBad")));
+}
+
+/* ---------- first-time tutorial ---------- */
+const TUTORIAL_110 = [
+  { t: { en: "Welcome to ZELLA", manglish: "ZELLA-yilekku swagatham", ml: "സെല്ലയിലേക്ക് സ്വാഗതം", hi: "ज़ेला में स्वागत है", ta: "ஜெல்லாவிற்கு வரவேற்கிறோம்" },
+    x: { en: "I am Zella, your AI friend. I speak English, Manglish, Malayalam, Hindi and Tamil — change language in Settings.", manglish: "Njan Zella, ninte AI friend. English, Manglish, Malayalam, Hindi, Tamil samsaarikkam — Settings-il language maattam.", ml: "ഞാൻ സെല്ല, നിങ്ങളുടെ AI സുഹൃത്ത്. ഇംഗ്ലീഷ്, മാംഗ്ലീഷ്, മലയാളം, ഹിന്ദി, തമിഴ് സംസാരിക്കാം — ക്രമീകരണങ്ങളിൽ ഭാഷ മാറ്റാം.", hi: "मैं ज़ेला हूँ, तुम्हारी AI दोस्त। English, Manglish, Malayalam, Hindi, Tamil बोलती हूँ — सेटिंग्स में भाषा बदलो।", ta: "நான் ஜெல்லா, உங்கள் AI நண்பர். English, Manglish, Malayalam, Hindi, Tamil பேசுவேன் — அமைப்புகளில் மொழியை மாற்றுங்கள்." } },
+  { t: { en: "Offline Mode", manglish: "Offline Mode", ml: "ഓഫ്‌ലൈൻ മോഡ്", hi: "ऑफ़लाइन मोड", ta: "ஆஃப்லைன் பயன்முறை" },
+    x: { en: "Care for me with food, water, sleep, bath, play and talk. Missions and games give XP to level up.", manglish: "Food, water, sleep, bath, play, talk vechu enne care cheyyu. Missions-um games-um XP tharum, level up aakam.", ml: "ഭക്ഷണം, വെള്ളം, ഉറക്കം, കുളി, കളി, സംസാരം എന്നിവയാൽ എന്നെ പരിചരിക്കൂ. ദൗത്യങ്ങളും ഗെയിമുകളും XP തരും.", hi: "खाना, पानी, नींद, नहाना, खेल और बात से मेरी देखभाल करो। मिशन और खेल XP देते हैं।", ta: "உணவு, தண்ணீர், தூக்கம், குளியல், விளையாட்டு, பேச்சு மூலம் என்னைப் பராமரியுங்கள். பணிகளும் விளையாட்டுகளும் XP தரும்." } },
+  { t: { en: "Chat & Commands", manglish: "Chat & Commands", ml: "ചാറ്റും കമാൻഡുകളും", hi: "चैट और कमांड", ta: "சாட் & கட்டளைகள்" },
+    x: { en: "Chat with me, or tap Commands to see everything: apps, YouTube search, WhatsApp draft, jokes, CV, reminders and more.", manglish: "Ennodu chat cheyyu, allenkil Commands amarthiyaal ellaam kaanam: apps, YouTube search, WhatsApp draft, jokes, CV, reminders.", ml: "എന്നോട് ചാറ്റ് ചെയ്യൂ, അല്ലെങ്കിൽ Commands അമർത്തിയാൽ എല്ലാം കാണാം: ആപ്പുകൾ, YouTube തിരയൽ, WhatsApp ഡ്രാഫ്റ്റ്, തമാശകൾ, CV, ഓർമ്മപ്പെടുത്തലുകൾ.", hi: "मुझसे चैट करो, या Commands दबाकर सब देखो: ऐप्स, YouTube खोज, WhatsApp ड्राफ़्ट, चुटकुले, CV, रिमाइंडर।", ta: "என்னுடன் சாட் செய்யுங்கள், அல்லது Commands அழுத்தினால் எல்லாம் பார்க்கலாம்: ஆப்ஸ், YouTube தேடல், WhatsApp டிராஃப்ட், ஜோக்ஸ், CV, நினைவூட்டல்கள்." } },
+  { t: { en: "Voice", manglish: "Voice", ml: "ശബ്ദം", hi: "आवाज़", ta: "குரல்" },
+    x: { en: "The chat mic sends a voice message. Live Voice is for continuous talking. Tap my floating avatar any time for help on that screen.", manglish: "Chat mic voice message ayakkum. Live Voice continuous samsaarathinu. Help venamenkil ente floating avatar amarthu.", ml: "ചാറ്റ് മൈക്ക് ശബ്ദ സന്ദേശം അയക്കും. Live Voice തുടർച്ചയായ സംസാരത്തിന്. സഹായത്തിന് എന്റെ ഫ്ലോട്ടിംഗ് അവതാർ അമർത്തൂ.", hi: "चैट माइक आवाज़ संदेश भेजता है। Live Voice लगातार बात के लिए है। मदद के लिए मेरे फ़्लोटिंग अवतार को दबाओ।", ta: "சாட் மைக் குரல் செய்தி அனுப்பும். Live Voice தொடர் பேச்சுக்கு. உதவிக்கு என் மிதக்கும் அவதாரை அழுத்துங்கள்." } },
+];
+let tutorialIdx110 = 0;
+function renderTutorial110() {
+  const step = TUTORIAL_110[tutorialIdx110], L = lang();
+  $("#tutorialTitle").textContent = step.t[L];
+  $("#tutorialText").textContent = step.x[L];
+  $("#tutorialStep").textContent = (tutorialIdx110 + 1) + " / " + TUTORIAL_110.length;
+  $("#tutorialNext").textContent = tutorialIdx110 === TUTORIAL_110.length - 1 ? t("doneWord") : t("next");
+  $("#tutorialSkip").textContent = t("skip");
+}
+function maybeTutorial110() {
+  if (S.tutorialDone) return;
+  tutorialIdx110 = 0;
+  $("#tutorial").classList.remove("hidden");
+  renderTutorial110();
+}
+function endTutorial110() {
+  S.tutorialDone = true; save();
+  $("#tutorial").classList.add("hidden");
+}
+
+/* ---------- error log + feedback ---------- */
+function logError110(msg) {
+  try {
+    S.errorLog = (S.errorLog || []).slice(-19);
+    S.errorLog.push({ at: new Date().toISOString(), msg: String(msg).slice(0, 300) });
+    save();
+  } catch {}
+}
+window.addEventListener("error", (e) => logError110(e.message || "error"));
+window.addEventListener("unhandledrejection", (e) => logError110("promise: " + (e.reason && e.reason.message || e.reason)));
+function renderStars110() {
+  const wrap = $("#feedbackStars");
+  wrap.innerHTML = [1, 2, 3, 4, 5].map((n) =>
+    `<button type="button" data-star="${n}" class="${n <= (S.feedbackRating || 0) ? "on" : ""}" aria-label="${n}">★</button>`).join("");
+  $$("#feedbackStars button").forEach((b) => b.onclick = () => {
+    S.feedbackRating = +b.dataset.star; save(); renderStars110();
+  });
+}
+function sendFeedback110() {
+  const text = $("#feedbackText").value.trim().slice(0, 500);
+  if (!text) { toast(t("feedbackEmpty")); return; }
+  const type = $("#feedbackType").value;
+  const errors = (S.errorLog || []).slice(-5).map((e) => e.at + " " + e.msg).join("\n");
+  const body = [
+    "Type: " + type,
+    "Rating: " + (S.feedbackRating ? S.feedbackRating + "/5" : "not given"),
+    "Version: " + APP_VERSION,
+    "Language: " + lang(),
+    "", text, "",
+    errors ? "Recent error log:\n" + errors : "Recent error log: none",
+  ].join("\n");
+  const url = "https://github.com/its-me-aabith/zella-malayali-ai-friend/issues/new?title=" +
+    encodeURIComponent("[ZELLA " + type + "] " + text.slice(0, 60)) +
+    "&body=" + encodeURIComponent(body);
+  window.open(url, "_blank"); /* no native openUrl in AndroidBridge; honest web open */
+}
+
+/* ---------- v1.1.0 bindings ---------- */
+function nativeUnavailable110(el, key, want) {
+  el.checked = !want; S.settings[key] = !want; save();
+  openModal(t("deviceTitle"), `<p>${esc(t("nativeUnavailable"))}</p>
+    <button class="btn primary" onclick="closeModal()">${esc(t("close"))}</button>`);
+}
+function initNativeToggles110() {
+  const b = nativeBridge110();
+  /* fingerprint: AndroidBridge.setFingerprintLock(bool); enabling auths first,
+     result via window.onFingerprintSuccess/onFingerprintFail */
+  const fp = $("#fingerprintToggle");
+  fp.checked = !!(b?.fingerprintLockOn?.() ?? S.settings.fingerprint);
+  fp.onchange = () => {
+    const want = fp.checked;
+    if (!b || typeof b.setFingerprintLock !== "function" ||
+        (want && b.fingerprintAvailable?.() !== "ok") ||
+        b.setFingerprintLock(want) !== true) {
+      nativeUnavailable110(fp, "fingerprint", want); return;
+    }
+    if (!want) { S.settings.fingerprint = false; save(); }
+    /* want=true: confirmed in onFingerprintSuccess; fail reverts there */
+  };
+  /* wake alarm: setWakeAlarm(hour,min,lang)/cancelWakeAlarm */
+  const wk = $("#nativeWakeToggle");
+  wk.checked = !!S.settings.nativeWake;
+  wk.onchange = () => {
+    const want = wk.checked;
+    if (!b || typeof b.setWakeAlarm !== "function") {
+      nativeUnavailable110(wk, "nativeWake", want); return;
+    }
+    if (!want) { try { b.cancelWakeAlarm?.(); } catch {} S.settings.nativeWake = false; save(); return; }
+    const d = S.wake?.time ? new Date(S.wake.time) : null;
+    const r = d ? b.setWakeAlarm(d.getHours(), d.getMinutes(), lang()) : "exact";
+    if (r === "error" || r === undefined) { nativeUnavailable110(wk, "nativeWake", want); return; }
+    S.settings.nativeWake = true; save();
+    if (!d) toast(t("wakeAskTime"));
+  };
+  /* floating overlay: overlayGranted/requestOverlay/startFloating/stopFloating */
+  const ov = $("#overlayToggle");
+  ov.checked = !!(b?.floatingOn?.() ?? S.settings.overlay);
+  ov.onchange = () => {
+    const want = ov.checked;
+    if (!b || typeof b.startFloating !== "function") {
+      nativeUnavailable110(ov, "overlay", want); return;
+    }
+    if (!want) { try { b.stopFloating?.(); } catch {} S.settings.overlay = false; save(); return; }
+    if (!b.overlayGranted?.()) {
+      ov.checked = false; S.settings.overlay = false; save();
+      try { b.requestOverlay?.(); } catch {}
+      toast(t("nativeUnavailable")); return;
+    }
+    if (b.startFloating() !== true) { nativeUnavailable110(ov, "overlay", want); return; }
+    S.settings.overlay = true; save(); /* onFloatingChanged also confirms */
+  };
+}
+function init110() {
+  /* home 3-dots menu */
+  const menu = $("#homeMenu");
+  $("#homeMenuBtn").onclick = (e) => { e.stopPropagation(); menu.classList.toggle("hidden"); };
+  document.addEventListener("click", (e) => {
+    if (!menu.classList.contains("hidden") && !e.target.closest(".home-menu-wrap"))
+      menu.classList.add("hidden");
+  });
+  $$("#homeMenu [data-info]").forEach((b) => b.onclick = () => {
+    menu.classList.add("hidden"); openInfo110(b.dataset.info);
+  });
+  $("#commandsBtn").onclick = openCommands110;
+  /* font size */
+  $("#fontSizeSelect").value = S.settings.fontSize || "normal";
+  document.documentElement.dataset.font = S.settings.fontSize || "normal";
+  $("#fontSizeSelect").onchange = (e) => {
+    S.settings.fontSize = e.target.value; save();
+    document.documentElement.dataset.font = e.target.value;
+  };
+  /* device/native toggles */
+  initNativeToggles110();
+  /* update / backup / feedback */
+  $("#versionText").textContent =
+    bridgeCall110("appVersion") || APP_VERSION;
+  $("#updateCheckBtn").onclick = () => checkUpdate110($("#updateOut"));
+  $("#backupBtn").onclick = exportBackup110;
+  $("#restoreBtn").onclick = () => $("#restoreInput").click();
+  $("#restoreInput").onchange = (e) => { importBackup110(e.target.files[0]); e.target.value = ""; };
+  renderStars110();
+  $("#feedbackText").addEventListener("input", (e) => {
+    $("#feedbackCount").textContent = e.target.value.length + "/500";
+  });
+  $("#feedbackSend").onclick = sendFeedback110;
+  /* tutorial */
+  $("#tutorialSkip").onclick = endTutorial110;
+  $("#tutorialNext").onclick = () => {
+    if (tutorialIdx110 >= TUTORIAL_110.length - 1) endTutorial110();
+    else { tutorialIdx110++; renderTutorial110(); }
+  };
+  if (S.loggedIn) maybeTutorial110();
+  /* disable copy shortcuts outside editable fields */
+  document.addEventListener("copy", (e) => {
+    if (!e.target.closest("input,textarea,select,[contenteditable='true']")) e.preventDefault();
+  });
+  document.addEventListener("contextmenu", (e) => {
+    if (!e.target.closest("input,textarea,select,[contenteditable='true']")) e.preventDefault();
+  });
+}
+init110();
+window.ZELLA_TEST = Object.assign(window.ZELLA_TEST || {}, {
+  APP_VERSION, I18N, userName, detectLanguage110, brainReply110, variedFallback110,
+  evalExpr110, voicePhraseMatch110, compareVersion110, appControl110,
+  youtubeSearch110, manglishToMalayalam, COMMANDS_110, CV_TEMPLATES_110, LICENSE_TEXT_110,
+});

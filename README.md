@@ -1,5 +1,5 @@
 # ZELLA — Malayali AI Friend
-Created by Aabith · Version 1.0 (Rebuild)
+Created by Aabith · Version 1.1.0
 
 ## Run cheyyan (simple steps)
 
@@ -21,12 +21,19 @@ Created by Aabith · Version 1.0 (Rebuild)
 1. `.env` file open cheyyu.
 2. `GEMINI_API_KEY=` enna line-il ninte key paste cheyyu (quotes venda).
 3. Server restart cheyyu (Ctrl+C, pinne `python app.py`).
-4. Check cheyyan: http://127.0.0.1:5000/api/gemini/test
+4. Check cheyyan: http://127.0.0.1:5000/api/gemini/test (local computer-il
+   ninnu mathram work cheyyum — quota protect cheyyan. Status: /api/status)
 
 Key illa enkilum Zella offline brain vechu reply tharum.
 **`.env` file aarkkum ayakkanda, key chat-ilum idanda.**
 
 ## Features
+
+- **v1.1.0-il puthiyathu:** fingerprint unlock, commands button, CV maker
+  ATS & photo templates, language detection, floating Zella screen-share
+  help, backup/restore, wake-up alarm, stronger backend security
+  (message/history caps, rate + daily limits, local-only Gemini test,
+  Gemini safety settings)
 
 - Login: name + 10-digit phone, face register/verify, voice register/verify,
   stranger block "You are not Aabith!", security toggle Settings-il mathram, mock Google login

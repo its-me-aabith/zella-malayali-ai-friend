@@ -77,7 +77,18 @@
 
 <!-- HOME -->
 <section id="screen-home" class="screen hidden">
-  <h2 id="greeting">Hello</h2>
+  <div class="home-head">
+    <h2 id="greeting">Hello</h2>
+    <div class="home-menu-wrap">
+      <button class="icon-btn" id="homeMenuBtn" aria-label="More" aria-haspopup="true"><span class="ic" data-icon="dots"></span></button>
+      <div id="homeMenu" class="home-menu hidden" role="menu">
+        <button class="wide-btn" data-info="info" data-i18n="infoItem">Info</button>
+        <button class="wide-btn" data-info="credits" data-i18n="creditsItem">Credits</button>
+        <button class="wide-btn" data-info="about" data-i18n="aboutItem">About</button>
+        <button class="wide-btn" data-info="license" data-i18n="viewLicense">License</button>
+      </div>
+    </div>
+  </div>
   <div class="card zella-card">
     <span class="avatar-wrap"><img class="avatar-md skin-avatar" src="/static/zella-avatar.jpg" alt="Zella"></span>
     <div>
@@ -184,6 +195,8 @@
   <div class="chat-head card">
     <span class="avatar-wrap"><img class="avatar-sm skin-avatar" src="/static/zella-avatar.jpg" alt="Zella"></span>
     <div class="grow"><b>Zella</b> <span class="online-dot"></span><br><span class="muted small" id="chatStatus">● Online</span></div>
+    <button class="btn soft small-btn" id="commandsBtn"><span data-i18n="commands">Commands</span></button>
+    <button class="btn soft small-btn" id="liveVoiceBtn"><span class="ic" data-icon="repeat"></span><span data-i18n="liveVoice">Live Voice</span></button>
     <button class="icon-btn" id="callBtn" aria-label="Call"><span class="ic" data-icon="phone"></span></button>
     <button class="icon-btn" id="videoBtn" aria-label="Video"><span class="ic" data-icon="video"></span></button>
     <button class="icon-btn" id="chatMenuBtn" aria-label="Settings"><span class="ic" data-icon="settings"></span></button>
@@ -202,7 +215,7 @@
   <div class="composer">
     <button class="icon-btn" id="attachBtn" aria-label="Attach"><span class="ic" data-icon="plus"></span></button>
     <input id="msgInput" type="text" placeholder="Message Zella..." data-i18n-ph="msgPh" autocomplete="off">
-    <button class="icon-btn" id="micBtn" aria-label="Voice"><span class="ic" data-icon="mic"></span></button>
+    <button class="icon-btn" id="micBtn" aria-label="Voice message"><span class="ic" data-icon="mic"></span></button>
     <button class="icon-btn send" id="sendBtn" aria-label="Send"><span class="ic" data-icon="send"></span></button>
   </div>
   <input type="file" id="fileInput" class="hidden" accept="image/*,.txt,.pdf">
@@ -342,6 +355,12 @@
     <label class="switch-row"><span data-i18n="floatingAvatar">Floating Avatar</span> <input type="checkbox" id="floatToggle" checked></label>
     <label class="switch-row"><span data-i18n="clickSounds">Button Click Sounds</span> <input type="checkbox" id="clickToggle" checked></label>
     <label class="switch-row"><span data-i18n="security">Security</span> <input type="checkbox" id="securityToggle2" checked></label>
+    <label><span data-i18n="fontSize">Font Size</span>
+      <select id="fontSizeSelect">
+        <option value="small" data-i18n="fontSmall">Small</option>
+        <option value="normal" selected data-i18n="fontNormal">Normal</option>
+        <option value="large" data-i18n="fontLarge">Large</option>
+      </select></label>
   </div>
   <div class="card">
     <b data-i18n="wallpaper">Wallpaper</b>
@@ -376,15 +395,40 @@
     <p class="muted small" data-i18n="dataNote">Face, voice, profile, chat, memory ellaam ee device-il mathram.</p>
   </div>
   <div class="card">
-    <b data-i18n="aboutTitle">Info / Credits / About</b>
-    <p class="tagline tagline-text">Ninte Malayali Assistant</p>
-    <p class="muted" data-i18n="aboutText">ZELLA — Malayali AI Friend · Created by Aabith · Version 1.0 · Offline + Online, care missions, games, live voice, app controls, email drafting, CV maker, weather, reminders, memory.</p>
+    <b data-i18n="deviceTitle">Device &amp; Security (Android)</b>
+    <label class="switch-row"><span data-i18n="fingerprintUnlock">Fingerprint Unlock</span> <input type="checkbox" id="fingerprintToggle"></label>
+    <label class="switch-row"><span data-i18n="nativeWake">Wake Alarm (app closed)</span> <input type="checkbox" id="nativeWakeToggle"></label>
+    <label class="switch-row"><span data-i18n="overlayAvatar">Floating Avatar over other apps</span> <input type="checkbox" id="overlayToggle"></label>
+    <p class="muted small" data-i18n="deviceNote">These need the Android app. On web, Zella will tell you honestly if they are not available.</p>
+  </div>
+  <div class="card">
+    <b data-i18n="updateTitle">App Update</b>
+    <p class="muted small"><span data-i18n="versionLabel">Version</span> <b id="versionText">1.1.0</b></p>
+    <button class="btn soft" id="updateCheckBtn" data-i18n="checkUpdate">Check for Update</button>
+    <p class="muted small" id="updateOut"></p>
+  </div>
+  <div class="card">
+    <b data-i18n="backupTitle">Backup &amp; Restore</b>
     <div class="row">
-      <a class="btn primary follow-btn" href="https://www.instagram.com/its.me_aabith_" target="_blank" rel="noopener" data-i18n="followCreator">Follow Creator</a>
-      <button class="btn soft" id="licenseBtn" data-i18n="viewLicense">License</button>
+      <button class="btn soft" id="backupBtn" data-i18n="backupExport">Export Backup</button>
+      <button class="btn soft" id="restoreBtn" data-i18n="backupImport">Import Backup</button>
     </div>
-    <p class="muted small"><span data-i18n="creatorLine">Creator @its.me_aabith_</span></p>
-    <p class="muted small" data-i18n="licenseLine">License: personal use ok; rename / republish / sell cheyyan paadilla; "Created by Aabith" credit kalayaruthu. Full text LICENSE file-il undu.</p>
+    <input type="file" id="restoreInput" class="hidden" accept="application/json,.json">
+    <p class="muted small" data-i18n="backupNote">Backup is a JSON file. Face/voice registration is never included, for your security.</p>
+  </div>
+  <div class="card">
+    <b data-i18n="feedbackTitle">Feedback &amp; Suggestions</b>
+    <div class="stars" id="feedbackStars" role="radiogroup" aria-label="Rating"></div>
+    <label><span data-i18n="feedbackType">Type</span>
+      <select id="feedbackType">
+        <option value="feedback" data-i18n="feedbackWord">Feedback</option>
+        <option value="suggestion" data-i18n="suggestionWord">Suggestion</option>
+        <option value="bug" data-i18n="bugWord">Bug report</option>
+      </select></label>
+    <label><span data-i18n="feedbackMsg">Your message</span>
+      <textarea id="feedbackText" rows="4" maxlength="500" data-i18n-ph="feedbackPh" placeholder="Write here..."></textarea></label>
+    <p class="muted small"><span id="feedbackCount">0/500</span> · <span data-i18n="feedbackPublic">This opens a public GitHub issue. Do not write your phone number or private details.</span></p>
+    <button class="btn primary" id="feedbackSend" data-i18n="feedbackSend">Send Feedback</button>
   </div>
 </section>
 </main>
@@ -400,6 +444,20 @@
 <img id="floatAvatar" class="skin-avatar hidden" src="/static/zella-avatar.jpg" alt="Zella">
 <div id="toast" class="hidden"></div>
 
+<div id="floatTip" class="hidden" role="status"></div>
+<div id="tutorial" class="hidden" role="dialog" aria-modal="true">
+  <div class="tutorial-card card">
+    <img class="avatar-md skin-avatar" src="/static/zella-avatar.jpg" alt="Zella">
+    <h3 id="tutorialTitle"></h3>
+    <p class="muted" id="tutorialText"></p>
+    <p class="muted small" id="tutorialStep"></p>
+    <div class="row">
+      <button class="btn soft" id="tutorialSkip" data-i18n="skip">Skip</button>
+      <button class="btn primary" id="tutorialNext" data-i18n="next">Next</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL -->
 <div id="modal" class="hidden">
   <div class="modal-card card">
@@ -408,9 +466,9 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script src="/static/app.js"></script>
 <script src="/static/avatar.js"></script>
 <script>if(window.ZELLA_AVATAR)document.querySelectorAll('img[src="/static/zella-avatar.jpg"]').forEach(function(i){i.src=window.ZELLA_AVATAR});</script>
-<script src="/static/app.js"></script>
 </body>
 </html>

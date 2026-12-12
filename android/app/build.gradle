@@ -9,16 +9,31 @@ android {
     defaultConfig {
         applicationId "com.aabith.zella"
         minSdk 26
-        targetSdk 33
-        versionCode 6
-        versionName "1.0.5"
+        targetSdk 34
+        versionCode 7
+        versionName "1.1.0"
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("ZELLA_KEYSTORE_PATH")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("ZELLA_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ZELLA_KEY_ALIAS")
+                keyPassword System.getenv("ZELLA_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // Debug signing so the APK installs directly from the website.
-            // No keystore or secret is stored in this repository.
-            signingConfig signingConfigs.debug
+            // Real release signing only when CI provides the keystore via
+            // environment (GitHub Secrets); otherwise debug signing so the
+            // APK still installs directly from the website. No keystore or
+            // secret is stored in this repository.
+            signingConfig System.getenv("ZELLA_KEYSTORE_PATH")
+                    ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             shrinkResources false
         }
@@ -75,3 +90,31 @@ tasks.register("generateIcons") {
     }
 }
 tasks.named("preBuild").configure { dependsOn("generateIcons") }
+
+dependencies {
+    // Fingerprint / device-credential lock (BiometricPrompt).
+    implementation "androidx.biometric:biometric:1.1.0"
+}
+
+// Face model shards are kept as base64 text parts in models-b64/ at the
+// repo root (text-only pushes, split for push size limits); decode them
+// into assets/models before packaging.
+tasks.register("decodeFaceModels") {
+    def b64Dir = file("../../models-b64")
+    def outDir = file("src/main/assets/models")
+    inputs.dir(b64Dir)
+    doLast {
+        outDir.mkdirs()
+        def groups = [:].withDefault { [] }
+        b64Dir.listFiles({ f -> f.name.contains(".b64.part") } as FileFilter)
+            .sort { it.name }.each { part ->
+                groups[part.name.replaceAll(/\.b64\.part\d+$/, "")] << part
+            }
+        groups.each { name, parts ->
+            def text = parts.collect { it.text }.join("")
+            new File(outDir, name).bytes =
+                text.replaceAll("\\s", "").decodeBase64()
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn("decodeFaceModels") }
