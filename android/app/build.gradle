@@ -56,6 +56,11 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    androidResources {
+        // Face recognition removed in v1.3.1: never package legacy model files.
+        ignoreAssetsPattern "models/*"
+    }
+
     packaging {
         resources {
             excludes += ["/META-INF/{AL2.0,LGPL2.1}"]

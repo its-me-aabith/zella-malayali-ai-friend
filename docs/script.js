@@ -5,7 +5,7 @@
    features in 7 category tabs + 1 Coming Soon tab. */
 /* === UPDATE AFTER APK BUILD: version + size strings live HERE === */
 const APK_VERSION = "v1.3.1";
-const APK_SIZE = "size coming soon"; /* <-- replace with real size, e.g. "6.9 MB" */
+const APK_SIZE = "1.8 MB";
 /* Existing download mechanism kept: direct GitHub Release asset. */
 const APK_URL = "https://github.com/its-me-aabith/zella-malayali-ai-friend/releases/download/v1.0.4/ZELLA.apk";
 const I18N = {
